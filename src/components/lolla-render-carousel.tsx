@@ -77,10 +77,16 @@ function DayNightComparison({ active }: { active: boolean }) {
           setPosition(clamp(next));
         }}
       >
-        {/* Same circle, blur, border and glyphs as `.nav-arrow` elsewhere on
-            the site — reads as a two-way grip. */}
-        <span aria-hidden className="nav-arrow h-10 w-10 gap-2 text-white shadow-lg group-focus-visible:ring-2 group-focus-visible:ring-[#E20074] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-black">
-          <span>‹</span><span>›</span>
+        {/* Same circle, blur and border as `.nav-arrow` elsewhere on the
+            site, but a two-headed ⟷ arrow inside rather than ‹ › — the
+            carousel's own previous/next arrows sit just below, and matching
+            glyphs made the handle read as a slide control (design review,
+            Oct 25 2026). Not two vertical bars: in a circle that reads as
+            pause. */}
+        <span aria-hidden className="nav-arrow h-10 w-10 text-white shadow-lg group-focus-visible:ring-2 group-focus-visible:ring-[#E20074] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-black">
+          <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 8h12M5 5 2 8l3 3M11 5l3 3-3 3" />
+          </svg>
         </span>
       </div>
     </div>

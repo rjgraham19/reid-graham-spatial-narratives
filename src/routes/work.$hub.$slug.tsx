@@ -567,6 +567,60 @@ function IntroMockupTabs({ current, panel }: { current: string; panel: boolean }
   );
 }
 
+/* The end-of-page project list. A "|" divider that wraps to the start of a
+   line (phones, narrow windows) dangled there on its own, so any title that
+   begins a new line drops its divider; dividers only ever sit between two
+   titles on the same line. Dropping a divider makes its title narrower, and
+   it can then fit back on the line above (without a divider); a zero-height
+   line break keeps it where it wrapped. The list never changes while the
+   page is open, so these extra break elements never meet React's own
+   updates. Re-checked when the width changes or the webfont arrives. */
+function ProjectIndexRow({ className, children }: { className: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.querySelectorAll(":scope > [data-line-break]").forEach((b) => b.remove());
+      const items = [...el.children] as HTMLElement[];
+      const dividers = items.map((it) => it.querySelector<HTMLElement>("[data-divider]"));
+      dividers.forEach((d) => d && (d.style.display = ""));
+      const rowGap = parseFloat(getComputedStyle(el).rowGap) || 0;
+      // Top to bottom: each decision only moves the items after it.
+      const startsLine = (i: number) =>
+        items[i].getBoundingClientRect().top >= items[i - 1].getBoundingClientRect().bottom - 1;
+      for (let i = 1; i < items.length; i++) {
+        const d = dividers[i];
+        if (!d || !startsLine(i)) continue;
+        d.style.display = "none";
+        if (startsLine(i)) continue;
+        const br = document.createElement("span");
+        br.dataset.lineBreak = "";
+        br.setAttribute("aria-hidden", "true");
+        // Full-width and zero-height: a line of its own, with the row gap it
+        // adds cancelled so the spacing between lines stays even.
+        br.style.cssText = `flex-basis:100%;height:0;margin-top:${-rowGap}px`;
+        el.insertBefore(br, items[i]);
+      }
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    let width = el.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      fit();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
+  );
+}
+
 function ProjectPage() {
   /* TanStack Router reuses this same component instance across a slug
      change (Lollapalooza -> True West, say) rather than remounting it —
@@ -2619,18 +2673,22 @@ function ProjectPageInner() {
           different, broken version of the project instead of the same
           panel simply switching which project it's showing. */}
       <section className="px-6 md:px-12 lg:px-16 py-16 md:py-24 border-t border-border">
-          <div className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-3 font-display font-thin uppercase tracking-tight text-xl md:text-3xl leading-tight text-center">
+          <ProjectIndexRow className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-3 font-display font-thin uppercase tracking-tight text-xl md:text-3xl leading-tight text-center">
             {[
               { slug: "__home", title: "All Projects", to: "/" as const },
               ...PROJECTS.filter((p) => p.tags && p.tags.length > 0),
             ].map((p, i) => (
               <span key={p.slug} className="flex items-baseline gap-x-3">
-                {i > 0 && <span className="text-foreground/25" aria-hidden>|</span>}
+                {i > 0 && (
+                  <span className="text-foreground/25" aria-hidden data-divider>
+                    |
+                  </span>
+                )}
                 {"to" in p ? (
                   <Link
                     to={p.to}
                     target={panel ? "_top" : undefined}
-                    className="text-foreground/40 hover:text-foreground transition-colors"
+                    className="text-foreground/55 hover:text-foreground transition-colors"
                   >
                     {p.title}
                   </Link>
@@ -2639,7 +2697,7 @@ function ProjectPageInner() {
                     to="/"
                     search={{ project: p.slug }}
                     target="_top"
-                    className="text-foreground/40 hover:text-foreground transition-colors"
+                    className="text-foreground/55 hover:text-foreground transition-colors"
                   >
                     {p.title}
                   </Link>
@@ -2647,14 +2705,14 @@ function ProjectPageInner() {
                   <Link
                     to="/work/$hub/$slug"
                     params={{ hub: p.hub, slug: p.slug }}
-                    className="text-foreground/40 hover:text-foreground transition-colors"
+                    className="text-foreground/55 hover:text-foreground transition-colors"
                   >
                     {p.title}
                   </Link>
                 )}
               </span>
             ))}
-          </div>
+          </ProjectIndexRow>
       </section>
 
       {/* Lightbox — deliberately outside the light region so it stays dark.

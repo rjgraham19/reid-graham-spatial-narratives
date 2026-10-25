@@ -37,6 +37,8 @@ export interface LollaControls {
   reveal(): void;
   view(name: LollaView): void;
   zoom(direction: "in" | "out"): void;
+  /** Back to the opening view: home angle, zoom 1 (the zoom puck's reset). */
+  resetView(): void;
   toggleGable(): boolean;
   dispose(): void;
 }
@@ -240,8 +242,13 @@ export function createLollaScene(host: HTMLDivElement): LollaControls {
   }
 
   function view(name: LollaView) {
+    flyTo(CORNERS[name]);
+  }
+
+  /** Eases the camera to `position`, aimed at the pavilion, at zoom 1. */
+  function flyTo(position: THREE.Vector3) {
     const from = { position: camera.position.clone(), target: orbit.target.clone(), zoom: camera.zoom };
-    const to = { position: CORNERS[name], target: HOME.target };
+    const to = { position, target: HOME.target };
     animate(700, (t) => {
       camera.position.lerpVectors(from.position, to.position, t);
       orbit.target.lerpVectors(from.target, to.target, t);
@@ -400,6 +407,10 @@ export function createLollaScene(host: HTMLDivElement): LollaControls {
       camera.updateProjectionMatrix();
       orbit.update();
       render();
+    },
+    resetView() {
+      if (disposed || !orbit.enabled) return;
+      flyTo(HOME.position);
     },
     toggleGable,
     dispose() {

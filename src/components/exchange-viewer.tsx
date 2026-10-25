@@ -195,8 +195,8 @@ export function ExchangeViewer({
               >
                 {z.overline && (
                   <span
-                    className={`block text-[9px] tracking-[0.2em] uppercase ${
-                      view === z.id ? "text-black/60" : "text-foreground/45"
+                    className={`block text-[11px] tracking-[0.2em] uppercase ${
+                      view === z.id ? "text-black/60" : "text-foreground/60"
                     }`}
                   >
                     {z.overline}

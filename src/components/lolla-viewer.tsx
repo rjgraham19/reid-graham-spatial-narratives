@@ -120,6 +120,7 @@ export function LollaViewer() {
                 disabled={!revealed}
                 onZoomIn={() => controls.current?.zoom("in")}
                 onZoomOut={() => controls.current?.zoom("out")}
+                onReset={() => controls.current?.resetView()}
               />
             </ModelViewControls>
           )

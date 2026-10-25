@@ -1581,11 +1581,15 @@ img[data-scroll-fade="in"] {
 }
 /* Reid's role 24px, collaborators' 21px (never above the subtitle). The
    name size is derived so a two-line stack = one role cap height:
-   lab = role × cap ÷ (line-height + cap). */
+   lab = role × cap ÷ (line-height + cap). That came out at 9–10.5px, too
+   small to read (design review, Oct 25 2026), so names and the MY ROLE /
+   COLLABORATORS labels never drop below --lab-min; where the floor wins,
+   the name stack is centred on its role instead of matching it exactly. */
 .pc-in {
   --t1: 24px;
   --t2: 21px;
   --lab: calc(var(--t1) * var(--cap) / (var(--lab-lh) + var(--cap)));
+  --lab-min: 12px;
 }
 .pc-in [data-tier="2"] {
   --t1: var(--t2);
@@ -1598,7 +1602,7 @@ img[data-scroll-fade="in"] {
 }
 .pc .pc-cat,
 .pc .pc-label {
-  font-size: var(--lab);
+  font-size: max(var(--lab), var(--lab-min));
   font-weight: 500;
   line-height: var(--lab-lh);
   letter-spacing: 0.06em;
@@ -1648,13 +1652,13 @@ img[data-scroll-fade="in"] {
    ProjectCredits (a wrapped line otherwise leaves its box full-width), so
    the name sits exactly 7.5px from the text and centring measures the
    real text. */
-.pc-pair { display: inline-flex; align-items: flex-start; gap: 7.5px; max-width: 100%; }
+.pc-pair { display: inline-flex; align-items: center; gap: 7.5px; max-width: 100%; }
 .pc-pair > .pc-val { min-width: 0; text-align: center; }
 
 /* Tablets (768–1023px windows): the subtitle steps down to 21px, so the
    roles step down to 20 / 18px to stay under it. */
 @media (max-width: 1023px) {
-  .pc-in { --t1: 20px; --t2: 18px; }
+  .pc-in { --t1: 20px; --t2: 18px; --lab-min: 11px; }
 }
 
 /* Phones only (windows under 768px): roles 16 / 14px, capped at the 16px
@@ -1664,8 +1668,8 @@ img[data-scroll-fade="in"] {
    stack the names there too — Reid wants names beside roles everywhere
    but a phone. */
 @media (max-width: 767px) {
-  .pc-in { --t1: 16px; --t2: 14px; --lab: 10px; }
-  .pc-in [data-tier="2"] { --lab: 10px; }
+  .pc-in { --t1: 16px; --t2: 14px; --lab: 11px; }
+  .pc-in [data-tier="2"] { --lab: 11px; }
   .pc .pc-label { text-align: center; }
   .pc .pc-label br { display: none; }
   .pc-flow { gap: 14px 22px; }
