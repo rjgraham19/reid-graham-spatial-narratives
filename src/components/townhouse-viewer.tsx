@@ -105,6 +105,7 @@ export function TownhouseViewer({ intro }: { intro?: ReactNode } = {}) {
                 disabled={!ready}
                 onZoomIn={() => controls.current?.zoom('in')}
                 onZoomOut={() => controls.current?.zoom('out')}
+                onReset={() => controls.current?.resetView()}
               />
             </ModelViewControls>
           )
@@ -119,7 +120,7 @@ export function TownhouseViewer({ intro }: { intro?: ReactNode } = {}) {
           />
 
           {!failed && (
-            <div className="absolute right-3 top-3 z-10 cursor-default rounded-md text-white backdrop-blur-md">
+            <div className="absolute right-3 top-3 z-10 cursor-default text-white">
               <ModelToggle label="Site" on={siteShown} disabled={!ready}
                 onToggle={() => setSiteShown(controls.current?.toggleSite() ?? true)} />
             </div>

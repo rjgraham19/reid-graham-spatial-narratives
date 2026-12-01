@@ -33,6 +33,8 @@ Five roles: primary navigation (`glass-button text-button`), secondary/back (sam
 
 Overlays must close on Escape, contain keyboard focus and restore it. Touch users must keep vertical page scrolling over models. Hover-scrub video controls stay hover-only (Reid rejected always-visible controls).
 
+Approved December 1, 2026: the 3D model controls share the LVGP glass surface and subtle border/hover treatment, with each project's existing typography and accent. Compass and Exchange zone buttons keep 6px boxy corners; Gable/Site toggles remain pills. Zoom groups use zoom out, reset, zoom in, 32px circular icon buttons inside a 4px-padded pill, matching the compass row height. Preserve all existing viewer sizes. LVGP remains a private local preview and is not part of this release.
+
 ## Verification
 
 Run `bun run check:layout` / `npm run check:layout` for the 22 routes × 12 viewport matrix. Reports are in `playwright-report/`; screenshots and traces accompany failures. Use `check:layout:update` only after reviewing intended changes; generated snapshots are candidates until Reid approves the visual treatment. Never silently bless diffs to make CI green.

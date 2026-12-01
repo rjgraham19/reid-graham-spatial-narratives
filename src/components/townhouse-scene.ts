@@ -8,6 +8,7 @@ export interface TownhouseControls {
   load(): Promise<void>;
   view(name: 'Front right' | 'Front left' | 'Rear right' | 'Rear left'): void;
   zoom(direction: 'in' | 'out'): void;
+  resetView(): void;
   toggleSite(): boolean;
   /** Paint again — the canvas only renders on change, and a browser may
    *  drop its picture while it is scrolled out of view. */
@@ -88,7 +89,9 @@ export function createTownhouseScene(host: HTMLDivElement): TownhouseControls {
   const disposeModel = (root: THREE.Object3D) => root.traverse(obj => {
     if (obj instanceof THREE.Mesh || obj instanceof THREE.LineSegments) {obj.geometry.dispose();for(const m of Array.isArray(obj.material)?obj.material:[obj.material]){for(const value of Object.values(m)){if(value instanceof THREE.Texture)value.dispose();}m.dispose();}}
   });
+  let currentView: 'Front right'|'Front left'|'Rear right'|'Rear left' = 'Front right';
   const view = (name:'Front right'|'Front left'|'Rear right'|'Rear left') => {
+    currentView=name;
     orbit.target.copy(homeTarget);
     const directions = {'Front right':[1,1,1], 'Front left':[-1,1,1], 'Rear right':[1,1,-1], 'Rear left':[-1,1,-1]};
     camera.position.copy(orbit.target).add(new THREE.Vector3(...directions[name]).normalize().multiplyScalar(60));
@@ -163,6 +166,7 @@ export function createTownhouseScene(host: HTMLDivElement): TownhouseControls {
       });
       const size=bounds.getSize(new THREE.Vector3());span=Math.max(size.x,size.y,size.z);bounds.getCenter(homeTarget);resize();view('Front right');
     }, view,
+    resetView() {view(currentView);},
     zoom(direction) {
       camera.zoom=THREE.MathUtils.clamp(camera.zoom*(direction==='in'?1.25:1/1.25),orbit.minZoom,orbit.maxZoom);
       camera.updateProjectionMatrix();render();

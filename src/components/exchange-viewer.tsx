@@ -187,17 +187,11 @@ export function ExchangeViewer({
                 aria-pressed={view === z.id}
                 disabled={!ready}
                 onClick={() => selectZone(z.id)}
-                className={`rounded-md border px-4 py-2.5 text-left text-sm transition-colors ${
-                  view === z.id
-                    ? "bg-[#84a8ed] text-black border-[#84a8ed]"
-                    : "border-white/20 bg-black/30 hover:bg-white/10"
-                }`}
+                className="model-glass-control model-zone-control px-4 py-2.5 text-left text-sm"
               >
                 {z.overline && (
                   <span
-                    className={`block text-[11px] tracking-[0.2em] uppercase ${
-                      view === z.id ? "text-black/60" : "text-foreground/60"
-                    }`}
+                    className="model-zone-overline block text-[11px] tracking-[0.2em] uppercase"
                   >
                     {z.overline}
                   </span>

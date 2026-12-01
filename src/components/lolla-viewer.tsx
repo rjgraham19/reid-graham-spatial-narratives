@@ -141,7 +141,7 @@ export function LollaViewer() {
           />
 
           {!errored && (
-            <div className="absolute right-3 top-3 z-10 cursor-default rounded-md backdrop-blur-md">
+            <div className="absolute right-3 top-3 z-10 cursor-default">
               <ModelToggle
                 label="Gable"
                 on={gableShown}

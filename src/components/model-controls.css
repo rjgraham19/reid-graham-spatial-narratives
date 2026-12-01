@@ -1,0 +1,43 @@
+/* LVGP control treatment, shared without changing viewer footprints. */
+.model-glass-control,
+.model-glass-zoom {
+  color: #f7f0f5;
+  background: rgba(30, 28, 34, .78);
+  border: 1px solid rgba(255, 236, 248, .19);
+  border-radius: 999px;
+  box-shadow: 0 7px 20px #0003, inset 0 1px 0 #ffffff0b;
+  backdrop-filter: blur(14px) saturate(115%);
+}
+.model-glass-control {
+  transition: background .18s, border-color .18s, box-shadow .18s;
+}
+.model-glass-control:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--asset-accent, #84a8ed) 16%, #211d25);
+  border-color: color-mix(in srgb, var(--asset-accent, #84a8ed) 45%, #ffffff40);
+}
+.model-glass-control[aria-pressed=true],
+.model-glass-control[aria-checked=true] {
+  background: color-mix(in srgb, var(--asset-accent, #84a8ed) 24%, #211620e8);
+  border-color: color-mix(in srgb, var(--asset-accent, #84a8ed) 40%, #ffffff30);
+}
+.model-glass-control:active:not(:disabled),
+.model-glass-zoom button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--asset-accent, #84a8ed) 32%, #211d25);
+}
+.model-glass-control:focus-visible,
+.model-glass-zoom button:focus-visible {
+  outline: 2px solid var(--asset-accent, #84a8ed);
+  outline-offset: 3px;
+}
+.model-glass-control:disabled, .model-glass-zoom button:disabled {opacity: .3;cursor: default}
+.model-glass-toggle {gap: 8px}
+.model-glass-control.model-compass-control,
+.model-glass-control.model-zone-control {border-radius: 6px}
+.model-glass-zoom {padding:4px;gap:0}
+.model-glass-zoom button {width:32px;height:32px;min-height:32px;border-radius:50%;transition: background .18s, color .18s}
+.model-glass-zoom svg {width:16px;height:16px}
+.model-glass-zoom button:hover:not(:disabled) {background: #ffffff12;color: #fff}
+.model-glass-control .model-zone-overline {color: #ded3dc}
+@media(prefers-reduced-motion:reduce){
+  .model-glass-control,.model-glass-zoom button{transition:none}
+}

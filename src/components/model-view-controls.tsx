@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react";
+import "./model-controls.css";
 
 // Same lightweight surface and typography as Exchange's zone navigation.
-const MODEL_CONTROL_CLASS = "rounded-md border border-foreground/20 bg-background/30 px-4 py-2.5 text-sm font-light transition-colors hover:bg-foreground/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--asset-accent)] disabled:opacity-30 disabled:cursor-default";
+const MODEL_CONTROL_CLASS = "model-glass-control px-4 py-2.5 text-sm font-light";
 
 export type CompassView = "NE" | "NW" | "SE" | "SW";
 const VIEWS: CompassView[] = ["NE", "NW", "SE", "SW"];
@@ -33,8 +34,7 @@ export function ModelViewControls({
           onClick={() => { setSelected(v); onView(v); }}
           aria-pressed={selected === v}
           aria-label={`${v} isometric view`}
-          className={MODEL_CONTROL_CLASS}
-          style={selected === v ? { background: "var(--asset-accent)", borderColor: "var(--asset-accent)", color: "black" } : undefined}
+          className={`${MODEL_CONTROL_CLASS} model-compass-control`}
         >
           {v}
         </button>
@@ -69,9 +69,8 @@ export function ModelToggle({
       aria-checked={on}
       disabled={disabled}
       onClick={onToggle}
-      className={`${MODEL_CONTROL_CLASS} flex items-center gap-2`}
+      className={`${MODEL_CONTROL_CLASS} model-glass-toggle flex items-center gap-2`}
     >
-      {label}
       <span
         aria-hidden
         className="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors duration-200 motion-reduce:transition-none"
@@ -82,6 +81,7 @@ export function ModelToggle({
           style={{ transform: on ? "translateX(14px)" : "translateX(2px)" }}
         />
       </span>
+      {label}
     </button>
   );
 }
