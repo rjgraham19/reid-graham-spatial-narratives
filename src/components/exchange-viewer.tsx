@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ModelZoomControls } from "./model-zoom-controls";
 import type { ExchangeView } from "./exchange-scene";
 import { ASSET_BLURB_CLASS, ASSET_CAPTION_CLASS, ASSET_LABEL_CLASS } from "@/components/asset-frame";
@@ -133,14 +133,12 @@ export function ExchangeViewer({
 
   return (
     <section className={asHero ? "pb-2" : "pt-4 pb-10"} aria-label="Explore the Exchange Facility">
-      {/* Full-bleed and tall — this is the page's real header image, not a
-          boxed-in embed, so it needs to fill the viewport the moment the
-          page opens rather than sit behind a rounded frame with page
-          gutters on either side. */}
+      {/* Keep desktop framing; on narrow screens reserve navigation above
+          the model and bring the zoom controls close to its visible bounds. */}
       <div
         ref={stage}
-        className="relative w-full overflow-hidden bg-black"
-        style={{ height: asHero ? "clamp(440px, 70svh, 820px)" : "clamp(480px, 85vh, 950px)" }}
+        className="relative w-full overflow-hidden bg-black h-[clamp(400px,115vw,600px)] lg:h-[var(--exchange-height)]"
+        style={{ '--exchange-height': asHero ? "clamp(440px, 70svh, 820px)" : "clamp(480px, 85vh, 950px)" } as CSSProperties}
       >
         {/* No data-lenis-prevent: wheel zoom is off here, so a scroll over
             the model is a page scroll and must stay with the smooth
@@ -150,7 +148,7 @@ export function ExchangeViewer({
             image never stands in for it first. */}
         <div
           ref={host}
-          className="absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none"
+          className="absolute inset-x-0 top-40 bottom-14 sm:top-28 lg:inset-0 transition-opacity duration-700 motion-reduce:transition-none"
           style={{ opacity: ready && !error ? 1 : 0 }}
         />
 

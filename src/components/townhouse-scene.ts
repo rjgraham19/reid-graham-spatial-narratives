@@ -1,3 +1,4 @@
+import { attachModelTouchControls } from './model-touch-controls';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -45,17 +46,7 @@ export function createTownhouseScene(host: HTMLDivElement): TownhouseControls {
   // Live on the page as soon as it loads (no click to opt in), so a wheel
   // over it must keep scrolling the page — same as lolla/exchange scenes.
   orbit.enableZoom = false;
-  // Three.js sets touch-action:none on the canvas the moment OrbitControls
-  // connects, so it can capture a one-finger drag as orbit — that also blocks
-  // the browser's native touch-scroll over the whole element. On a phone,
-  // disabling one-finger rotate and handing touch-action back to the browser
-  // lets an ordinary swipe scroll the page instead of getting stuck orbiting
-  // the model; two-finger drag still dollies/pans. See exchange-scene.ts for
-  // the same fix and the fuller explanation.
-  if (window.matchMedia('(pointer: coarse)').matches) {
-    orbit.touches.ONE = null;
-    renderer.domElement.style.touchAction = 'pan-y';
-  }
+  const detachTouch = attachModelTouchControls(renderer.domElement, camera, orbit);
   let model: THREE.Group | undefined; let disposed=false; let span=18; let aspect=1; const homeTarget=new THREE.Vector3();
   const siteMeshes: THREE.Mesh[] = [];
   let siteShown = true;
@@ -177,6 +168,6 @@ export function createTownhouseScene(host: HTMLDivElement): TownhouseControls {
       render();return siteShown;
     },
     redraw: render,
-    dispose() {disposed=true;observer.disconnect();orbit.dispose();if(model)disposeModel(model);draco.dispose();ripple.dispose();environment.dispose();pmrem.dispose();renderer.dispose();renderer.domElement.remove();}
+    dispose() {disposed=true;observer.disconnect();detachTouch();orbit.dispose();if(model)disposeModel(model);draco.dispose();ripple.dispose();environment.dispose();pmrem.dispose();renderer.dispose();renderer.domElement.remove();}
   };
 }
