@@ -18,6 +18,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as WorkIndexRouteImport } from './routes/work.index'
 import { Route as WorkHubRouteImport } from './routes/work.$hub'
 import { Route as WorkHubIndexRouteImport } from './routes/work.$hub.index'
+import { Route as WorkProductionScenicSphereZoneRouteImport } from './routes/work.production-scenic.sphere-zone'
 import { Route as WorkHubSlugRouteImport } from './routes/work.$hub.$slug'
 
 const WorkRoute = WorkRouteImport.update({
@@ -65,6 +66,12 @@ const WorkHubIndexRoute = WorkHubIndexRouteImport.update({
   path: '/',
   getParentRoute: () => WorkHubRoute,
 } as any)
+const WorkProductionScenicSphereZoneRoute =
+  WorkProductionScenicSphereZoneRouteImport.update({
+    id: '/production-scenic/sphere-zone',
+    path: '/production-scenic/sphere-zone',
+    getParentRoute: () => WorkRoute,
+  } as any)
 const WorkHubSlugRoute = WorkHubSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -81,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/work/$hub': typeof WorkHubRouteWithChildren
   '/work/': typeof WorkIndexRoute
   '/work/$hub/$slug': typeof WorkHubSlugRoute
+  '/work/production-scenic/sphere-zone': typeof WorkProductionScenicSphereZoneRoute
   '/work/$hub/': typeof WorkHubIndexRoute
 }
 export interface FileRoutesByTo {
@@ -91,6 +99,7 @@ export interface FileRoutesByTo {
   '/interaction-lab': typeof InteractionLabRoute
   '/work': typeof WorkIndexRoute
   '/work/$hub/$slug': typeof WorkHubSlugRoute
+  '/work/production-scenic/sphere-zone': typeof WorkProductionScenicSphereZoneRoute
   '/work/$hub': typeof WorkHubIndexRoute
 }
 export interface FileRoutesById {
@@ -104,6 +113,7 @@ export interface FileRoutesById {
   '/work/$hub': typeof WorkHubRouteWithChildren
   '/work/': typeof WorkIndexRoute
   '/work/$hub/$slug': typeof WorkHubSlugRoute
+  '/work/production-scenic/sphere-zone': typeof WorkProductionScenicSphereZoneRoute
   '/work/$hub/': typeof WorkHubIndexRoute
 }
 export interface FileRouteTypes {
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/work/$hub'
     | '/work/'
     | '/work/$hub/$slug'
+    | '/work/production-scenic/sphere-zone'
     | '/work/$hub/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/interaction-lab'
     | '/work'
     | '/work/$hub/$slug'
+    | '/work/production-scenic/sphere-zone'
     | '/work/$hub'
   id:
     | '__root__'
@@ -140,6 +152,7 @@ export interface FileRouteTypes {
     | '/work/$hub'
     | '/work/'
     | '/work/$hub/$slug'
+    | '/work/production-scenic/sphere-zone'
     | '/work/$hub/'
   fileRoutesById: FileRoutesById
 }
@@ -217,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkHubIndexRouteImport
       parentRoute: typeof WorkHubRoute
     }
+    '/work/production-scenic/sphere-zone': {
+      id: '/work/production-scenic/sphere-zone'
+      path: '/production-scenic/sphere-zone'
+      fullPath: '/work/production-scenic/sphere-zone'
+      preLoaderRoute: typeof WorkProductionScenicSphereZoneRouteImport
+      parentRoute: typeof WorkRoute
+    }
     '/work/$hub/$slug': {
       id: '/work/$hub/$slug'
       path: '/$slug'
@@ -243,11 +263,13 @@ const WorkHubRouteWithChildren =
 interface WorkRouteChildren {
   WorkHubRoute: typeof WorkHubRouteWithChildren
   WorkIndexRoute: typeof WorkIndexRoute
+  WorkProductionScenicSphereZoneRoute: typeof WorkProductionScenicSphereZoneRoute
 }
 
 const WorkRouteChildren: WorkRouteChildren = {
   WorkHubRoute: WorkHubRouteWithChildren,
   WorkIndexRoute: WorkIndexRoute,
+  WorkProductionScenicSphereZoneRoute: WorkProductionScenicSphereZoneRoute,
 }
 
 const WorkRouteWithChildren = WorkRoute._addFileChildren(WorkRouteChildren)

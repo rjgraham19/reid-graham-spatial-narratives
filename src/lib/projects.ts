@@ -307,7 +307,35 @@ export const HUBS: {
 ];
 
 export const PROJECTS: Project[] = [
-  // ─── Experiential highlight (appears first under the Experiential tag) ──
+  // ─── Experiential highlights (Sphere Zone first, then Lollapalooza) ────
+  {
+    /* The page itself is its own route and component —
+       src/routes/work.production-scenic.sphere-zone.tsx and
+       src/components/sphere-zone/ (3D viewer in public/sphere-zone/). This
+       entry drives the homepage tile, the inset panel and the nav. The tile
+       reads "Sphere Zone"; the page heading keeps "THE SPHERE ZONE". */
+    slug: "sphere-zone",
+    hub: "production-scenic",
+    title: "Sphere Zone",
+    subtitle: "Formula 1: Las Vegas Grand Prix",
+    tags: ["Experiential"],
+    credits: [
+      { role: "Experiential Designer", name: "Reid Graham" },
+      { role: "Art Director", name: "Juli Isman" },
+      { role: "Brand Design Lead", name: "Matt Plaia" },
+      { role: "Graphic Designer", name: "Crystal Kim" },
+      { role: "Fabrication", name: "Two Eighteen" },
+    ],
+    description:
+      "The T-Zone at the Sphere is a hub for fan experiences throughout race week—with a T-Mobile Stage, viewing lounge, and premium trackside views. An immersive 3D wayfinding SmartMap allows fans to digitally navigate the Las Vegas Strip Circuit on the Official Formula 1 Las Vegas Grand Prix App.",
+    /* LVGP_PORT_HIGHLIGHT_PURPLE (Reid, Dec 7). Wide photo: the centred
+       square crop keeps the stage and both helmet banners. */
+    cover: "/design-media/sphere-zone/hero-purple.jpg",
+    highlightPosition: "50% 50%",
+    /* Purple sampled from the hero photo (Reid, Dec 7) — tile hover + panel glass. */
+    accentColor: "#8A0EC8",
+    media: [],
+  },
   {
     slug: "lollapalooza",
     heroTitleAbove: true,

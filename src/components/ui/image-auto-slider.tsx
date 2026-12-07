@@ -27,6 +27,7 @@ export function ImageAutoSlider({
   images = DEFAULT_IMAGES,
   imageAlts,
   imageSrcSets,
+  imageAspects,
   speedSeconds = 40,
   reverse = false,
   paused = false,
@@ -42,6 +43,11 @@ export function ImageAutoSlider({
   /** Optional `srcset` per image (parallel to `images`) — small, tile-sized
    *  copies, so a 22rem card never downloads a multi-megabyte original. */
   imageSrcSets?: string[];
+  /** Optional width ÷ height per image (parallel to `images`). When given,
+   *  every tile keeps the height from `imageClassName` and takes its own
+   *  width from its shape, so wide and tall photos share one height instead
+   *  of all being cropped square. Omit for the original square cards. */
+  imageAspects?: number[];
   /** Seconds for one full pass of the (duplicated) track. Lower = faster. */
   speedSeconds?: number;
   /** Scroll left-to-right instead of right-to-left. */
@@ -91,6 +97,8 @@ export function ImageAutoSlider({
           const idx = i % n;
           const isDupe = i >= n; // only the first pass of the images is announced
           const alt = imageAlts?.[idx] ?? "";
+          const aspect = imageAspects?.[idx];
+          const tileStyle: CSSProperties | undefined = aspect ? { width: "auto", aspectRatio: String(aspect) } : undefined;
           const tileClass = cn(
             // Trailing margin on every tile (not a flex gap) so the two sets
             // are exactly equal widths and the -50% slide is seamless.
@@ -121,11 +129,12 @@ export function ImageAutoSlider({
               tabIndex={isDupe ? -1 : undefined}
               aria-label={alt ? `Open image: ${alt}` : `Open image ${idx + 1}`}
               className={cn(tileClass, "block cursor-pointer border-0 bg-secondary p-0")}
+              style={tileStyle}
             >
               {img}
             </button>
           ) : (
-            <div key={i} className={tileClass}>
+            <div key={i} className={tileClass} style={tileStyle}>
               {img}
             </div>
           );
