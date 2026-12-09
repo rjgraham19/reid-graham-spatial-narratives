@@ -441,10 +441,14 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
       <section className="px-6 md:px-12 lg:px-16 pt-10 md:pt-14 pb-16 md:pb-24">
         <div className="asset-group">
           <p className={ASSET_LABEL_CLASS}>Creative Direction</p>
-          {/* Reid, Dec 7: the materiality board is now a shorter crop, and the
-              Sleek Turns blurb sits in the space its top used to fill, just above
-              it, with both columns ending together. */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 md:gap-4">
+          {/* Reid, Dec 7: the materiality board is a shorter crop, and the Sleek
+              Turns blurb sits in the space its top used to fill, just above it,
+              with both columns ending together. Dec 8: side by side from 960px
+              (stacked below). Between 960 and 1280 the text is too long for the
+              space beside an equal-width board, so the board column is wider
+              (2.2fr to 1140, then 1.4fr) and the board fills the row, trimming
+              at most ~6% off its sides when the text runs long. From 1280, equal halves. */}
+          <div className="grid grid-cols-1 min-[960px]:grid-cols-[2.2fr_1fr] min-[1140px]:grid-cols-[1.4fr_1fr] xl:grid-cols-2 gap-3 md:gap-4">
             {CREATIVE_DIRECTION.map((img, i) =>
               i === 0 ? (
                 <figure key={img.src} className="overflow-hidden bg-secondary">
@@ -455,14 +459,14 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
                     alt={img.alt}
                     loading="lazy"
                     decoding="async"
-                    className="block w-full h-auto"
+                    className="block w-full h-auto min-[960px]:h-full min-[960px]:object-cover"
                   />
                 </figure>
               ) : (
-                <div key={img.src} className="flex flex-col gap-3 md:gap-4 xl:[container-type:inline-size]">
+                <div key={img.src} className="flex flex-col gap-3 md:gap-4 min-[960px]:[container-type:inline-size]">
                   {/* Supporting blurb — the site's .body-statement role. */}
                   <RevealBlock>
-                    <p className="body-statement mt-3 md:mt-4 xl:mt-0 font-display text-pretty">
+                    <p className="body-statement mt-3 md:mt-4 min-[960px]:mt-0 font-display text-pretty">
                       <em>{PROJECT.creativeTitle}</em>
                       {PROJECT.creativeBlurb}
                     </p>
@@ -471,7 +475,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
                       leaves under the text, so both columns end together; it may
                       trim a little off the top and bottom of the panels (never
                       below 70% of its own height). Stacked below xl. */}
-                  <figure className="relative overflow-hidden bg-secondary xl:flex-1 xl:min-h-[calc(100cqw*0.266)]">
+                  <figure className="relative overflow-hidden bg-secondary min-[960px]:flex-1 min-[960px]:min-h-[calc(100cqw*0.266)]">
                     <img
                       src={img.src}
                       width={img.width}
@@ -479,7 +483,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
                       alt={img.alt}
                       loading="lazy"
                       decoding="async"
-                      className="block w-full h-auto xl:absolute xl:inset-0 xl:h-full xl:object-cover"
+                      className="block w-full h-auto min-[960px]:absolute min-[960px]:inset-0 min-[960px]:h-full min-[960px]:object-cover"
                     />
                   </figure>
                 </div>
