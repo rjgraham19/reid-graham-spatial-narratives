@@ -466,7 +466,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
                 <div key={img.src} className="flex flex-col gap-3 md:gap-4 min-[960px]:[container-type:inline-size]">
                   {/* Supporting blurb — the site's .body-statement role. */}
                   <RevealBlock>
-                    <p className="body-statement mt-3 md:mt-4 min-[960px]:mt-0 font-display text-pretty">
+                    <p className="body-statement mt-3 md:mt-4 min-[960px]:mt-0! min-[960px]:[text-box:trim-start_cap_alphabetic] font-display text-pretty">
                       <em>{PROJECT.creativeTitle}</em>
                       {PROJECT.creativeBlurb}
                     </p>
