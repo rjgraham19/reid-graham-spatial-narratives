@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { SiteNav } from "@/components/site-nav";
 import { ProjectCredits } from "@/components/project-credits";
+import { ProjectIndexFooter } from "@/components/project-index-footer";
 import { RevealBlock } from "@/components/animated-text";
 import { ProjectGallery, type GallerySlide } from "@/components/project-gallery";
 import { ASSET_LABEL_CLASS } from "@/components/asset-frame";
@@ -492,6 +493,10 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
           </div>
         </div>
       </section>
+
+      {/* Every other project at the foot of the page, as on every project
+          page (Reid, Dec 8). In the panel the links open the project there. */}
+      <ProjectIndexFooter panel={panel} />
       {photo != null && <PhotoLightbox index={photo} onClose={closePhoto} onStep={stepPhoto} />}
     </div>
   );
