@@ -78,3 +78,5 @@
 @media(max-width:700px){.bottom{gap:8px}#track{font-size:11px;padding:0 12px}}
 /* Site embed, tighter edges (Claude for Reid, Dec 7): controls sit closer to the frame edge so the shorter embed on the project page doesn't waste space. Embedded only; the standalone viewer is unchanged. */
 .embedded .navigation{top:14px;right:16px}.embedded .bottom{bottom:14px;left:16px;right:16px}@media(max-width:700px){.embedded .navigation{top:10px;right:10px}.embedded .bottom{bottom:10px;left:10px;right:10px}}
+/* Site embed on phones (Reid, Dec 7): the T-Zone switch moves to the left, clear of THE SPHERE label, and the Viewing Lounge label hangs below its building so it no longer covers the T-Mobile Stage label. */
+@media(max-width:700px){.embedded .navigation{left:10px;right:auto}.embedded #lounge-marker{flex-direction:column-reverse;transform:translate(-50%,0)}.embedded #lounge-marker .stem{height:22px}}

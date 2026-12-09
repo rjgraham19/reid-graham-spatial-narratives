@@ -27,8 +27,8 @@ import { sphereZoneViewerDoc } from "./viewer-doc";
  *                    so the opening move plays when seen and the render
  *                    loop pauses off-screen;
  *   viewer → parent  {type:'lvgp-ready'}              → resend visibility;
- *   viewer → parent  {type:'lvgp-page-title', url}    → the modeled
- *                    THE SPHERE ZONE lettering replaces the text heading.
+ *   viewer → parent  {type:'lvgp-page-title', url}    → ignored now; the
+ *                    lettering is the saved TITLE_IMG.
  * Every message is checked for same origin and for coming from this frame.
  *
  * Copy is the direction approved in the handoff. Collaborators are pending —
@@ -172,52 +172,15 @@ function PhotoLightbox({ index, onClose, onStep }: { index: number; onClose: () 
   );
 }
 
-type ModeledTitle ={ url: string; widthRatio: number };
-
-/* The viewer's title PNG carries empty space around the lettering (about a
-   fifth of its height under the letters). Every other project page measures
-   the title → subtitle gap from the letters themselves — 14px from the
-   baseline to the subtitle's capitals — so the image is trimmed to the
-   lettering and the page's standard 14px margin then applies unchanged.
-   `widthRatio` keeps the letters at the size the preview showed them. */
-function cropToLettering(url: string): Promise<ModeledTitle> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onerror = reject;
-    img.onload = () => {
-      const { naturalWidth: w, naturalHeight: h } = img;
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return reject(new Error("no 2d context"));
-      ctx.drawImage(img, 0, 0);
-      const px = ctx.getImageData(0, 0, w, h).data;
-      let top = h, bottom = -1, left = w, right = -1;
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          if (px[(y * w + x) * 4 + 3] > 20) {
-            if (y < top) top = y;
-            if (y > bottom) bottom = y;
-            if (x < left) left = x;
-            if (x > right) right = x;
-          }
-        }
-      }
-      if (bottom < 0) return resolve({ url, widthRatio: 1 });
-      const cw = right - left + 1;
-      const ch = bottom - top + 1;
-      const out = document.createElement("canvas");
-      out.width = cw;
-      out.height = ch;
-      out.getContext("2d")?.drawImage(canvas, left, top, cw, ch, 0, 0, cw, ch);
-      resolve({ url: out.toDataURL("image/png"), widthRatio: cw / w });
-    };
-    img.src = url;
-  });
-}
-
-
+/* The modeled THE SPHERE ZONE lettering, saved as an image (rendered from
+   the viewer's own sphere-zone-title.json at 2x and trimmed to the letters).
+   It used to arrive from the viewer once the 3D scene had loaded, so the
+   page first showed the title in the site font and then swapped it, which
+   read as a glitch (Reid, Dec 7). As a file it is there from the first frame.
+   TITLE_WIDTH_RATIO keeps the letters at the size the viewer showed them
+   (lettering width / the viewer image's full width). */
+const TITLE_IMG = { src: "/design-media/sphere-zone/sphere-zone-title.png", width: 2642, height: 191 };
+const TITLE_WIDTH_RATIO = 2642 / 2800;
 
 /* T-ZONE look: the charcoal "outline" style (Codex's Dec 6 material study)
    is the page default — Reid chose it on Dec 6 2026. The viewer itself
@@ -231,7 +194,6 @@ const viewerDoc = () =>
 
 export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [modeledTitle, setModeledTitle] = useState<ModeledTitle | null>(null);
   /* The band waits, still, until it's on screen, then runs as normal. */
   const bandRef = useRef<HTMLDivElement>(null);
   const [bandStarted, setBandStarted] = useState(false);
@@ -242,6 +204,20 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
     io.observe(el);
     return () => io.disconnect();
   }, [bandStarted]);
+  /* Band speed by screen width (Reid, Dec 7: far too fast on phones). The
+     belt's speed is set per loop, so smaller tiles on a narrow screen meant
+     a photo crossed a phone in ~4s against ~10s on desktop. These factors
+     bring phones and tablets back to roughly the desktop's ~10s crossing. */
+  const [bandSeconds, setBandSeconds] = useState(11.4);
+  useEffect(() => {
+    const update = () => {
+      const w = window.innerWidth;
+      setBandSeconds(11.4 * (w < 640 ? 2.2 : w < 1024 ? 1.35 : 1));
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
   /* The frame gets its src only once mounted in the browser. The page is
      lazy-loaded, so the server-rendered copy is replaced on hydration; with
      the src in the server HTML the ~300 MB of models started downloading
@@ -276,17 +252,10 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
 
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
-      const data = event.data as { type?: string; url?: unknown } | null;
+      const data = event.data as { type?: string } | null;
       if (data?.type === "lvgp-ready") sync();
-      if (
-        data?.type === "lvgp-page-title" &&
-        typeof data.url === "string" &&
-        data.url.startsWith("data:image/png;base64,")
-      ) {
-        cropToLettering(data.url).then(setModeledTitle, () =>
-          setModeledTitle({ url: data.url as string, widthRatio: 1 }),
-        );
-      }
+      /* The viewer also posts 'lvgp-page-title' (its title render); the
+         page now uses the saved TITLE_IMG instead, so that is ignored. */
     };
 
     frame.addEventListener("load", sync);
@@ -343,19 +312,19 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
             }
           >
             <h1 className="intro-title intro-title-center lg:whitespace-nowrap [font-weight:var(--intro-title-w,700)] [text-box:trim-both_cap_alphabetic] uppercase leading-[0.95] lg:leading-[0.9] tracking-[-0.03em] text-balance">
-              {modeledTitle ? (
-                /* The viewer's modeled lettering, as in the saved preview. */
-                <img
-                  src={modeledTitle.url}
-                  alt={PROJECT.title}
-                  className="mx-auto block h-auto"
-                  /* Same lettering size as the saved preview (whole image at
-                     min(900px, 100%)), now that the empty margin is cut off. */
-                  style={{ width: `calc(min(900px, 100%) * ${modeledTitle.widthRatio})` }}
-                />
-              ) : (
-                PROJECT.title
-              )}
+              {/* The modeled lettering (see TITLE_IMG). Same size as the
+                  saved preview: the viewer's whole image at min(900px, 100%),
+                  scaled by the share the letters take of it. */}
+              <img
+                src={TITLE_IMG.src}
+                width={TITLE_IMG.width}
+                height={TITLE_IMG.height}
+                alt={PROJECT.title}
+                fetchPriority="high"
+                decoding="sync"
+                className="mx-auto block h-auto"
+                style={{ width: `calc(min(900px, 100%) * ${TITLE_WIDTH_RATIO})` }}
+              />
             </h1>
           </div>
           <p className="intro-subtitle mt-[14px] mx-auto max-w-6xl text-[17px] md:text-[21px] lg:text-[26px] text-balance [text-box:trim-both_cap_alphabetic] uppercase leading-[1.15] tracking-[0.03em] text-foreground/55 animate-intro-subtitle motion-reduce:animate-none">
@@ -408,7 +377,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
               time drops from 26 to 11.4. Held still until it scrolls into
               view, so it opens on the Club Magenta exterior. */}
           <ImageAutoSlider
-            speedSeconds={11.4}
+            speedSeconds={bandSeconds}
             paused={photo != null || !bandStarted}
             images={STRIP.map((p) => p.src)}
             imageAlts={STRIP.map((p) => p.alt)}
