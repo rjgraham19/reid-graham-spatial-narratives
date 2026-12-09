@@ -224,20 +224,11 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
     io.observe(el);
     return () => io.disconnect();
   }, [bandStarted]);
-  /* Band speed by screen width (Reid, Dec 7: far too fast on phones). The
-     belt's speed is set per loop, so smaller tiles on a narrow screen meant
-     a photo crossed a phone in ~4s against ~10s on desktop. These factors
-     bring phones and tablets back to roughly the desktop's ~10s crossing. */
-  const [bandSeconds, setBandSeconds] = useState(11.4);
-  useEffect(() => {
-    const update = () => {
-      const w = window.innerWidth;
-      setBandSeconds(11.4 * (w < 640 ? 2.2 : w < 1024 ? 1.35 : 1));
-    };
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
+  /* Band speed matches Lollapalooza's band (Reid, Dec 8), measured in
+     pixels per second: ~59 on a phone, ~93 on a tablet, ~115 on desktop.
+     This band's tiles scale with the screen the same way, so one loop time
+     lands within ~5% of those at every size. Lower = faster. */
+  const bandSeconds = 14.8;
   /* The frame gets its src only once mounted in the browser. The page is
      lazy-loaded, so the server-rendered copy is replaced on hydration; with
      the src in the server HTML the ~300 MB of models started downloading
@@ -369,8 +360,27 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
         </div>
       </div>
 
+      {/* Event photography band (Reid, Dec 8: moved up, straight after the
+          credits and above the 3D viewer). The tall shots at one shared
+          height, Lollapalooza-style; every photo opens in the pop-up. */}
+      <section aria-label="Event photography">
+        <div ref={bandRef}>
+          {/* Speed: see bandSeconds. Held still until it scrolls into view,
+              so it opens on the Club Magenta exterior. */}
+          <ImageAutoSlider
+            speedSeconds={bandSeconds}
+            paused={photo != null || !bandStarted}
+            images={STRIP.map((p) => p.src)}
+            imageAlts={STRIP.map((p) => p.alt)}
+            imageAspects={STRIP.map((p) => p.aspect)}
+            imageClassName="[--ias-h:48vw] sm:[--ias-h:14rem] md:[--ias-h:15rem] lg:[--ias-h:min(40svh,22rem)]"
+            onImageClick={setPhoto}
+          />
+        </div>
+      </section>
+
       {/* The saved viewer, full-bleed, at the preview's heights. */}
-      <section aria-label="Explore The Sphere Zone in 3D">
+      <section aria-label="Explore The Sphere Zone in 3D" className="pt-10 md:pt-14">
         <iframe
           ref={frameRef}
           srcDoc={mounted ? viewerDoc() : undefined}
@@ -386,27 +396,10 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
         />
       </section>
 
-      {/* Event photography (Reid, Dec 7): the two interiors side by side (same
-          grid as Creative Direction), then a smaller Lollapalooza-style endless
-          band of the tall shots at one shared height. Every photo opens in the
-          pop-up. */}
-      <section aria-label="Event photography" className="pt-10 md:pt-14">
-        <div ref={bandRef}>
-          {/* Same on-screen speed as the earlier, bigger band (~163px/s on a
-              laptop): fewer, smaller photos make a shorter loop, so the loop
-              time drops from 26 to 11.4. Held still until it scrolls into
-              view, so it opens on the Club Magenta exterior. */}
-          <ImageAutoSlider
-            speedSeconds={bandSeconds}
-            paused={photo != null || !bandStarted}
-            images={STRIP.map((p) => p.src)}
-            imageAlts={STRIP.map((p) => p.alt)}
-            imageAspects={STRIP.map((p) => p.aspect)}
-            imageClassName="[--ias-h:48vw] sm:[--ias-h:14rem] md:[--ias-h:15rem] lg:[--ias-h:min(40svh,22rem)]"
-            onImageClick={setPhoto}
-          />
-        </div>
-        <div className="mt-3 md:mt-4 px-6 md:px-12 lg:px-16 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+      {/* The two interiors side by side (same grid as Creative Direction),
+          under the 3D viewer. Both open in the photo pop-up. */}
+      <section aria-label="Event photography, interiors" className="pt-10 md:pt-14">
+        <div className="px-6 md:px-12 lg:px-16 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
           {PAIR.map((p, i) => (
             <button
               key={p.src}
