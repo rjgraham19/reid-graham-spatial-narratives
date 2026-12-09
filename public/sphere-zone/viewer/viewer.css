@@ -80,3 +80,5 @@
 .embedded .navigation{top:14px;right:16px}.embedded .bottom{bottom:14px;left:16px;right:16px}@media(max-width:700px){.embedded .navigation{top:10px;right:10px}.embedded .bottom{bottom:10px;left:10px;right:10px}}
 /* Site embed on phones (Reid, Dec 7): the T-Zone switch moves to the left, clear of THE SPHERE label, and the Viewing Lounge label hangs below its building so it no longer covers the T-Mobile Stage label. */
 @media(max-width:700px){.embedded .navigation{left:10px;right:auto}.embedded #lounge-marker{flex-direction:column-reverse;transform:translate(-50%,0)}.embedded #lounge-marker .stem{height:22px}}
+/* Site embed on phones (Reid, Dec 8): the close-up title box (THE SPHERE / T-MOBILE STAGE / VIEWING LOUNGE + Back) was big enough to hide the model. Smaller, and top-right, opposite the T-Zone switch. */
+@media(max-width:700px){.embedded .closeup-context{top:10px;right:10px;left:auto;width:168px;border-radius:16px}.embedded .closeup-context h2{padding:7px 12px}.embedded .closeup-context h2 img{height:17px}.embedded .closeup-context #back{min-height:32px;font-size:9px;gap:4px;padding:0 8px}.embedded .closeup-context #back svg{width:12px;height:12px}}

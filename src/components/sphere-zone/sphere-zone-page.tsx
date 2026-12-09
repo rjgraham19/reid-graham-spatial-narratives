@@ -111,11 +111,31 @@ function PhotoLightbox({ index, onClose, onStep }: { index: number; onClose: () 
       document.body.style.overflow = overflow;
     };
   }, [onClose, onStep]);
+  /* Finger swipe left/right steps through the photos, like the Renderings
+     carousel (Reid, Dec 8: on phones only the arrows worked). A swipe never
+     fires a click, so it can't close the viewer by accident. */
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const photo = PHOTOS[index];
   return (
     <div
-      className="fixed inset-0 z-[200] bg-black flex flex-col cursor-zoom-out animate-fade-in-fast"
+      className="fixed inset-0 z-[200] bg-black flex flex-col cursor-zoom-out animate-fade-in-fast touch-none"
       onClick={onClose}
+      onTouchStart={(e) => {
+        const t = e.touches[0];
+        touchStart.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+      }}
+      onTouchEnd={(e) => {
+        const start = touchStart.current;
+        touchStart.current = null;
+        if (!start) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - start.x;
+        const dy = t.clientY - start.y;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          e.preventDefault();
+          onStep(dx < 0 ? 1 : -1);
+        }
+      }}
       role="dialog"
       aria-modal="true"
       aria-label="Photo viewer"
@@ -382,7 +402,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
             images={STRIP.map((p) => p.src)}
             imageAlts={STRIP.map((p) => p.alt)}
             imageAspects={STRIP.map((p) => p.aspect)}
-            imageClassName="h-[48vw] sm:h-56 md:h-60 lg:h-[min(40svh,22rem)]"
+            imageClassName="[--ias-h:48vw] sm:[--ias-h:14rem] md:[--ias-h:15rem] lg:[--ias-h:min(40svh,22rem)]"
             onImageClick={setPhoto}
           />
         </div>

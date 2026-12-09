@@ -46,7 +46,12 @@ export function ImageAutoSlider({
   /** Optional width ÷ height per image (parallel to `images`). When given,
    *  every tile keeps the height from `imageClassName` and takes its own
    *  width from its shape, so wide and tall photos share one height instead
-   *  of all being cropped square. Omit for the original square cards. */
+   *  of all being cropped square. Omit for the original square cards.
+   *  Requires the tile height as a CSS variable, `--ias-h` (set it per
+   *  breakpoint in `imageClassName`): each tile is then exactly --ias-h
+   *  tall and --ias-h × aspect wide. Explicit sizes, because iPhone Safari
+   *  ignored aspect-ratio on these flex-item buttons and sized each tile to
+   *  its photo's full pixel width, so the belt raced and tiles vanished. */
   imageAspects?: number[];
   /** Seconds for one full pass of the (duplicated) track. Lower = faster. */
   speedSeconds?: number;
@@ -98,7 +103,9 @@ export function ImageAutoSlider({
           const isDupe = i >= n; // only the first pass of the images is announced
           const alt = imageAlts?.[idx] ?? "";
           const aspect = imageAspects?.[idx];
-          const tileStyle: CSSProperties | undefined = aspect ? { width: "auto", aspectRatio: String(aspect) } : undefined;
+          const tileStyle: CSSProperties | undefined = aspect
+            ? { height: "var(--ias-h)", width: `calc(var(--ias-h) * ${aspect})` }
+            : undefined;
           const tileClass = cn(
             // Trailing margin on every tile (not a flex gap) so the two sets
             // are exactly equal widths and the -50% slide is seamless.
