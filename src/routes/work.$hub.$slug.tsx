@@ -925,7 +925,13 @@ function ProjectPageInner() {
       )}
       {!panel && (
         <div data-design-protected="Protected navigation">
-          <SiteNav variant={(isLollapalooza && scrubInView) || introTrial ? "top-transparent" : "top"} />
+          {/* On standard-intro pages the back link rides in the header's left
+              group from tablet up, right after the compact identity, so the
+              two never overlap. Phones keep it in its own fixed spot below. */}
+          <SiteNav
+            variant={(isLollapalooza && scrubInView) || introTrial ? "top-transparent" : "top"}
+            leading={introTrial ? backLink : undefined}
+          />
         </div>
       )}
 
@@ -951,9 +957,7 @@ function ProjectPageInner() {
       {!panel && (
         <>
           <div
-            className={`fixed top-0 left-0 z-[110] px-6 py-4 flex items-center ${
-              introTrial ? "md:px-10 md:py-6" : "md:hidden"
-            }`}
+            className="fixed top-0 left-0 z-[110] px-6 py-4 flex items-center md:hidden"
           >
             {backLink}
           </div>

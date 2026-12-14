@@ -186,11 +186,14 @@ function Home() {
             to="/"
             className="animate-title-lr block w-fit transition-colors duration-200 hover:text-accent"
             aria-label="Reid Graham — home"
+            data-hero-identity
             data-design-id={brandingId}
             data-design-kind="heading"
           >
             <h1 className="font-display font-black uppercase leading-[0.85] tracking-[-0.04em] text-[clamp(2.5rem,min(8vw,13svh),7.5rem)]">
-              <span className="block">Reid</span>
+              {/* Only the top line shares a row with the header buttons, so
+                  only it is checked when the PROJECTS reveal looks for room. */}
+              <span className="block w-fit" data-nav-obstacle>Reid</span>
               <span className="block">Graham</span>
             </h1>
           </Link>
@@ -201,7 +204,7 @@ function Home() {
             className="animate-title-lr mt-2 md:mt-3 font-display font-thin uppercase tracking-[0.04em] text-foreground/80 text-[clamp(1.1rem,3vw,2rem)]"
             style={{ animationDelay: "0.15s" }}
           >
-            | creative designer
+            creative designer
           </p>
         </div>
 

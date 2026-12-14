@@ -1,5 +1,5 @@
 import { useModalFocus } from '@/hooks/use-modal-focus';
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { CloseMark, GlassButton, trackSheen } from "./glass-button";
@@ -16,6 +16,12 @@ import { CloseMark, GlassButton, trackSheen } from "./glass-button";
 const CLOSE_MS = 220;
 /** Matches --ease-cinematic, which WAAPI can't read from a custom property. */
 const CINEMATIC = "cubic-bezier(0.32, 0.72, 0, 1)";
+
+/** Returns the site header to its neutral treatment. The accent value is left
+ *  in place so the header eases from it rather than from nothing. */
+function releaseHeaderTint() {
+  document.documentElement.removeAttribute("data-panel-open");
+}
 
 /**
  * Opens a project as an inset panel over the feed, rather than as a full page.
@@ -92,6 +98,8 @@ export function ProjectPanel({
   const requestClose = useCallback(() => {
     if (closingRef.current) return;
     closingRef.current = true;
+    // The header starts easing back to neutral with the fade, not after it.
+    releaseHeaderTint();
 
     const panel = panelRef.current;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -133,6 +141,18 @@ export function ProjectPanel({
       })
       .catch(finish);
   }, [onClose]);
+
+  /* Hand this project's accent to the site header, which sits above the
+     panel. The header reads it from <html> rather than from this component's
+     scope (it isn't inside it), and eases its tint to match — on opening, on
+     shuffling to another project, and back to neutral on close. */
+  useLayoutEffect(() => {
+    if (closingRef.current) return;
+    const root = document.documentElement;
+    root.style.setProperty("--header-accent", accentColor ?? "#6b6b6b");
+    root.setAttribute("data-panel-open", "");
+  }, [accentColor]);
+  useEffect(() => releaseHeaderTint, []);
 
   // Close on Escape. Captured on the parent document; the iframe gets its own
   // listener once it loads, since key events inside it don't bubble out here.

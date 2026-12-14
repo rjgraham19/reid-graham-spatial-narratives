@@ -694,10 +694,16 @@ img[data-scroll-fade="in"] {
        out to the window edge. Every tone below is one of these plus an
        alpha — which is what keeps the sheet translucent rather than a field
        of the accent. */
-    --accent-lift: color-mix(in srgb, var(--accent-color) 82%, white);
-    --accent-deep: color-mix(in srgb, var(--accent-color) 62%, black);
-    --accent-deeper: color-mix(in srgb, var(--accent-color) 38%, black);
-    --accent-edge: color-mix(in srgb, var(--accent-color) 22%, black);
+    /* The glass reads the accent through --overlay-accent, a registered
+       colour, so shuffling to another project eases the tint across in step
+       with the site header instead of snapping. (--accent-color itself stays
+       unregistered: other components rely on its fallback when it's unset.) */
+    --overlay-accent: var(--accent-color);
+    transition: --overlay-accent 0.45s var(--ease-cinematic);
+    --accent-lift: color-mix(in srgb, var(--overlay-accent) 82%, white);
+    --accent-deep: color-mix(in srgb, var(--overlay-accent) 62%, black);
+    --accent-deeper: color-mix(in srgb, var(--overlay-accent) 38%, black);
+    --accent-edge: color-mix(in srgb, var(--overlay-accent) 22%, black);
   }
   /* Only the panel reads the gutter now. The Back control used to align to it
      too, which is exactly what dropped it on top of the wordmark; it lives in
@@ -784,7 +790,7 @@ img[data-scroll-fade="in"] {
         color-mix(in srgb, var(--accent-lift) 0%, transparent) 72%),
       radial-gradient(ellipse farthest-side at 50% 50%,
         color-mix(in srgb, var(--accent-lift) 24%, transparent) 0%,
-        color-mix(in srgb, var(--accent-color) 26%, transparent) 80%,
+        color-mix(in srgb, var(--overlay-accent) 26%, transparent) 80%,
         color-mix(in srgb, var(--accent-deep) 31%, transparent) 88%,
         color-mix(in srgb, var(--accent-deeper) 39%, transparent) 95%,
         color-mix(in srgb, var(--accent-edge) 46%, transparent) 100%);
@@ -1740,3 +1746,320 @@ img[data-scroll-fade="in"] {
 :where(a,button,input,[tabindex="0"]):focus-visible { outline:2px solid var(--foreground); outline-offset:4px; }
 @media(prefers-reduced-motion:reduce) { img[data-scroll-fade] { opacity:1!important; animation:none!important; } }
 
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Site header — progressive backing, project tint, PROJECTS reveal, compact
+   identity. (Preview, December 14 2026.)
+
+   The backing is a stack of backdrop blurs, each masked to its own band so
+   the blur is strongest at the top edge and falls away in steps until the
+   page underneath is untouched. A single blur faded with a gradient mask
+   still reads as a sheet with a soft edge; stepping the radius down is what
+   makes it dissolve. Over that sits a wash in the header's tint — black on
+   the site, the project's own colour while a project window is open — and
+   a localized shade behind the buttons for legibility over bright imagery.
+
+   Nothing here has a bottom edge: every layer is masked or graded to zero.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Registered so a change of tint is interpolated rather than switched. */
+@property --overlay-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6b6b6b;
+}
+@property --header-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+.site-header-backdrop {
+  --header-depth: 112px;
+  --header-tint: #000;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-depth);
+  /* Above the project window's glass (100), below the nav itself (110). */
+  z-index: 105;
+  pointer-events: none;
+  transition:
+    --header-tint 0.45s var(--ease-cinematic),
+    height 0.45s var(--ease-cinematic);
+}
+@media (min-width: 768px) {
+  .site-header-backdrop { --header-depth: 128px; }
+}
+
+/* A project window is open. The tint is the overlay's own `accent-deeper`
+   step — the same colour-mix the glass uses at its outer band — so the
+   header continues the glass rather than sitting on it. The depth stops at
+   the window's top edge (78px) so the project page itself stays sharp. */
+html[data-panel-open] .site-header-backdrop {
+  --header-tint: color-mix(in srgb, var(--header-accent, #6b6b6b) 38%, black);
+  --header-depth: 96px;
+}
+
+:where(.site-header-backdrop) > span {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.45s var(--ease-cinematic), width 0.34s var(--ease-cinematic);
+}
+
+/* The blur steps. Strongest last, so it composites over the lighter ones.
+   Each band overlaps its neighbours by a full step, so there's no line where
+   one hands over to the next. The near-transparent fill keeps every browser
+   painting the backdrop even over flat black. */
+.site-header-backdrop__blur {
+  background-color: rgba(0, 0, 0, 0.004);
+}
+.site-header-backdrop__blur--1 {
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 40%, #000 60%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 40%, #000 60%, #000 80%, transparent 100%);
+}
+.site-header-backdrop__blur--2 {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000 40%, #000 60%, transparent 80%);
+  mask-image: linear-gradient(to bottom, transparent 20%, #000 40%, #000 60%, transparent 80%);
+}
+.site-header-backdrop__blur--3 {
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 40%, transparent 60%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 40%, transparent 60%);
+}
+.site-header-backdrop__blur--4 {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 20%, transparent 40%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 20%, transparent 40%);
+}
+
+/* The wash: eased stops rather than a straight ramp, so there's no visible
+   point where the tint "ends". */
+.site-header-backdrop__wash {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--header-tint) 68%, transparent) 0%,
+    color-mix(in srgb, var(--header-tint) 60%, transparent) 15%,
+    color-mix(in srgb, var(--header-tint) 47%, transparent) 30%,
+    color-mix(in srgb, var(--header-tint) 32%, transparent) 45%,
+    color-mix(in srgb, var(--header-tint) 18%, transparent) 60%,
+    color-mix(in srgb, var(--header-tint) 8%, transparent) 75%,
+    color-mix(in srgb, var(--header-tint) 2%, transparent) 90%,
+    transparent 100%
+  );
+}
+
+/* Localized shade behind the buttons, anchored top-right. It widens when the
+   disciplines unfold into the row, so they get the same footing as PROJECTS. */
+.site-header-backdrop__shade {
+  left: auto !important;
+  width: min(520px, 80vw);
+  background: radial-gradient(
+    ellipse 100% 100% at 100% 0%,
+    color-mix(in srgb, var(--header-tint) 50%, transparent) 0%,
+    color-mix(in srgb, var(--header-tint) 34%, transparent) 30%,
+    color-mix(in srgb, var(--header-tint) 14%, transparent) 60%,
+    transparent 100%
+  );
+}
+.site-header-backdrop[data-reveal="row"] .site-header-backdrop__shade {
+  width: min(1040px, 100vw);
+}
+.site-header-backdrop[data-reveal="stack"] .site-header-backdrop__shade {
+  width: min(560px, 80vw);
+}
+
+/* Local blur — the same stepped blur, but only behind the buttons: each
+   step is also masked to a soft ellipse anchored top-right, intersected with
+   its vertical band. (The masks sit on the blur layers themselves; a mask on
+   a wrapper would cut them off from the page behind.) */
+.site-header-backdrop__local {
+  left: auto !important;
+  width: min(560px, 80vw);
+  background-color: rgba(0, 0, 0, 0.004);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.site-header-backdrop[data-reveal="row"] .site-header-backdrop__local { width: min(1080px, 100vw); }
+.site-header-backdrop__local--1 {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 15%, #000 40%, #000 60%, transparent 90%),
+    radial-gradient(ellipse 100% 100% at 100% 0%, #000 35%, transparent 100%);
+  mask-image:
+    linear-gradient(to bottom, transparent 15%, #000 40%, #000 60%, transparent 90%),
+    radial-gradient(ellipse 100% 100% at 100% 0%, #000 35%, transparent 100%);
+}
+.site-header-backdrop__local--2 {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 0%, #000 25%, transparent 50%),
+    radial-gradient(ellipse 100% 100% at 100% 0%, #000 35%, transparent 100%);
+  mask-image:
+    linear-gradient(to bottom, #000 0%, #000 25%, transparent 50%),
+    radial-gradient(ellipse 100% 100% at 100% 0%, #000 35%, transparent 100%);
+}
+
+/* Which backing is showing. Layers that are faded out are also hidden once
+   the fade ends, so the browser stops compositing their blur.
+
+   At rest on the homepage only the local blur and shade are on: the
+   wordmark stays sharp and the payphone keeps its colour, and the buttons
+   still get their footing. Scrolling crossfades to the full-width backing. */
+.site-header-backdrop__local,
+.site-header-backdrop__blur,
+.site-header-backdrop__wash {
+  transition:
+    opacity 0.45s var(--ease-cinematic),
+    width 0.34s var(--ease-cinematic),
+    visibility 0s linear 0s;
+}
+.site-header-backdrop[data-restrained="true"] :is(.site-header-backdrop__blur, .site-header-backdrop__wash),
+.site-header-backdrop[data-restrained="false"] .site-header-backdrop__local {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s var(--ease-cinematic),
+    width 0.34s var(--ease-cinematic),
+    visibility 0s linear 0.45s;
+}
+.site-header-backdrop[data-restrained="false"] .site-header-backdrop__shade { opacity: 0.55; }
+html[data-panel-open] .site-header-backdrop :is(.site-header-backdrop__blur, .site-header-backdrop__wash) {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s var(--ease-cinematic), visibility 0s;
+}
+html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ── Compact identity ─────────────────────────────────────────────────── */
+
+.site-identity {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.85em;
+  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.97);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease-cinematic);
+}
+.site-identity[data-visible="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.site-identity__name {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition: color 0.2s var(--ease-cinematic);
+}
+.site-identity__role {
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.72);
+}
+.site-identity:hover .site-identity__name { color: var(--accent); }
+.site-identity:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+@media (min-width: 1024px) {
+  .site-identity { font-size: 14px; }
+}
+/* With a page control beside it (Back to Projects): phones give the row to
+   that control and MENU, and tablets drop the subtitle to make room. */
+@media (max-width: 767px) {
+  .site-nav-leading--with-control .site-identity { display: none; }
+}
+@media (max-width: 1023px) {
+  .site-nav-leading--with-control .site-identity__role { display: none; }
+}
+/* Narrow phones: the name alone. */
+@media (max-width: 419px) {
+  .site-identity__role { display: none; }
+}
+
+/* ── PROJECTS reveal ──────────────────────────────────────────────────── */
+
+.nav-projects { position: relative; }
+
+.nav-reveal {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 0.75rem);
+  display: flex;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+.nav-reveal[data-open] { pointer-events: auto; }
+.nav-reveal[data-mode="stack"] {
+  top: calc(100% + 0.5rem);
+  right: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* The motion lives on the buttons themselves, not on a clipping or fading
+   wrapper: an ancestor with opacity or clip-path would cut the glass off
+   from the page behind it, and the buttons would lose their blur until the
+   animation finished.
+
+   Opening: each one slides in from PROJECTS' side and fades up, nearest
+   first, so the row reads as unfolding leftward out of the button. Closing
+   is quicker and all at once. `translate` is separate from the hover lift's
+   `transform`, so the two never fight. */
+.nav-reveal .glass-button {
+  opacity: 0;
+  translate: 14px 0;
+  transition:
+    transform 0.18s var(--ease-cinematic),
+    background-color 0.18s var(--ease-cinematic),
+    box-shadow 0.18s var(--ease-cinematic),
+    border-color 0.18s var(--ease-cinematic),
+    opacity 0.16s ease-out,
+    translate 0.18s ease-out;
+}
+.nav-reveal[data-mode="stack"] .glass-button { translate: 0 -6px; }
+.nav-reveal[data-open] .glass-button {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    transform 0.18s var(--ease-cinematic),
+    background-color 0.18s var(--ease-cinematic),
+    box-shadow 0.18s var(--ease-cinematic),
+    border-color 0.18s var(--ease-cinematic),
+    opacity 0.26s var(--ease-cinematic) calc(var(--i, 0) * 40ms),
+    translate 0.34s var(--ease-cinematic) calc(var(--i, 0) * 40ms);
+}
+/* The stack unfolds top-down instead. */
+.nav-reveal[data-mode="stack"][data-open] li:nth-child(1) .glass-button { transition-delay: 0s, 0s, 0s, 0s, 0ms, 0ms; }
+.nav-reveal[data-mode="stack"][data-open] li:nth-child(2) .glass-button { transition-delay: 0s, 0s, 0s, 0s, 40ms, 40ms; }
+.nav-reveal[data-mode="stack"][data-open] li:nth-child(3) .glass-button { transition-delay: 0s, 0s, 0s, 0s, 80ms, 80ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header-backdrop,
+  .site-header-backdrop > span,
+  .site-identity,
+  .project-overlay-scope { transition: none; }
+  .nav-reveal .glass-button,
+  .nav-reveal[data-open] .glass-button {
+    translate: 0 0;
+    transition: opacity 0.12s linear;
+  }
+}
