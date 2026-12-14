@@ -261,8 +261,11 @@ export function SiteNav({
               }}
               onMouseMove={trackSheen}
               className={glassButton({ sheen: true, className: "text-button text-button--sized max-md:w-full max-md:justify-center" })}
+              aria-label="Let's connect"
             >
-              LET'S CONNECT!
+              {/* Phones say CONNECT (Reid, Dec 14). */}
+              <span className="hidden md:inline">LET'S CONNECT!</span>
+              <span className="md:hidden" aria-hidden>CONNECT</span>
             </Link>
           </li>
         </ul>
