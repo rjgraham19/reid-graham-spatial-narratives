@@ -191,9 +191,7 @@ function Home() {
             data-design-kind="heading"
           >
             <h1 className="font-display font-black uppercase leading-[0.85] tracking-[-0.04em] text-[clamp(2.5rem,min(8vw,13svh),7.5rem)]">
-              {/* Only the top line shares a row with the header buttons, so
-                  only it is checked when the PROJECTS reveal looks for room. */}
-              <span className="block w-fit" data-nav-obstacle>Reid</span>
+              <span className="block">Reid</span>
               <span className="block">Graham</span>
             </h1>
           </Link>

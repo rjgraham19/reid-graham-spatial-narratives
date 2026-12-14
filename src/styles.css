@@ -1869,10 +1869,7 @@ html[data-panel-open] .site-header-backdrop {
     transparent 100%
   );
 }
-.site-header-backdrop[data-reveal="row"] .site-header-backdrop__shade {
-  width: min(1040px, 100vw);
-}
-.site-header-backdrop[data-reveal="stack"] .site-header-backdrop__shade {
+.site-header-backdrop[data-reveal="open"] .site-header-backdrop__shade {
   width: min(560px, 80vw);
 }
 
@@ -1887,7 +1884,6 @@ html[data-panel-open] .site-header-backdrop {
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-.site-header-backdrop[data-reveal="row"] .site-header-backdrop__local { width: min(1080px, 100vw); }
 .site-header-backdrop__local--1 {
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
@@ -1948,8 +1944,9 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
 .site-identity {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.85em;
   font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   font-size: 12px;
   line-height: 1;
   text-transform: uppercase;
@@ -1957,23 +1954,13 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   color: rgba(255, 255, 255, 0.97);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.35s var(--ease-cinematic);
+  transition: opacity 0.35s var(--ease-cinematic), color 0.2s var(--ease-cinematic);
 }
 .site-identity[data-visible="true"] {
   opacity: 1;
   pointer-events: auto;
 }
-.site-identity__name {
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  transition: color 0.2s var(--ease-cinematic);
-}
-.site-identity__role {
-  font-weight: 300;
-  letter-spacing: 0.14em;
-  color: rgba(255, 255, 255, 0.72);
-}
-.site-identity:hover .site-identity__name { color: var(--accent); }
+.site-identity:hover { color: var(--accent); }
 .site-identity:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.55);
   outline-offset: 6px;
@@ -1983,16 +1970,9 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   .site-identity { font-size: 14px; }
 }
 /* With a page control beside it (Back to Projects): phones give the row to
-   that control and MENU, and tablets drop the subtitle to make room. */
+   that control and MENU. */
 @media (max-width: 767px) {
   .site-nav-leading--with-control .site-identity { display: none; }
-}
-@media (max-width: 1023px) {
-  .site-nav-leading--with-control .site-identity__role { display: none; }
-}
-/* Narrow phones: the name alone. */
-@media (max-width: 419px) {
-  .site-identity__role { display: none; }
 }
 
 /* ── PROJECTS reveal ──────────────────────────────────────────────────── */
@@ -2001,32 +1981,27 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
 
 .nav-reveal {
   position: absolute;
-  top: 0;
-  right: calc(100% + 0.75rem);
+  top: calc(100% + 0.5rem);
+  right: 0;
   display: flex;
-  gap: 0.75rem;
+  flex-direction: column;
+  gap: 0.5rem;
   pointer-events: none;
 }
 .nav-reveal[data-open] { pointer-events: auto; }
-.nav-reveal[data-mode="stack"] {
-  top: calc(100% + 0.5rem);
-  right: 0;
-  flex-direction: column;
-  gap: 0.5rem;
-}
 
 /* The motion lives on the buttons themselves, not on a clipping or fading
    wrapper: an ancestor with opacity or clip-path would cut the glass off
    from the page behind it, and the buttons would lose their blur until the
    animation finished.
 
-   Opening: each one slides in from PROJECTS' side and fades up, nearest
-   first, so the row reads as unfolding leftward out of the button. Closing
-   is quicker and all at once. `translate` is separate from the hover lift's
-   `transform`, so the two never fight. */
+   Opening: each one slides down out of PROJECTS and fades up, top first, so
+   the stack reads as unfolding from the button. Closing is quicker and all
+   at once. `translate` is separate from the hover lift's `transform`, so
+   the two never fight. */
 .nav-reveal .glass-button {
   opacity: 0;
-  translate: 14px 0;
+  translate: 0 -10px;
   transition:
     transform 0.18s var(--ease-cinematic),
     background-color 0.18s var(--ease-cinematic),
@@ -2035,7 +2010,6 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
     opacity 0.16s ease-out,
     translate 0.18s ease-out;
 }
-.nav-reveal[data-mode="stack"] .glass-button { translate: 0 -6px; }
 .nav-reveal[data-open] .glass-button {
   opacity: 1;
   translate: 0 0;
@@ -2044,13 +2018,9 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
     background-color 0.18s var(--ease-cinematic),
     box-shadow 0.18s var(--ease-cinematic),
     border-color 0.18s var(--ease-cinematic),
-    opacity 0.26s var(--ease-cinematic) calc(var(--i, 0) * 40ms),
-    translate 0.34s var(--ease-cinematic) calc(var(--i, 0) * 40ms);
+    opacity 0.26s var(--ease-cinematic) calc(var(--i, 0) * 45ms),
+    translate 0.36s var(--ease-cinematic) calc(var(--i, 0) * 45ms);
 }
-/* The stack unfolds top-down instead. */
-.nav-reveal[data-mode="stack"][data-open] li:nth-child(1) .glass-button { transition-delay: 0s, 0s, 0s, 0s, 0ms, 0ms; }
-.nav-reveal[data-mode="stack"][data-open] li:nth-child(2) .glass-button { transition-delay: 0s, 0s, 0s, 0s, 40ms, 40ms; }
-.nav-reveal[data-mode="stack"][data-open] li:nth-child(3) .glass-button { transition-delay: 0s, 0s, 0s, 0s, 80ms, 80ms; }
 
 @media (prefers-reduced-motion: reduce) {
   .site-header-backdrop,

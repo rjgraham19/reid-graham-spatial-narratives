@@ -1,6 +1,6 @@
 import { useModalFocus } from '@/hooks/use-modal-focus';
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CloseMark, GlassButton, glassButton, trackSheen } from "./glass-button";
 
@@ -94,7 +94,8 @@ export function SiteNav({
     return () => mo.disconnect();
   }, []);
 
-  /* The compact REID GRAHAM / CREATIVE DESIGNER line. Where a page carries
+  /* The compact REID GRAHAM name (the subtitle stays with the large
+     identity only — Reid, December 14). Where a page carries
      the large stacked identity (the homepage hero, marked
      data-hero-identity), the compact one only appears once that has
      scrolled fully up under the header — so the two are never on screen
@@ -116,55 +117,24 @@ export function SiteNav({
 
   /* ── PROJECTS reveal ──────────────────────────────────────────────────
 
-     Clicking PROJECTS unfolds the three disciplines to its left, in the
-     same row, while PROJECTS and LET'S CONNECT! hold their places — the
-     reveal is absolutely positioned, so nothing else on the page moves.
-
-     Before opening it measures whether the row fits between PROJECTS and
-     whatever already sits at the left of the header (the compact identity,
-     or the hero wordmark at the top of the homepage). If it doesn't, the
-     same three drop down beneath PROJECTS as a short stack instead. */
+     Clicking PROJECTS drops the three disciplines down beneath it as a
+     short stack, each sliding and fading in, top first. PROJECTS and LET'S
+     CONNECT! hold their places — the stack is absolutely positioned, so
+     nothing else on the page moves. (Reid chose the stack over unfolding
+     them sideways along the row, December 14.) */
   const [projectsOpen, setProjectsOpen] = useState(false);
-  const [revealMode, setRevealMode] = useState<"row" | "stack">("row");
   const projectsRef = useRef<HTMLLIElement>(null);
   const projectsButtonRef = useRef<HTMLButtonElement>(null);
-  const revealRef = useRef<HTMLUListElement>(null);
-
-  const measureMode = useCallback((): "row" | "stack" => {
-    const li = projectsRef.current;
-    const reveal = revealRef.current;
-    if (!li || !reveal) return "row";
-    const items = Array.from(reveal.children) as HTMLElement[];
-    const gap = parseFloat(getComputedStyle(reveal).columnGap) || 12;
-    const need = items.reduce((w, el) => w + el.offsetWidth, 0) + gap * items.length;
-    const row = li.getBoundingClientRect();
-
-    // Anything visible on the left that shares the header row.
-    let obstacleRight = 0;
-    document.querySelectorAll<HTMLElement>("[data-nav-obstacle]").forEach((el) => {
-      if (el.dataset.visible === "false") return;
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.bottom < row.top || r.top > row.bottom) return;
-      obstacleRight = Math.max(obstacleRight, r.right);
-    });
-    const breathing = 32;
-    return row.left - need - breathing >= obstacleRight ? "row" : "stack";
-  }, []);
 
   const closeProjects = useCallback((refocus = false) => {
     setProjectsOpen(false);
     if (refocus) projectsButtonRef.current?.focus();
   }, []);
 
-  const toggleProjects = useCallback(() => {
-    if (!projectsOpen) setRevealMode(measureMode());
-    setProjectsOpen(!projectsOpen);
-  }, [projectsOpen, measureMode]);
-
   // Navigating anywhere folds it away.
   useEffect(() => setProjectsOpen(false), [href]);
 
-  // Outside click, Escape, and re-measuring if the window changes size.
+  // Outside click and Escape close it.
   useEffect(() => {
     if (!projectsOpen) return;
     const onPointer = (e: PointerEvent) => {
@@ -176,22 +146,13 @@ export function SiteNav({
         closeProjects(true);
       }
     };
-    const onResize = () => setRevealMode(measureMode());
     document.addEventListener("pointerdown", onPointer);
     window.addEventListener("keydown", onKey, true);
-    window.addEventListener("resize", onResize);
     return () => {
       document.removeEventListener("pointerdown", onPointer);
       window.removeEventListener("keydown", onKey, true);
-      window.removeEventListener("resize", onResize);
     };
-  }, [projectsOpen, closeProjects, measureMode]);
-
-  /* The identity can arrive while the reveal is open (scrolling with it
-     unfolded), which can take away the room the row was measured with. */
-  useLayoutEffect(() => {
-    if (projectsOpen) setRevealMode(measureMode());
-  }, [showIdentity, projectsOpen, measureMode]);
+  }, [projectsOpen, closeProjects]);
 
   const onHome = pathname === "/";
   const projectsActive = projectsOpen || (onHome && !activeTag);
@@ -206,7 +167,7 @@ export function SiteNav({
       <div
         className="site-header-backdrop"
         data-restrained={isTransparent && !scrolled && !showIdentity ? "true" : "false"}
-        data-reveal={projectsOpen ? revealMode : "closed"}
+        data-reveal={projectsOpen ? "open" : "closed"}
         aria-hidden
       >
         <span className="site-header-backdrop__blur site-header-backdrop__blur--1" />
@@ -240,16 +201,14 @@ export function SiteNav({
           to="/"
           className="site-identity"
           data-visible={showIdentity ? "true" : "false"}
-          data-nav-obstacle
           aria-hidden={!showIdentity}
           tabIndex={showIdentity ? undefined : -1}
-          aria-label="Reid Graham, creative designer — home"
+          aria-label="Reid Graham — home"
         >
-          <span className="site-identity__name">Reid Graham</span>
-          <span className="site-identity__role">Creative Designer</span>
+          Reid Graham
         </Link>
         {leading && (
-          <div className="hidden md:flex pointer-events-auto" data-nav-obstacle>
+          <div className="hidden md:flex pointer-events-auto">
             {leading}
           </div>
         )}
@@ -271,7 +230,7 @@ export function SiteNav({
             <button
               ref={projectsButtonRef}
               type="button"
-              onClick={toggleProjects}
+              onClick={() => setProjectsOpen((open) => !open)}
               onMouseMove={trackSheen}
               aria-expanded={projectsOpen}
               aria-controls="nav-project-categories"
@@ -283,18 +242,16 @@ export function SiteNav({
               PROJECTS
             </button>
             {/* After the button in the DOM, so Tab moves from PROJECTS into
-                the disciplines; drawn to its left (or under it) by CSS.
+                the disciplines; drawn beneath it by CSS.
                 Inert while folded, so the hidden links can't be reached. */}
             <ul
               id="nav-project-categories"
-              ref={revealRef}
               className="nav-reveal"
               data-open={projectsOpen ? "true" : undefined}
-              data-mode={revealMode}
               inert={!projectsOpen}
             >
               {NAV.projects.map((p, i) => (
-                <li key={p.tag} style={{ "--i": NAV.projects.length - 1 - i } as React.CSSProperties}>
+                <li key={p.tag} style={{ "--i": i } as React.CSSProperties}>
                   <Link
                     to="/"
                     search={{ tag: p.tag }}
