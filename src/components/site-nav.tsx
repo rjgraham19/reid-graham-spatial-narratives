@@ -203,9 +203,10 @@ export function SiteNav({
           data-visible={showIdentity ? "true" : "false"}
           aria-hidden={!showIdentity}
           tabIndex={showIdentity ? undefined : -1}
-          aria-label="Reid Graham — home"
+          aria-label="Reid Graham Design — home"
         >
-          Reid Graham
+          <span className="site-identity__name">Reid Graham</span>{" "}
+          <span className="site-identity__suffix">Design</span>
         </Link>
         {leading && (
           <div className="hidden md:flex pointer-events-auto">

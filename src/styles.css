@@ -1942,8 +1942,9 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
 /* ── Compact identity ─────────────────────────────────────────────────── */
 
 .site-identity {
-  display: inline-flex;
-  align-items: baseline;
+  /* Plain inline text, not flex: flex would drop the space between the
+     two words, on screen and when the name is copied. */
+  display: inline-block;
   font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   /* A step above the nav buttons' type (10/13px): bare text with no pill
      around it reads smaller than the same size inside one, so the name is
@@ -1963,6 +1964,11 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
 .site-identity[data-visible="true"] {
   opacity: 1;
   pointer-events: auto;
+}
+/* REID GRAHAM bold, then DESIGN in the light weight — one link home. */
+.site-identity__suffix {
+  margin-left: 0.08em;
+  font-weight: 300;
 }
 .site-identity:hover { color: var(--accent); }
 .site-identity:focus-visible {
