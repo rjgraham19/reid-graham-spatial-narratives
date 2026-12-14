@@ -1800,6 +1800,10 @@ img[data-scroll-fade="in"] {
 html[data-panel-open] .site-header-backdrop {
   --header-tint: color-mix(in srgb, var(--header-accent, #6b6b6b) 38%, black);
   --header-depth: 96px;
+  /* Behind the project window (its whole layer is 100), so the window's top
+     edge stays sharp; the nav itself (110) stays on top. The tint still
+     reads through the glass (Reid, Dec 14). */
+  z-index: 99;
 }
 
 :where(.site-header-backdrop) > span {
