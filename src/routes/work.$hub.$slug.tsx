@@ -926,8 +926,8 @@ function ProjectPageInner() {
       {!panel && (
         <div data-design-protected="Protected navigation">
           {/* On standard-intro pages the back link rides in the header's left
-              group from tablet up, right after the compact identity, so the
-              two never overlap. Phones keep it in its own fixed spot below. */}
+              group from tablet up, right after the compact identity. Phones
+              show only the identity there (Reid, Dec 14). */}
           <SiteNav
             variant={(isLollapalooza && scrubInView) || introTrial ? "top-transparent" : "top"}
             leading={introTrial ? backLink : undefined}
@@ -956,12 +956,9 @@ function ProjectPageInner() {
             normal flow below the nav, as before — those layouts rely on it. */}
       {!panel && (
         <>
-          <div
-            className="fixed top-0 left-0 z-[110] px-6 py-4 flex items-center md:hidden"
-          >
-            {backLink}
-          </div>
-          {!introTrial && <div className="hidden md:block px-12 lg:px-16 pt-32">{backLink}</div>}
+          {/* Phones: the header's identity is the way back (Reid, Dec 14).
+              Pages without the standard intro keep their in-flow back link. */}
+          {!introTrial && <div className="px-6 md:px-12 lg:px-16 pt-24 md:pt-32">{backLink}</div>}
         </>
       )}
 
