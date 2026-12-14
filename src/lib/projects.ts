@@ -332,8 +332,8 @@ export const PROJECTS: Project[] = [
        square crop keeps the stage and both helmet banners. */
     cover: "/design-media/sphere-zone/hero-purple.jpg",
     highlightPosition: "50% 50%",
-    /* Purple sampled from the hero photo (Reid, Dec 7) — tile hover + panel glass. */
-    accentColor: "#8A0EC8",
+    /* Purple: sampled from the hero photo Dec 7, adjusted to #AC00B9 by Reid Dec 14 — tile hover + panel glass. */
+    accentColor: "#AC00B9",
     media: [],
   },
   {

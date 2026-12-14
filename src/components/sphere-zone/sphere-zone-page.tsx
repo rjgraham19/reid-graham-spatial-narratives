@@ -282,7 +282,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
   }, [mounted]);
 
   return (
-    <div className={`relative min-h-screen bg-black text-foreground intro-font${panel ? " is-panel-frame" : ""}`} style={{ "--accent-color": "#8A0EC8" } as CSSProperties}>
+    <div className={`relative min-h-screen bg-black text-foreground intro-font${panel ? " is-panel-frame" : ""}`} style={{ "--accent-color": "#AC00B9" } as CSSProperties}>
       {/* Inset over the homepage the panel supplies its own chrome. */}
       {!panel && <SiteNav variant="top-transparent" />}
 
@@ -423,13 +423,13 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
 
       {/* Renderings — the same carousel and "Renderings" label as
           Lollapalooza's (ProjectGallery: 16:9 stage, thumbnail rail,
-          ‹ pagination › row), in the Club Magenta accent. Sits right
+          ‹ pagination › row), in the page purple (Reid, Dec 14). Sits right
           under the event photos (Reid, Dec 7: 3D viewer, then photos, then renders). */}
       <figure className="px-6 md:px-12 lg:px-16 pt-10 md:pt-14">
         <ProjectGallery
           label="Renderings"
           slides={RENDER_SLIDES}
-          accent="#E20074"
+          accent="#AC00B9"
           stageAspect={16 / 9}
           fit="cover"
           itemNoun="rendering"
