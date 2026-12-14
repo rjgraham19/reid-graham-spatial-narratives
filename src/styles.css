@@ -1945,11 +1945,13 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   display: inline-flex;
   align-items: baseline;
   font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  /* Same size and tracking as PROJECTS / LET'S CONNECT! (.text-button--
-     sized: 10px, 13px from 1024px, 0.14em), in the bold weight. */
+  /* A step above the nav buttons' type (10/13px): bare text with no pill
+     around it reads smaller than the same size inside one, so the name is
+     set about a quarter larger to sit level with them (Reid, Dec 14). Same
+     0.14em tracking, bold. */
   font-weight: 600;
   letter-spacing: 0.14em;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1968,8 +1970,11 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   outline-offset: 6px;
   border-radius: 2px;
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .site-identity { font-size: 13px; }
+}
+@media (min-width: 1024px) {
+  .site-identity { font-size: 16px; }
 }
 /* With a page control beside it (Back to Projects): phones give the row to
    that control and MENU. */
