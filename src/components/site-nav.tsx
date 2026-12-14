@@ -182,9 +182,12 @@ export function SiteNav({
 
 
         {/* The same bar at every size (Reid, Dec 14: the phone's old MENU and
-            its full-screen page felt like a separate site). */}
+            its full-screen page felt like a separate site) — except PROJECTS,
+            which phones leave out: there the homepage's own category buttons,
+            the "more projects" list at the foot of each project and the name
+            (home) cover it. */}
         <ul className="flex shrink-0 items-center justify-end gap-2 md:gap-3 pointer-events-auto">
-          <li ref={projectsRef} className="nav-projects">
+          <li ref={projectsRef} className="nav-projects hidden md:block">
             <button
               ref={projectsButtonRef}
               type="button"
@@ -241,11 +244,8 @@ export function SiteNav({
               }}
               onMouseMove={trackSheen}
               className={glassButton({ sheen: true, className: "text-button text-button--sized" })}
-              aria-label="Let's connect"
             >
-              {/* Phones say CONNECT so the name fits beside it. */}
-              <span className="nav-label--full">LET'S CONNECT!</span>
-              <span className="nav-label--short" aria-hidden>CONNECT</span>
+              LET'S CONNECT!
             </Link>
           </li>
         </ul>
