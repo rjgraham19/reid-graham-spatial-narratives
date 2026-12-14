@@ -153,14 +153,14 @@ export function SiteNav({
              The bar is pointer-events-none and only its controls opt back in,
              so its empty middle never swallows clicks meant for the page
              underneath (the hero wordmark sits right under it). */
-          "fixed top-0 left-0 w-full z-[110] px-4 sm:px-6 md:px-10 py-4 md:py-6 flex items-center justify-end gap-3 md:gap-6 pointer-events-none"
+          "fixed top-0 left-0 w-full z-[110] px-4 sm:px-6 md:px-10 py-4 md:py-6 flex items-start md:items-center justify-end gap-3 md:gap-6 pointer-events-none"
         }
       >
         {/* Compact identity — the way home from anywhere. Hidden (and taken
             out of the tab order) while the homepage's own large identity is
             still on screen, so there is only ever one. */}
         <div
-          className="site-nav-leading mr-auto flex min-w-0 items-center gap-6"
+          className="site-nav-leading mr-auto flex min-w-0 items-center gap-6 max-md:h-[26px]"
         >
         <Link
           to="/"
@@ -182,11 +182,28 @@ export function SiteNav({
 
 
         {/* The same bar at every size (Reid, Dec 14: the phone's old MENU and
-            its full-screen page felt like a separate site) — except PROJECTS,
-            which phones leave out: there the homepage's own category buttons,
-            the "more projects" list at the foot of each project and the name
-            (home) cover it. */}
-        <ul className="flex shrink-0 items-center justify-end gap-2 md:gap-3 pointer-events-auto">
+            its full-screen page felt like a separate site). Phones stack
+            PROJECTS over LET'S CONNECT!, equal width, beside the name; there
+            PROJECTS goes to the top of the homepage — the feed and its three
+            category buttons — instead of opening the dropdown. */}
+        <ul className="flex shrink-0 flex-col items-stretch gap-1.5 md:flex-row md:items-center justify-end md:gap-3 pointer-events-auto">
+          <li className="md:hidden">
+            <Link
+              to="/"
+              onClick={(e) => {
+                if (onHome && !activeTag) {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+              className={glassButton({
+                sheen: true,
+                className: `text-button text-button--sized w-full justify-center${onHome && !activeTag ? " is-active" : ""}`,
+              })}
+            >
+              PROJECTS
+            </Link>
+          </li>
           <li ref={projectsRef} className="nav-projects hidden md:block">
             <button
               ref={projectsButtonRef}
@@ -240,10 +257,10 @@ export function SiteNav({
             <Link
               to="/contact"
               activeProps={{
-                className: glassButton({ sheen: true, className: "text-button text-button--sized is-active" }),
+                className: glassButton({ sheen: true, className: "text-button text-button--sized max-md:w-full max-md:justify-center is-active" }),
               }}
               onMouseMove={trackSheen}
-              className={glassButton({ sheen: true, className: "text-button text-button--sized" })}
+              className={glassButton({ sheen: true, className: "text-button text-button--sized max-md:w-full max-md:justify-center" })}
             >
               LET'S CONNECT!
             </Link>

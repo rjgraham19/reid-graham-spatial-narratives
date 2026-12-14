@@ -182,6 +182,8 @@ function Home() {
             the viewport edge. Confined to the left column so it never sits
             over the image panel. */}
         <div className="relative z-10 px-6 md:px-12 lg:px-16 pt-4 md:pt-6 md:w-[55%] lg:w-[52%]">
+          {/* Below 350px the wordmark steps down a size so GRAHAM clears the
+              header's stacked PROJECTS / LET'S CONNECT! (Dec 14). */}
           <Link
             to="/"
             className="animate-title-lr block w-fit transition-colors duration-200 hover:text-accent"
@@ -190,7 +192,7 @@ function Home() {
             data-design-id={brandingId}
             data-design-kind="heading"
           >
-            <h1 className="font-display font-black uppercase leading-[0.85] tracking-[-0.04em] text-[clamp(2.5rem,min(8vw,13svh),7.5rem)]">
+            <h1 className="font-display font-black uppercase leading-[0.85] tracking-[-0.04em] text-[clamp(2.5rem,min(8vw,13svh),7.5rem)] max-[349px]:text-[2.1rem]">
               <span className="block">Reid</span>
               <span className="block">Graham</span>
             </h1>
