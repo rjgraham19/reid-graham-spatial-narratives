@@ -2640,8 +2640,11 @@ function ProjectPageInner() {
           /* Fully opaque. At bg-black/60 the page behind — a project's
              description, its other images — bled through the blur and read as
              ghost text and shapes over the enlarged photo. An image opened
-             full-screen should show nothing but that image. */
-          className="fixed inset-0 z-[100] bg-black flex flex-col cursor-zoom-out animate-fade-in-fast"
+             full-screen should show nothing but that image.
+             z-[200]: above the site nav (z-[110]), which otherwise covered
+             the counter and close button (fixed Dec 18 2026; matches the
+             Sphere Zone viewer). */
+          className="fixed inset-0 z-[200] bg-black flex flex-col cursor-zoom-out animate-fade-in-fast"
           style={project.accentColor ? ({ "--accent-color": project.accentColor } as React.CSSProperties) : undefined}
           onClick={close}
           role="dialog"
