@@ -9,7 +9,7 @@ import { italicizeTitles } from "@/lib/work-titles";
  * Text left (right-aligned from md up, against the photo, as on Rags to
  * Riches), photo right (Reid, Dec 18): the photo takes the larger share
  * (2:3) since the page has room for it; same gaps as the site's other
- * text/image splits. Stacks below md: photo, then blurb.
+ * text/image splits. Stacks below md: photo, then the blurb centred.
  *
  * Reid, Dec 18 2026: the two white-light photos (production-1 / production-3,
  * still in public/design-media/people-are-things) are off the page until he
@@ -28,7 +28,7 @@ export function PeopleProductionPair({ blurb }: { blurb?: string }) {
       <div className={`${ASSET_GROUP_CLASS} grid grid-cols-1 md:grid-cols-[2fr_3fr] gap-8 md:gap-12 lg:gap-16 md:items-center`}>
         {blurb && (
           <RevealBlock>
-            <p data-design-kind="text" className="body-statement font-display text-balance md:text-right">
+            <p data-design-kind="text" className="body-statement font-display text-balance text-center md:text-right">
               {italicizeTitles(blurb)}
             </p>
           </RevealBlock>

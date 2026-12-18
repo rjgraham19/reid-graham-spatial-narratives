@@ -1775,7 +1775,7 @@ img[data-scroll-fade="in"] {
 }
 
 .site-header-backdrop {
-  --header-depth: 112px;
+  --header-depth: 64px; /* phones: name + menu button only (Reid, Dec 18; was 112px with the stacked buttons) */
   --header-tint: #000;
   position: fixed;
   top: 0;
@@ -1987,9 +1987,123 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   .site-identity { font-size: 16px; }
 }
 
-/* Phones: name and LET'S CONNECT! share one row (PROJECTS is left out
-   there); the name steps down a size on the smallest phones to keep a
-   clear gap. */
+/* ── Phone menu (below md) ──────────────────────────────────────────────
+   A three-line button beside the name opens a full-screen black page with
+   PROJECTS, its three disciplines and CONTACT (Reid, Dec 18, after
+   brycrasch.com). The lines fold into a close mark while it's open. */
+.phone-menu-toggle {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px; /* 2px lines on whole pixels so all three render equally */
+  width: 44px;
+  height: 44px;
+  margin: -9px -10px -9px 0;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground, #fff);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.phone-menu-toggle span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.34s var(--ease-cinematic), opacity 0.2s ease-out;
+}
+.phone-menu-toggle[data-open="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.phone-menu-toggle[data-open="true"] span:nth-child(2) { opacity: 0; }
+.phone-menu-toggle[data-open="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.phone-menu-toggle:focus { outline: none; }
+.phone-menu-toggle:focus-visible {
+  outline: 2px solid var(--foreground, #fff);
+  outline-offset: -4px;
+  border-radius: 6px;
+}
+
+/* The name sits over the menu page (it's later in the bar, and positioned
+   so it paints above the fixed page), so home stays one tap away. */
+.site-nav-leading { position: relative; }
+
+.phone-menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease-out, visibility 0s linear 0.3s;
+}
+.phone-menu[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s ease-out;
+}
+.phone-menu__list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  text-align: center;
+}
+.phone-menu__list > li {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.4s var(--ease-cinematic), transform 0.4s var(--ease-cinematic);
+}
+.phone-menu[data-open="true"] .phone-menu__list > li {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.06s + var(--i, 0) * 0.07s);
+}
+/* Same glass buttons as the homepage pills and the desktop bar (General
+   Sans Light, white, 1px outline — `.text-button`), just larger so they
+   read as clear buttons. PROJECTS and CONTACT lead; the three disciplines
+   sit beneath PROJECTS one size down. */
+.phone-menu__list {
+  gap: 28px;
+}
+.glass-button.phone-menu__primary {
+  justify-content: center;
+  min-width: 220px;
+  padding: 14px 28px;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+.phone-menu__sub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.glass-button.phone-menu__secondary {
+  justify-content: center;
+  min-width: 200px;
+  padding: 9px 18px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone-menu,
+  .phone-menu__list > li,
+  .phone-menu-toggle span { transition: none; }
+}
+/* Phones only. (Stated here: these rules sit outside Tailwind's layers, so
+   its md:hidden alone would lose to the display values above.) */
+@media (min-width: 768px) {
+  .phone-menu-toggle,
+  .phone-menu { display: none; }
+}
+
+/* The smallest phones: the name steps down a size beside the menu button. */
 @media (max-width: 389px) {
   .site-identity { font-size: 11px; }
 }

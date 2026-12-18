@@ -289,7 +289,9 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
       {/* Hero (Reid, Dec 7: LVGP_PORT_HIGHLIGHT_PURPLE; was _CROP1). Same as the standard
           project intro: edge to edge, flush to the top, aspect reserved up
           front, height capped at 75svh / 70svh. */}
-      <figure className="relative z-0 m-0 bg-secondary overflow-hidden">
+      {/* Phones: starts below the fixed header and its blur, like the other
+          project heroes (Reid, Dec 18). Inset in the panel there is no header. */}
+      <figure className={`relative z-0 m-0 bg-secondary overflow-hidden${panel ? "" : " max-md:mt-[44px]"}`}>
         <img
           src={`${MEDIA}hero-purple-crop.jpg`}
           alt="The T-Mobile Stage at the Sphere during the Las Vegas Grand Prix"

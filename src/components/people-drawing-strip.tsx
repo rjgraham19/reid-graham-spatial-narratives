@@ -19,10 +19,10 @@ import "./people-drawing-strip.css";
  * on the first selection to the tallest any selection can make it; after
  * that, switching sheets never moves the rest of the page.
  *
- * Below md — one large sheet in a fixed frame with the four as a tap row
- * beneath; swipe the large sheet to step through.
+ * Below md — the four sheets as two side-by-side pairs (PHONE_ROWS); tap
+ * any one for the closer look.
  *
- * Enlarging — clicking the featured sheet (or tapping the large sheet on a
+ * Enlarging — clicking the featured sheet (or tapping any sheet on a
  * phone) opens it in a full-screen view styled like the site's lightbox.
  * Deliberately limited (Reid: the sheets carry people's names): no zoom,
  * no pinch, and the sheet is capped at ENLARGED_MAX — a closer look, not a
@@ -44,6 +44,11 @@ const SHRINK = 0.85;
 const RATIOS = DRAWINGS.map((d) => d.w / d.h);
 /** Largest the enlarged sheet may be drawn, px. */
 const ENLARGED_MAX = { w: 1100, h: 900 };
+/** Phone layout: drawing indexes per row (1/3 + 2/3, then 3/3 + ground plan). */
+const PHONE_ROWS = [
+  [1, 2],
+  [3, 0],
+];
 
 /* A sheet's height is (row width − gaps) × weight ÷ Σ(ratio × weight), so
    the tallest row any selection produces is this factor × (width − gaps). */
@@ -67,8 +72,6 @@ export function PeopleDrawingStrip() {
   const [selected, setSelected] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const rowButtons = useRef<(HTMLButtonElement | null)[]>([]);
-  const thumbButtons = useRef<(HTMLButtonElement | null)[]>([]);
-  const stageSwipe = useRef<{ x: number; y: number } | null>(null);
   const viewSwipe = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false); // a swipe in the enlarged view must not also close it
 
@@ -150,64 +153,33 @@ export function PeopleDrawingStrip() {
             </button>
           ))}
         </div>
-
-        {/* Below md: one large sheet + tap row */}
+        {/* Below md: the four sheets as two side-by-side pairs, each pair
+            sharing one height — 1/3 + 2/3 first, then 3/3 + the ground plan,
+            so the set reads as a set rather than one oversized plan (Reid,
+            Dec 18). Tap any sheet for the closer look. */}
         <div className="pat-phone">
-          <button
-            type="button"
-            className="pat-stage"
-            aria-label={`${d.label} — enlarge`}
-            onClick={(e) => {
-              // Pointer taps open from onPointerUp (so a swipe never opens);
-              // this handles the keyboard.
-              if (e.detail === 0) setOpen(true);
-            }}
-            onPointerDown={(e) => (stageSwipe.current = { x: e.clientX, y: e.clientY })}
-            onPointerUp={(e) => {
-              const g = gesture(stageSwipe.current, e);
-              stageSwipe.current = null;
-              if (g === 0) setOpen(true);
-              else if (g) stepBy(g);
-            }}
-            onPointerCancel={() => (stageSwipe.current = null)}
-          >
-            {DRAWINGS.map((sheet, i) => (
-              <img
-                key={sheet.src}
-                src={sheet.src}
-                alt=""
-                width={sheet.w}
-                height={sheet.h}
-                loading="lazy"
-                decoding="async"
-                draggable={false}
-                className={i === active ? "is-active" : undefined}
-              />
-            ))}
-          </button>
-          <div
-            className="pat-thumbs"
-            role="group"
-            aria-label="Choose a drawing"
-            style={{ "--pat-thumb-columns": RATIOS.map((r) => `${r}fr`).join(" ") } as CSSProperties}
-            onKeyDown={keyNav(thumbButtons.current)}
-          >
-            {DRAWINGS.map((sheet, i) => (
-              <button
-                key={sheet.src}
-                ref={(el) => {
-                  thumbButtons.current[i] = el;
-                }}
-                type="button"
-                className="pat-thumb"
-                aria-label={sheet.label}
-                aria-pressed={i === active}
-                onClick={() => setActive(i)}
-              >
-                <img src={sheet.src} alt="" width={sheet.w} height={sheet.h} loading="lazy" decoding="async" draggable={false} />
-              </button>
-            ))}
-          </div>
+          {PHONE_ROWS.map((row) => (
+            <div
+              key={row.join("-")}
+              className="pat-phone-row"
+              style={{ "--pat-phone-columns": row.map((i) => `${RATIOS[i]}fr`).join(" ") } as CSSProperties}
+            >
+              {row.map((i) => (
+                <button
+                  key={DRAWINGS[i].src}
+                  type="button"
+                  className="pat-phone-sheet"
+                  aria-label={`${DRAWINGS[i].label} — enlarge`}
+                  onClick={() => {
+                    setActive(i);
+                    setOpen(true);
+                  }}
+                >
+                  <img src={DRAWINGS[i].src} alt="" width={DRAWINGS[i].w} height={DRAWINGS[i].h} loading="lazy" decoding="async" draggable={false} />
+                </button>
+              ))}
+            </div>
+          ))}
         </div>
 
       </div>

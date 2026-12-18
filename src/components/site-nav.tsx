@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { glassButton, trackSheen } from "./glass-button";
+import { useModalFocus } from "@/hooks/use-modal-focus";
 
 /** The discipline filters that drop down beneath PROJECTS. */
 const NAV = {
@@ -78,7 +79,37 @@ export function SiteNav({
     io.observe(hero);
     return () => io.disconnect();
   }, [pathname]);
-  const showIdentity = heroGone || panelOpen;
+  /* ── Phone menu ───────────────────────────────────────────────────────
+
+     Below md the bar is just the name and a three-line button (Reid, Dec 18,
+     after brycrasch.com's phone menu). The button opens a full-screen page
+     holding PROJECTS, its three disciplines and CONTACT, so phones
+     don't carry those buttons by default and the header stays short. */
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [href]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    // Widening past phone size folds it away (the menu doesn't exist there).
+    const wide = window.matchMedia("(min-width: 768px)");
+    const onWide = () => wide.matches && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      root.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
+  }, [menuOpen]);
+  // Tab stays within the name, the close button and the menu while open.
+  useModalFocus(menuOpen, "nav.site-nav");
+
+  const showIdentity = heroGone || panelOpen || menuOpen;
 
   /* ── PROJECTS reveal ──────────────────────────────────────────────────
 
@@ -153,9 +184,70 @@ export function SiteNav({
              The bar is pointer-events-none and only its controls opt back in,
              so its empty middle never swallows clicks meant for the page
              underneath (the hero wordmark sits right under it). */
-          "fixed top-0 left-0 w-full z-[110] px-4 sm:px-6 md:px-10 py-4 md:py-6 flex items-start md:items-center justify-end gap-3 md:gap-6 pointer-events-none"
+          /* From md up the bar's edges line up with the page's own margins
+             (48px, 64px from lg) — the homepage's large name and the project
+             grid — so LET'S CONNECT! no longer sticks out past them (Reid,
+             Dec 18; was 40px). */
+          "site-nav fixed top-0 left-0 w-full z-[110] px-4 sm:px-6 md:px-12 lg:px-16 py-4 md:py-6 flex items-center justify-end gap-3 md:gap-6 pointer-events-none"
         }
       >
+        {/* Phone menu page. First in the bar so the name and the close
+            button draw over it, and so its first link takes focus on open.
+            Kept mounted (inert while closed) so it can fade both ways. */}
+        <div
+          id="phone-menu"
+          className="phone-menu md:hidden"
+          data-open={menuOpen ? "true" : "false"}
+          inert={!menuOpen}
+          aria-hidden={!menuOpen}
+        >
+          <ul className="phone-menu__list">
+            <li style={{ "--i": 0 } as React.CSSProperties}>
+              <Link
+                to="/"
+                onClick={(e) => {
+                  setMenuOpen(false);
+                  if (onHome && !activeTag) {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }
+                }}
+                className={glassButton({ sheen: true, className: `text-button phone-menu__primary${onHome && !activeTag ? " is-active" : ""}` })}
+                onMouseMove={trackSheen}
+              >
+                PROJECTS
+              </Link>
+              <ul className="phone-menu__sub">
+                {NAV.projects.map((p) => (
+                  <li key={p.tag}>
+                    <Link
+                      to="/"
+                      search={{ tag: p.tag }}
+                      onClick={() => setMenuOpen(false)}
+                      className={glassButton({ sheen: true, className: `text-button phone-menu__secondary${onHome && activeTag === p.tag ? " is-active" : ""}` })}
+                      onMouseMove={trackSheen}
+                    >
+                      {p.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </li>
+            <li style={{ "--i": 1 } as React.CSSProperties}>
+              <Link
+                to="/contact"
+                onClick={() => setMenuOpen(false)}
+                className={glassButton({ sheen: true, className: "text-button phone-menu__primary" })}
+                activeProps={{ className: glassButton({ sheen: true, className: "text-button phone-menu__primary is-active" }) }}
+                onMouseMove={trackSheen}
+              >
+                {/* CONTACT here rather than LET'S CONNECT! (Reid, Dec 18). */}
+                CONTACT
+              </Link>
+            </li>
+          </ul>
+        </div>
+
         {/* Compact identity — the way home from anywhere. Hidden (and taken
             out of the tab order) while the homepage's own large identity is
             still on screen, so there is only ever one. */}
@@ -181,30 +273,26 @@ export function SiteNav({
         </div>
 
 
-        {/* The same bar at every size (Reid, Dec 14: the phone's old MENU and
-            its full-screen page felt like a separate site). Phones stack
-            PROJECTS over LET'S CONNECT!, equal width, beside the name; there
-            PROJECTS goes to the top of the homepage — the feed and its three
-            category buttons — instead of opening the dropdown. */}
-        <ul className="flex shrink-0 flex-col items-stretch gap-1.5 md:flex-row md:items-center justify-end md:gap-3 pointer-events-auto">
-          <li className="md:hidden">
-            <Link
-              to="/"
-              onClick={(e) => {
-                if (onHome && !activeTag) {
-                  e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }
-              }}
-              className={glassButton({
-                sheen: true,
-                className: `text-button text-button--sized w-full justify-center${onHome && !activeTag ? " is-active" : ""}`,
-              })}
-            >
-              PROJECTS
-            </Link>
-          </li>
-          <li ref={projectsRef} className="nav-projects hidden md:block">
+        {/* Phones: a three-line button that turns into a close mark and
+            opens the menu page above (Reid, Dec 18 — replaces the stacked
+            PROJECTS / CONNECT buttons of Dec 14). */}
+        <button
+          type="button"
+          className="phone-menu-toggle md:hidden pointer-events-auto"
+          data-open={menuOpen ? "true" : "false"}
+          aria-expanded={menuOpen}
+          aria-controls="phone-menu"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span aria-hidden />
+          <span aria-hidden />
+          <span aria-hidden />
+        </button>
+
+        {/* From md up: PROJECTS (with its dropdown) and LET'S CONNECT!. */}
+        <ul className="hidden md:flex shrink-0 flex-row items-center justify-end gap-3 pointer-events-auto">
+          <li ref={projectsRef} className="nav-projects">
             <button
               ref={projectsButtonRef}
               type="button"
@@ -257,15 +345,13 @@ export function SiteNav({
             <Link
               to="/contact"
               activeProps={{
-                className: glassButton({ sheen: true, className: "text-button text-button--sized max-md:w-full max-md:justify-center is-active" }),
+                className: glassButton({ sheen: true, className: "text-button text-button--sized is-active" }),
               }}
               onMouseMove={trackSheen}
-              className={glassButton({ sheen: true, className: "text-button text-button--sized max-md:w-full max-md:justify-center" })}
+              className={glassButton({ sheen: true, className: "text-button text-button--sized" })}
               aria-label="Let's connect"
             >
-              {/* Phones say CONNECT (Reid, Dec 14). */}
-              <span className="hidden md:inline">LET'S CONNECT!</span>
-              <span className="md:hidden" aria-hidden>CONNECT</span>
+              LET'S CONNECT!
             </Link>
           </li>
         </ul>

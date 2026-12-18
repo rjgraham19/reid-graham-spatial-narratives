@@ -44,24 +44,21 @@
 .pat-row[data-selected="one"] .pat-sheet[aria-pressed="false"]:hover {
   opacity: 0.9;
 }
-.pat-sheet img,
-.pat-thumb img {
+.pat-sheet img {
   display: block;
   width: 100%;
   height: auto;
   pointer-events: none;
 }
-.pat-sheet:focus,
-.pat-thumb:focus {
+.pat-sheet:focus {
   outline: none;
 }
-.pat-sheet:focus-visible,
-.pat-thumb:focus-visible {
+.pat-sheet:focus-visible {
   outline: 2px solid #c8c6d2;
   outline-offset: 3px;
 }
 
-/* ── below md: one large sheet + tap row ─────────────────────────────── */
+/* ── below md: two side-by-side pairs ────────────────────────────────── */
 .pat-phone {
   display: none;
 }
@@ -70,56 +67,44 @@
     display: none;
   }
   .pat-phone {
-    display: block;
+    display: grid;
+    gap: 6px;
   }
 }
-.pat-stage {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  touch-action: pan-y;
-  user-select: none;
-}
-.pat-stage img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  opacity: 0;
-  transition: opacity 0.3s ease-out;
-  pointer-events: none;
-}
-.pat-stage img.is-active {
-  opacity: 1;
-}
-.pat-thumbs {
+/* Columns weighted by each sheet's width ÷ height, so both sheets in a
+   pair come out the same height. */
+.pat-phone-row {
   display: grid;
-  grid-template-columns: var(--pat-thumb-columns);
+  grid-template-columns: var(--pat-phone-columns);
   gap: 6px;
   align-items: start;
-  margin-top: 12px;
 }
-.pat-thumb {
+.pat-phone-sheet {
   display: block;
   min-width: 0;
-  min-height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: pointer;
-  opacity: 0.45;
-  transition: opacity 0.2s ease-out;
+  cursor: zoom-in;
   touch-action: manipulation;
 }
-.pat-thumb[aria-pressed="true"] {
-  opacity: 1;
+.pat-phone-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.pat-phone-sheet:focus {
+  outline: none;
+}
+.pat-phone-sheet:focus-visible {
+  outline: 2px solid #c8c6d2;
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pat-row,
-  .pat-sheet,
-  .pat-stage img,
-  .pat-thumb {
+  .pat-sheet {
     transition: none;
   }
 }
@@ -127,21 +112,6 @@
 /* ── enlarging ───────────────────────────────────────────────────────── */
 .pat-sheet[aria-pressed="true"] {
   cursor: zoom-in;
-}
-.pat-stage {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: zoom-in;
-}
-.pat-stage:focus {
-  outline: none;
-}
-.pat-stage:focus-visible {
-  outline: 2px solid #c8c6d2;
-  outline-offset: 3px;
 }
 /* The enlarged view allows no zoom: pinch and double-tap zoom are blocked. */
 .pat-enlarged {

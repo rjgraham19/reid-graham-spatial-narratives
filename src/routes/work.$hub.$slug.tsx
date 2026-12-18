@@ -1202,7 +1202,7 @@ function ProjectPageInner() {
         {isLollapalooza && lollapaloozaGalleryMedia.length > 0 && (
           /* Standard intro: this band is the page's top image, so it sits
              flush at the top rather than padded like a mid-page strip. */
-          <div className={introTrial ? "pb-2" : "py-8 md:py-12"}>
+          <div className={introTrial ? (panel ? "pb-2" : "pb-2 max-md:pt-[44px]") /* phones: clear of the fixed header, like the other heroes */ : "py-8 md:py-12"}>
             <ImageAutoSlider
               speedSeconds={22}
               paused={lightbox != null}
@@ -1258,6 +1258,14 @@ function ProjectPageInner() {
         {(!isExchange || introTrial) && !(introTrial && isLollapalooza) && (
         <figure
           className={`z-0 relative ${
+            /* Phones: the header photo starts just under the name (44px), so
+               only the soft bottom of the header blur (64px deep) fades over
+               its top edge — no hard line, no big gap — and taps on the name
+               or menu never land on the photo (Reid, Dec 18). The blur still
+               passes over the page once it scrolls. `!` beats the
+               per-page pull-ups below, which are tuned for wider screens. */
+            panel ? "" : "max-md:!mt-[44px]" /* the inset project window has no page header */
+          } ${
             /* Same margins as every other image/text block on the page, in
                the panel or out of it — the hero used to go edge-to-edge
                specifically inside the panel (to avoid a double-border look
