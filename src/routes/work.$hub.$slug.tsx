@@ -21,6 +21,9 @@ import { LollaRenderCarousel } from "@/components/lolla-render-carousel";
 import { ASSET_GROUP_CLASS, ASSET_LABEL_CLASS } from "@/components/asset-frame";
 import { TrueWestGroundplan } from "@/components/true-west-groundplan";
 import { TownhouseViewer } from "@/components/townhouse-viewer";
+import { PeopleModelFrame } from "@/components/people-model-frame";
+import { PeopleDrawingStrip } from "@/components/people-drawing-strip";
+import { PeopleProductionPair } from "@/components/people-production-pair";
 import { ProjectCredits } from "@/components/project-credits";
 import { ProjectIndexFooter } from "@/components/project-index-footer";
 import { stripThumb } from "@/lib/strip-thumbs";
@@ -58,23 +61,9 @@ import designMediaOrder from "@/lib/design-media-order.json";
 import type { DesignOverridesFile } from "@/lib/design-overrides.types";
 import type { MediaAdditionsFile, MediaOrderFile } from "@/lib/media-additions.types";
 import { designId } from "@/lib/design-ids";
+import { italicizeTitles } from "@/lib/work-titles";
 import { useLiveOverrides } from "@/lib/use-live-overrides";
 import { DesignFrameBridge } from "@/design-mode/frame-bridge";
-
-/** Wraps one phrase (e.g. a work's title) in <em> wherever it appears in a
- *  plain-text field, so a single italicized run inside otherwise-plain body
- *  copy doesn't need its own hardcoded JSX every time it comes up. */
-function italicizePhrase(text: string, phrase: string) {
-  const i = text.indexOf(phrase);
-  if (i === -1) return text;
-  return (
-    <>
-      {text.slice(0, i)}
-      <em>{phrase}</em>
-      {text.slice(i + phrase.length)}
-    </>
-  );
-}
 
 // Exchange Facility: the description reads as two paragraphs but only one
 // of them belongs up top — the second sits below the model, directly
@@ -262,6 +251,7 @@ const INTRO_PROJECTS: [hub: string, slug: string, label: string][] = [
   ["production-scenic", "reshuffling-the-deck", "Reshuffling the Deck"],
   ["production-scenic", "true-west", "True West"],
   ["production-scenic", "rags-to-riches", "Rags to Riches"],
+  ["production-scenic", "people-are-things", "People Are Things"],
   ["production-scenic", "the-diary-of-anne-frank", "Anne Frank"],
   ["architecture", "field-house", "Field House"],
   ["architecture", "townhouse", "Townhouse"],
@@ -400,6 +390,7 @@ const HERO_ASPECT: Record<string, number> = {
   "staging-aesthetics": 2000 / 1652, // tighter crop (2026-10), was 2000 / 2310
   "reshuffling-the-deck": 1989 / 2219,
   "true-west": 5632 / 3168,
+  "people-are-things": 2 / 1, // file is 2200x1467; shown cropped to 2:1, mostly off the empty floor (object position below)
   "rags-to-riches": 2000 / 1340,
   "the-diary-of-anne-frank": 1612 / 1080,
   "field-house": 2400 / 1552,
@@ -530,8 +521,8 @@ function IntroBody({
             className={introDescriptionType}
             style={{ fontWeight: "var(--intro-description-w, 400)" }}
           >
-            {/* Work titles inside the copy are set in italics. */}
-            {italicizePhrase(description, "Les Cartes Vivantes (The Living Playing Cards)")}
+            {/* Work titles in body copy are italicized (lib/work-titles.tsx). */}
+            {italicizeTitles(description)}
           </p>
         </div>
       </RevealBlock>
@@ -734,6 +725,7 @@ function ProjectPageInner() {
   const isLollapalooza = project.slug === "lollapalooza";
   const isExchange = project.slug === "the-exchange-facility";
   const isRagsToRiches = project.slug === "rags-to-riches";
+  const isPeopleAreThings = project.slug === "people-are-things";
   const isPortraitHero = project.heroPortrait === true;
 
   /* Shared between the two placements below — same link, same label, just
@@ -1250,7 +1242,7 @@ function ProjectPageInner() {
                 data-design-kind="text"
                 className="font-display font-light text-xl md:text-3xl leading-snug tracking-tight text-balance"
               >
-                {project.description}
+                {italicizeTitles(project.description)}
               </p>
               <RoleAndCollaborators project={project} />
             </RevealBlock>
@@ -1364,7 +1356,7 @@ function ProjectPageInner() {
                    showed at all. Anchoring the crop to the bottom keeps the
                    building in frame first, cropping away from the sky
                    instead of through the subject. */
-                isFieldHouse ? "object-bottom" : ""
+                isFieldHouse ? "object-bottom" : isPeopleAreThings ? "object-[50%_25%]" : ""
               } ${
                 /* Full-width heroes render at whatever height their natural
                    aspect ratio produces at the page's content width — fine
@@ -1410,7 +1402,7 @@ function ProjectPageInner() {
               data-design-kind="text"
               className="font-display font-light text-xl md:text-3xl leading-snug tracking-tight text-balance"
             >
-              {project.description}
+              {italicizeTitles(project.description)}
             </p>
             <RoleAndCollaborators project={project} />
           </div>
@@ -1433,7 +1425,7 @@ function ProjectPageInner() {
               data-design-kind="text"
               className="font-display font-light text-xl md:text-3xl leading-snug tracking-tight text-balance"
             >
-              {project.description}
+              {italicizeTitles(project.description)}
             </p>
             <RoleAndCollaborators project={project} />
           </RevealBlock>
@@ -1483,7 +1475,7 @@ function ProjectPageInner() {
             <div className="mt-6 md:mt-0">
               <RevealBlock>
                 <p className="body-statement md:max-w-[42rem] font-display font-light text-xl md:text-3xl leading-snug tracking-tight text-balance">
-                  {italicizePhrase(project.extendedDescription ?? "", "The Garden of Earthly Delights")}
+                  {italicizeTitles(project.extendedDescription)}
                 </p>
               </RevealBlock>
             </div>
@@ -1532,7 +1524,7 @@ function ProjectPageInner() {
               data-design-kind="text"
               className="font-display font-light text-xl md:text-3xl leading-snug text-balance text-center"
             >
-              {project.description}
+              {italicizeTitles(project.description)}
             </p>
             <RoleAndCollaborators project={project} />
           </RevealBlock>
@@ -1640,7 +1632,7 @@ function ProjectPageInner() {
               style={{ opacity: 0 }}
               className="record-player-caption body-statement absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-6 pb-8 pt-16 font-display text-white lg:inset-x-auto lg:left-[60%] lg:top-[46%] lg:bottom-auto lg:max-w-[30rem] lg:-translate-y-1/2 lg:bg-none lg:px-0 lg:pb-0 lg:pt-0"
             >
-              {project.extendedDescription}
+              {italicizeTitles(project.extendedDescription)}
             </p>
           </div>
         </div>
@@ -1667,7 +1659,7 @@ function ProjectPageInner() {
               data-design-kind="text"
               className="font-display font-light text-xl md:text-3xl leading-snug tracking-tight text-balance"
             >
-              {project.description}
+              {italicizeTitles(project.description)}
             </p>
           </RevealBlock>
         </div>
@@ -1697,7 +1689,7 @@ function ProjectPageInner() {
               data-design-kind="text"
               className="font-display font-light text-xl md:text-3xl leading-snug tracking-tight text-balance"
             >
-              {project.description}
+              {italicizeTitles(project.description)}
             </p>
             <RoleAndCollaborators project={project} />
           </RevealBlock>
@@ -1825,7 +1817,7 @@ function ProjectPageInner() {
               data-design-kind="text"
               className={`${ASSET_GROUP_CLASS} body-statement font-display text-balance`}
             >
-              {project.pullQuote}
+              {italicizeTitles(project.pullQuote)}
             </blockquote>
           </RevealBlock>
         </section>
@@ -1906,8 +1898,8 @@ function ProjectPageInner() {
                  right after Suburbia's last line ("…greenery.") — wherever
                  that wraps — while keeping its rightward start. */
               <div className={`${ASSET_GROUP_CLASS} mb-6 md:mb-8 grid grid-cols-1 gap-3 md:grid-cols-[46.4355%_1fr] md:gap-0`}>
-                <p className="body-statement font-display text-pretty md:col-start-1 md:row-start-1 md:pr-[6%]">{project.dualityLines[1]}</p>
-                <p className="body-statement font-display text-pretty md:col-start-2 md:row-start-2 md:pr-[6%]">{project.dualityLines[0]}</p>
+                <p className="body-statement font-display text-pretty md:col-start-1 md:row-start-1 md:pr-[6%]">{italicizeTitles(project.dualityLines[1])}</p>
+                <p className="body-statement font-display text-pretty md:col-start-2 md:row-start-2 md:pr-[6%]">{italicizeTitles(project.dualityLines[0])}</p>
               </div>
             )}
             <button
@@ -1967,7 +1959,7 @@ function ProjectPageInner() {
                   </figure>
                   {video.caption && (
                     <p className="mt-1.5 font-display text-[12px] font-extralight uppercase leading-normal tracking-[0.12em] text-foreground/55 md:text-[13px] text-center">
-                      {video.caption}
+                      {italicizeTitles(video.caption)}
                     </p>
                   )}
                 </div>
@@ -1977,7 +1969,7 @@ function ProjectPageInner() {
                       data-design-kind="text"
                       className={`${ASSET_GROUP_CLASS} body-statement mt-6 md:mt-8 font-display text-balance text-center`}
                     >
-                      {project.extendedDescription}
+                      {italicizeTitles(project.extendedDescription)}
                     </p>
                   </RevealBlock>
                 )}
@@ -2034,13 +2026,17 @@ function ProjectPageInner() {
           intro={project.extendedDescription && (
             <RevealBlock>
               <p data-design-kind="text" className="body-statement font-display text-balance">
-                {project.extendedDescription}
+                {italicizeTitles(project.extendedDescription)}
               </p>
             </RevealBlock>
           )}
         />
       )}
       {isLollapalooza && <LollaViewer />}
+      {/* People Are Things — model study, production photos + blurb, then the drawing row. */}
+      {isPeopleAreThings && <PeopleModelFrame />}
+      {isPeopleAreThings && <PeopleProductionPair blurb={project.extendedDescription} />}
+      {isPeopleAreThings && <PeopleDrawingStrip />}
       {/* Skipped where every media item already appears in a bespoke layout
           above, which would otherwise repeat the whole set — and, for the
           default (non-bespoke) branch, where there's simply nothing left in
@@ -2112,7 +2108,7 @@ function ProjectPageInner() {
                       data-design-kind="text"
                       className="body-statement mt-8 md:mt-12 font-display font-light text-xl md:text-3xl leading-snug tracking-tight text-balance text-foreground/85 text-center"
                     >
-                      {project.pullQuote}
+                      {italicizeTitles(project.pullQuote)}
                     </p>
                   </RevealBlock>
                 )}
@@ -2177,7 +2173,7 @@ function ProjectPageInner() {
                       data-design-kind="text"
                       className="mt-1.5 font-display text-[12px] font-extralight uppercase leading-normal tracking-[0.12em] text-foreground/55 md:text-[13px] text-right"
                     >
-                      {project.media[idx].caption}
+                      {italicizeTitles(project.media[idx].caption)}
                     </figcaption>
                   )}
                 </figure>
@@ -2221,7 +2217,7 @@ function ProjectPageInner() {
                 data-design-kind="text"
                 className="mt-1.5 font-display text-[12px] font-extralight uppercase leading-normal tracking-[0.12em] text-foreground/55 md:text-[13px]"
               >
-                {project.media[1].caption}
+                {italicizeTitles(project.media[1].caption)}
               </figcaption>
               )}
             </figure>
@@ -2259,7 +2255,7 @@ function ProjectPageInner() {
                     data-design-kind="text"
                     className="body-statement font-display text-pretty text-center"
                   >
-                    {project.pullQuote}
+                    {italicizeTitles(project.pullQuote)}
                   </p>
                 </RevealBlock>
               )}
@@ -2366,7 +2362,7 @@ function ProjectPageInner() {
                              this page's white background. */
                           className="mt-1.5 font-display text-[11px] font-normal uppercase leading-normal tracking-[0.12em] text-foreground/55 md:text-[12px] text-right"
                         >
-                          {project.media[idx].caption}
+                          {italicizeTitles(project.media[idx].caption)}
                         </figcaption>
                       )}
                     </figure>
@@ -2481,7 +2477,7 @@ function ProjectPageInner() {
                         data-design-id={designId.projectMediaCaption(project.slug, m.id!)}
                         data-design-kind="text"
                       >
-                        {m.caption}
+                        {italicizeTitles(m.caption)}
                       </span>
                     </figcaption>
                   )}
@@ -2643,7 +2639,7 @@ function ProjectPageInner() {
              full-screen should show nothing but that image.
              z-[200]: above the site nav (z-[110]), which otherwise covered
              the counter and close button (fixed Dec 18 2026; matches the
-             Sphere Zone viewer). */
+             Sphere Zone and People Are Things viewers). */
           className="fixed inset-0 z-[200] bg-black flex flex-col cursor-zoom-out animate-fade-in-fast"
           style={project.accentColor ? ({ "--accent-color": project.accentColor } as React.CSSProperties) : undefined}
           onClick={close}
@@ -2795,7 +2791,7 @@ function ProjectPageInner() {
               )}
               data-design-kind="text"
             >
-              {lightboxMedia[lightbox].caption}
+              {italicizeTitles(lightboxMedia[lightbox].caption)}
             </p>
           )}
         </div>

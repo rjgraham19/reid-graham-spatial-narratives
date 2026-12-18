@@ -1,0 +1,47 @@
+@font-face{font-family:'General Sans';src:url('/fonts/general-sans-variable.woff2') format('woff2');font-display:swap;font-weight:200 700}
+:root{font-family:'General Sans',sans-serif;color:#f7f0f5;background:#000;font-synthesis:none;--accent:#c8c6d2;--progress:0%}
+*{box-sizing:border-box}body{margin:0}::selection{background:#c8c6d2;color:#16141a}
+.study{width:min(90%,1400px);margin:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:40px 0}
+.viewport{position:relative;aspect-ratio:2/1;overflow:hidden;background:#000;isolation:isolate;touch-action:pan-y}
+.fallback,.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.experience{position:relative}
+
+/* Controls — a quiet row UNDER the model at every size (Reid, Dec 18 2026;
+   matches the site rule that viewer controls sit beneath the stage, never
+   over it). First the 2px timeline, with a small dot at the middle of each
+   part's third; then each part's label, centred under its dot. The
+   current part's dot (and those before it) turn white. */
+.controls{position:relative;height:46px;margin:12px 0 0}
+.scrubber{position:absolute;left:0;right:0;top:0;height:16px;touch-action:pan-y}
+.rail,.fill{position:absolute;top:7px;left:0;height:2px;border-radius:999px;pointer-events:none}.rail{width:100%;background:#ffffff2e}.fill{width:var(--progress);background:#f4f4f4}
+.tick{position:absolute;top:5.5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#5f5c64;pointer-events:none;transition:background .18s}
+.tick[data-stage="0"]{left:16.666667%;background:#fff}.tick[data-stage="1"]{left:50%}.tick[data-stage="2"]{left:83.333333%}
+.controls:has(.step[data-stage="1"][aria-pressed=true]) .tick[data-stage="1"],
+.controls:has(.step[data-stage="2"][aria-pressed=true]) .tick:not([data-stage="0"]){background:#fff}
+.scrubber:has(#timeline:focus-visible) .rail{outline:2px solid var(--accent);outline-offset:6px}
+#timeline:focus{outline:none}.viewport:focus:not(:focus-visible){outline:none}
+/* The invisible range input keeps a comfortable 24px grab area over the thin line. */
+#timeline{position:absolute;left:0;right:0;top:-4px;width:100%;height:24px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:ew-resize;accent-color:var(--accent)}
+#timeline::-webkit-slider-runnable-track{height:2px;background:transparent}#timeline::-moz-range-track{height:2px;background:transparent}
+#timeline::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin-top:-11px;background:transparent;border:0}
+#timeline::-moz-range-thumb{width:24px;height:24px;border:0;background:transparent}
+.progression{position:absolute;left:0;right:0;top:16px;height:30px}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.step{position:absolute;top:0;width:33.333333%;height:30px;padding:7px 0 0;text-align:center;font-size:10px;font-weight:400;letter-spacing:.16em;color:#8f8c95;background:none;border:0}
+.step[data-stage="0"]{left:0}.step[data-stage="1"]{left:33.333333%}.step[data-stage="2"]{left:66.666667%}
+.step span{display:inline-block;padding-left:.16em;line-height:12px;transition:color .18s}
+.step:hover span,.step[aria-pressed=true] span{color:#fff}
+.step:disabled{opacity:.3;cursor:wait}
+.step:focus-visible{outline:none}.step:focus-visible span{outline:2px solid var(--accent);outline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+#status{position:absolute;left:0;right:0;bottom:100%;margin:0 0 20px;font-size:13px;color:#d4ced8;text-align:center}#status:empty{display:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:900px){.step{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.step span,.tick{transition:none}}
+
+/* Embedded in the portfolio page: no margins, no scrollbars. The page
+   sizes the frame to this document's height (progress-viewer.js posts it),
+   so the model plus the controls row beneath it always fits. */
+html.embedded,html.embedded body{overflow:hidden;background:#000}
+html.embedded .study{width:100%;min-height:0;padding:0;display:block}
+html.embedded .sr-only{top:0;left:0;margin:0}

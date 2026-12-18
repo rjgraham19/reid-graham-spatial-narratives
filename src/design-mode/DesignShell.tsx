@@ -14,6 +14,7 @@ const PAGES: { label: string; url: string; slug?: string }[] = [
   { label: "Lollapalooza", url: "/work/production-scenic/lollapalooza", slug: "lollapalooza" },
   { label: "You Can't Take It With You!", url: "/work/production-scenic/you-cant-take-it-with-you", slug: "you-cant-take-it-with-you" },
   { label: "True West", url: "/work/production-scenic/true-west", slug: "true-west" },
+  { label: "People Are Things", url: "/work/production-scenic/people-are-things", slug: "people-are-things" },
   { label: "The Diary of Anne Frank", url: "/work/production-scenic/the-diary-of-anne-frank", slug: "the-diary-of-anne-frank" },
   { label: "Reshuffling the Deck", url: "/work/production-scenic/reshuffling-the-deck", slug: "reshuffling-the-deck" },
   { label: "TaB: Renaissance", url: "/work/production-scenic/tab-renaissance", slug: "tab-renaissance" },

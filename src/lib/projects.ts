@@ -10,6 +10,7 @@ import trueWest from "@/assets/rg/true-west-full.jpg";
 import trueWestDet from "@/assets/rg/true-west-detail.jpg";
 import trueWestRender1 from "@/assets/rg/true-west-render1.jpg";
 import trueWestRender2 from "@/assets/rg/true-west-render2.jpg";
+import peopleAreThingsHero from "@/assets/rg/people-are-things-hero.webp"; // IMG_7036, via the Codex project draft
 const trueWestDiagram = "/design-media/true-west/TRUEWEST_DRAWING_4096.png";
 import anne from "@/assets/rg/anne-frank-full.jpg";
 import anneDet from "@/assets/rg/anne-frank-detail.jpg";
@@ -584,6 +585,38 @@ export const PROJECTS: Project[] = [
       },
       { type: "image", src: ragsRichesZoltar, caption: "Cash Cow — Zoltar-inspired fortune booth" },
       { type: "image", src: ragsRichesFull, caption: "Rags to Riches — closing view" },
+    ],
+  },
+  {
+    /* Devised directorial thesis. Beyond the standard intro, the page adds
+       the three-part model study (an isolated iframe of the Codex viewer in
+       public/people-are-things-model/) and the four technical drawings as
+       one proportional row (components/people-drawing-strip.tsx). */
+    slug: "people-are-things",
+    revealPace: "slow",
+    accentColor: "#c8c6d2",
+    hub: "production-scenic",
+    title: "People Are Things",
+    subtitle: "Walgreen Drama Center",
+    weight: "left",
+    credits: [
+      { role: "Director", name: "Tiara Partsch" },
+      { role: "Scenic Designer", name: "Reid Graham" },
+      { role: "Technical Director", name: "Chris Mulville" },
+      { role: "Lighting Designer", name: "William Webster" },
+    ],
+    description:
+      "A devised theatrical performance and spatial installation inspired by Nina Bouraoui’s Otages.",
+    // Shown beside the violet photo, above Technical Drafting (people-production-pair.tsx).
+    extendedDescription:
+      "The structure begins as a tightly contained box, its framework gradually unraveling over the course of the performance in a transformation and deconstruction of space.",
+    cover: peopleAreThingsHero,
+    // Grid thumbnail: square crop of the original violet photo (Reid, Dec 18) —
+    // box centred, stage floor beneath it where the tile title sits.
+    highlight: "/design-media/people-are-things/tile-violet.webp",
+    // The hero only, hidden so the generic gallery has nothing to repeat.
+    media: [
+      { type: "image", src: peopleAreThingsHero, alt: "A performer tending the garden within the built set", hidden: true },
     ],
   },
   {

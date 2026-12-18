@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>People Are Things — Space over time</title>
+  <link rel="stylesheet" href="portfolio-viewer.css?v=4">
+  <script>if(new URLSearchParams(location.search).has("embedded"))document.documentElement.classList.add("embedded");</script>
+  <script src="progress-viewer.js?v=4" defer></script>
+</head>
+<body>
+  <main class="study">
+    <section class="experience" aria-label="The changing space">
+      <div class="viewport" role="img" tabindex="0" aria-label="Part 1 arrangement" aria-describedby="keyboard-help">
+        <img class="fallback" src="stage-1.webp" width="1920" height="960" alt="The enclosed arrangement, with milky panels illuminated gently from their top edges">
+      </div>
+      
+      <!-- Under the model: the timeline line first (a dot at the middle
+           of each part), then each part's label centred under its dot. -->
+      <div class="controls">
+        <div class="scrubber"><span class="rail"></span><span class="fill"></span><span class="tick" data-stage="0" aria-hidden="true"></span><span class="tick" data-stage="1" aria-hidden="true"></span><span class="tick" data-stage="2" aria-hidden="true"></span><input id="timeline" type="range" min="0" max="24" step="0.01" value="0" aria-label="Animation progress" disabled></div>
+        <div class="progression" role="group" aria-label="Choose an arrangement">
+          <button class="step" data-stage="0" aria-label="Jump to Part 1 at 0 seconds" aria-pressed="true" disabled><span>PART 1</span></button>
+          <button class="step" data-stage="1" aria-label="Jump to Part 2 at 8 seconds" aria-pressed="false" disabled><span>PART 2</span></button>
+          <button class="step" data-stage="2" aria-label="Jump to Part 3 at 16 seconds" aria-pressed="false" disabled><span>PART 3</span></button>
+        </div>
+        <p id="status" role="status">Loading…</p>
+      </div>
+    </section>
+    <p id="keyboard-help" class="sr-only">Press Space to pause or resume. Use the progress slider to seek.</p>
+    <noscript><p>JavaScript is needed to switch between the three arrangements.</p></noscript>
+  </main>
+</body>
+</html>

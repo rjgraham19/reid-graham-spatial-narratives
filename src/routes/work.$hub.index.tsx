@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-route
 import { SiteNav } from "@/components/site-nav";
 import { ProjectTile } from "@/components/project-tile";
 import { HUBS, projectsByHub, type Hub, type Project } from "@/lib/projects";
+import { italicizeTitles } from "@/lib/work-titles";
 
 const HUB_SLUGS = new Set(HUBS.map((h) => h.slug));
 
@@ -60,7 +61,7 @@ function HubPage() {
         </h1>
 
         <p className="font-display font-light text-lg md:text-2xl text-foreground/80 max-w-3xl text-balance mb-10 md:mb-14">
-          {hub.description}
+          {italicizeTitles(hub.description)}
         </p>
 
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
