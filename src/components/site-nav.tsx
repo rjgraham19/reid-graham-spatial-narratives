@@ -232,7 +232,7 @@ export function SiteNav({
                       setMenuOpen(false);
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
-                    className={glassButton({ className: "text-button phone-menu__row" })}
+                    className={glassButton({ className: "text-button glass-button--simple phone-menu__row" })}
                   >
                     <span>PROJECTS</span>
                   </Link>
@@ -240,7 +240,7 @@ export function SiteNav({
                   <>
                     <button
                       type="button"
-                      className={glassButton({ className: `text-button phone-menu__row${subOpen ? " is-active" : ""}` })}
+                      className={glassButton({ className: `text-button glass-button--simple phone-menu__row${subOpen ? " is-active" : ""}` })}
                       aria-expanded={subOpen}
                       aria-controls="phone-menu-projects"
                       onClick={() => setSubOpen((o) => !o)}
@@ -260,7 +260,7 @@ export function SiteNav({
                               to="/"
                               search={{ tag: p.tag }}
                               onClick={() => setMenuOpen(false)}
-                              className={glassButton({ className: "text-button phone-menu__subitem" })}
+                              className={glassButton({ className: "text-button glass-button--simple phone-menu__subitem" })}
                             >
                               {p.label}
                             </Link>
@@ -275,8 +275,8 @@ export function SiteNav({
                 <Link
                   to="/contact"
                   onClick={() => setMenuOpen(false)}
-                  className={glassButton({ className: "text-button phone-menu__row" })}
-                  activeProps={{ className: glassButton({ className: "text-button phone-menu__row is-active" }) }}
+                  className={glassButton({ className: "text-button glass-button--simple phone-menu__row" })}
+                  activeProps={{ className: glassButton({ className: "text-button glass-button--simple phone-menu__row is-active" }) }}
                 >
                   {/* CONTACT here rather than LET'S CONNECT! (Reid, Dec 18). */}
                   <span>CONTACT</span>

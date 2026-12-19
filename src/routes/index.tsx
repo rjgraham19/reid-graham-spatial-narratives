@@ -135,24 +135,24 @@ function Home() {
           The wordmark and the filters both stay confined to the left column
           width though — the image is background for the "Reid Graham"
           description, not something the filter buttons sit on top of. */}
-      <div className="relative overflow-hidden min-h-[46svh] md:min-h-[44svh]">
-        {/* Mobile/narrow: full-bleed background behind the text, scrimmed for
-            legibility — the image reads as atmosphere, not a clickable tile.
-            Hidden from md up, where it moves into its own right-hand panel
-            instead (see below). */}
-        <div className="absolute inset-0 md:hidden">
+      <div className="relative overflow-hidden md:min-h-[44svh]">
+        {/* Phones (Reid, Dec 18): the payphone as a smaller panel on the
+            right instead of a full-bleed background — the block is only as
+            tall as the text, the crop keeps the whole booth and trims the
+            wall to its right, and the panel's left side fades to black so
+            the name and the three buttons sit mostly on black. */}
+        <div className="absolute inset-y-0 right-0 w-[60%] md:hidden">
           <img
             src={HERO_URL}
-            {...responsiveMedia(HERO_URL, "(max-width: 767px) 100vw, 48vw")}
+            /* Cropped to fill the panel's height, the photo draws wider
+               than the screen (~115vw), so ask for a version that size. */
+            {...responsiveMedia(HERO_URL, "(max-width: 767px) 115vw, 48vw")}
             alt=""
             aria-hidden
-            fetchPriority="high" decoding="async" className="animate-tile-in absolute inset-0 w-full h-full object-cover"
+            fetchPriority="high" decoding="async" className="animate-tile-in absolute inset-0 w-full h-full object-cover object-[64%_50%]"
           />
-          {/* Darkest at the TOP, where the wordmark now sits (it moved up
-              to sit flush with the viewport edge) — the old bottom-heavy
-              fade left exactly that area the most transparent, which is
-              what was making the text hard to read against the photo. */}
-          <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/45 to-background/25" />
+          <div className="absolute inset-y-0 left-0 w-[65%] bg-gradient-to-r from-background via-background/70 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-background to-transparent" />
         </div>
 
         {/* md and up: the payphone as a real right-hand panel, flush with the

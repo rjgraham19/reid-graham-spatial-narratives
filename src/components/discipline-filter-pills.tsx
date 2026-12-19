@@ -36,7 +36,7 @@ export function DisciplineFilterPills({ activeTag }: { activeTag?: ProjectTag })
              stay compact on phones like the tags. */
           className={glassButton({
             sheen: true,
-            className: isActive ? "text-button is-active" : "text-button",
+            className: isActive ? "text-button glass-button--simple is-active" : "text-button glass-button--simple",
           })}
           /* .glass-button's own font-size/padding/tracking (sized for a
              compact nav pill) win over Tailwind utilities here since both
