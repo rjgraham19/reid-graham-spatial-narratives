@@ -2144,6 +2144,26 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   .phone-menu__chevron,
   .phone-menu-toggle span { transition: none; }
 }
+/* Inside the pop-up the buttons are simply part of its glass: a faint
+   hairline edge and the lightest lift, no tint, shadow or second blur of
+   their own (Reid, Dec 18: the shared 25%-white outline read as a thick
+   white rim here). */
+.phone-menu .glass-button.text-button {
+  border: 1px solid rgb(255 255 255 / 0.10);
+  background-color: rgb(255 255 255 / 0.04);
+  background-image: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.phone-menu .glass-button.text-button:hover {
+  border-color: rgb(255 255 255 / 0.10);
+}
+.phone-menu .glass-button.text-button:active,
+.phone-menu .glass-button.text-button.is-active {
+  background-color: rgb(255 255 255 / 0.10);
+  border-color: rgb(255 255 255 / 0.16);
+}
 /* Phones only. (Stated here: these rules sit outside Tailwind's layers, so
    its md:hidden alone would lose to the display values above.) */
 @media (min-width: 768px) {

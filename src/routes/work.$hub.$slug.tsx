@@ -248,7 +248,8 @@ function RoleAndCollaborators({ project }: { project: Project }) {
  *  header (21px above and below them), no fade; less
  *  lets the blur's soft bottom fade further into the photo (Reid picked each,
  *  Dec 18 — overlap suits photos with a dark top, a flat edge suits those
- *  with a strong colour at the top). Unlisted pages use 44. */
+ *  with a strong colour at the top; 0 = the name and lines sit on the photo's
+ *  own sky, as on Field House and Townhouse). Unlisted pages use 44. */
 const PHONE_HERO_TOP: Record<string, number> = {
   lollapalooza: 58,
   "you-cant-take-it-with-you": 20,
@@ -256,11 +257,11 @@ const PHONE_HERO_TOP: Record<string, number> = {
   "staging-aesthetics": 44,
   "reshuffling-the-deck": 20,
   "true-west": 58,
-  "rags-to-riches": 34,
+  "rags-to-riches": 58,
   "people-are-things": 44,
   "the-diary-of-anne-frank": 44,
-  "field-house": 20,
-  townhouse: 20,
+  "field-house": 0,
+  townhouse: 0,
   "tab-renaissance": 58,
 };
 
