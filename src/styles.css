@@ -1999,7 +1999,10 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   gap: 5px; /* 2px lines on whole pixels so all three render equally */
   width: 44px;
   height: 44px;
-  margin: -9px -10px -9px 0;
+  /* No negative right margin (Reid, Dec 18): the lines sit 26px in from
+     the screen edge and the tap area ends 16px in, clear of the phone's
+     rounded edge. */
+  margin: -9px 0 -9px 0;
   padding: 0 10px;
   border: 0;
   background: transparent;
@@ -2053,10 +2056,10 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
 .phone-menu__panel {
   position: absolute;
   top: 8px;
-  right: 6px;
+  right: 16px;
   width: max-content;
   min-width: 132px;
-  max-width: calc(100vw - 190px);
+  max-width: calc(100vw - 200px);
   padding: 0 8px 8px;
   border-radius: 20px;
   border: 1px solid rgb(255 255 255 / 0.12);

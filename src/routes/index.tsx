@@ -26,7 +26,7 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: "Reid Graham Design — Production/Scenic, Architecture, Visualizations" },
+      { title: "Reid Graham Design" },
       {
         name: "description",
         content:
