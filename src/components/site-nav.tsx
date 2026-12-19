@@ -82,26 +82,33 @@ export function SiteNav({
   /* ── Phone menu ───────────────────────────────────────────────────────
 
      Below md the bar is just the name and a three-line button (Reid, Dec 18,
-     after brycrasch.com's phone menu). The button opens a full-screen page
-     holding PROJECTS, its three disciplines and CONTACT, so phones
-     don't carry those buttons by default and the header stays short. */
+     after brycrasch.com's phone menu). The button opens a small glass pop-up
+     under it holding PROJECTS, its three disciplines and CONTACT, over the
+     page you're on (Reid, Dec 18: the earlier full-screen black page felt
+     disconnected). Tapping anywhere outside it, scrolling or Escape closes it. */
   const [menuOpen, setMenuOpen] = useState(false);
+  // PROJECTS' sub-list inside the pop-up; folds again whenever the menu closes.
+  const [subOpen, setSubOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) setSubOpen(false);
+  }, [menuOpen]);
   useEffect(() => setMenuOpen(false), [href]);
   useEffect(() => {
     if (!menuOpen) return;
-    const root = document.documentElement;
-    const prev = root.style.overflow;
-    root.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
     // Widening past phone size folds it away (the menu doesn't exist there).
     const wide = window.matchMedia("(min-width: 768px)");
     const onWide = () => wide.matches && setMenuOpen(false);
+    // Scrolling the page folds it away rather than leaving it floating.
+    const startY = window.scrollY;
+    const onScroll = () => Math.abs(window.scrollY - startY) > 24 && setMenuOpen(false);
     window.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, { passive: true });
     wide.addEventListener("change", onWide);
     return () => {
-      root.style.overflow = prev;
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKey);
       wide.removeEventListener("change", onWide);
     };
@@ -109,7 +116,7 @@ export function SiteNav({
   // Tab stays within the name, the close button and the menu while open.
   useModalFocus(menuOpen, "nav.site-nav");
 
-  const showIdentity = heroGone || panelOpen || menuOpen;
+  const showIdentity = heroGone || panelOpen;
 
   /* ── PROJECTS reveal ──────────────────────────────────────────────────
 
@@ -191,8 +198,8 @@ export function SiteNav({
           "site-nav fixed top-0 left-0 w-full z-[110] px-4 sm:px-6 md:px-12 lg:px-16 py-4 md:py-6 flex items-center justify-end gap-3 md:gap-6 pointer-events-none"
         }
       >
-        {/* Phone menu page. First in the bar so the name and the close
-            button draw over it, and so its first link takes focus on open.
+        {/* Phone menu pop-up. First in the bar so the close button draws over
+            its tap-away layer, and so its first link takes focus on open.
             Kept mounted (inert while closed) so it can fade both ways. */}
         <div
           id="phone-menu"
@@ -201,51 +208,82 @@ export function SiteNav({
           inert={!menuOpen}
           aria-hidden={!menuOpen}
         >
-          <ul className="phone-menu__list">
-            <li style={{ "--i": 0 } as React.CSSProperties}>
-              <Link
-                to="/"
-                onClick={(e) => {
-                  setMenuOpen(false);
-                  if (onHome && !activeTag) {
-                    e.preventDefault();
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }
-                }}
-                className={glassButton({ sheen: true, className: `text-button phone-menu__primary${onHome && !activeTag ? " is-active" : ""}` })}
-                onMouseMove={trackSheen}
-              >
-                PROJECTS
-              </Link>
-              <ul className="phone-menu__sub">
-                {NAV.projects.map((p) => (
-                  <li key={p.tag}>
-                    <Link
-                      to="/"
-                      search={{ tag: p.tag }}
-                      onClick={() => setMenuOpen(false)}
-                      className={glassButton({ sheen: true, className: `text-button phone-menu__secondary${onHome && activeTag === p.tag ? " is-active" : ""}` })}
-                      onMouseMove={trackSheen}
+          {/* Clear layer over the page: a tap anywhere outside the pop-up
+              closes it (the page stays fully visible underneath). */}
+          <div className="phone-menu__away" onClick={() => setMenuOpen(false)} aria-hidden />
+          {/* The pop-up reaches up to enclose the three lines, so the close
+              X sits inside its top-right corner (Reid, Dec 18). Its width
+              follows the buttons, so it always ends before the name. The
+              buttons are the site's own glass buttons (`text-button`), the
+              same as the homepage pills. */}
+          <div className="phone-menu__panel">
+            {/* Room for the X in the corner (no label — Reid, Dec 18). */}
+            <span className="phone-menu__top" aria-hidden />
+            <ul className="phone-menu__list">
+              <li>
+                {onHome ? (
+                  /* The homepage already shows the three disciplines at its
+                     top, so here PROJECTS just takes you back up to them
+                     rather than repeating them (Reid, Dec 18). */
+                  <Link
+                    to="/"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setMenuOpen(false);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className={glassButton({ className: "text-button phone-menu__row" })}
+                  >
+                    <span>PROJECTS</span>
+                  </Link>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className={glassButton({ className: `text-button phone-menu__row${subOpen ? " is-active" : ""}` })}
+                      aria-expanded={subOpen}
+                      aria-controls="phone-menu-projects"
+                      onClick={() => setSubOpen((o) => !o)}
                     >
-                      {p.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </li>
-            <li style={{ "--i": 1 } as React.CSSProperties}>
-              <Link
-                to="/contact"
-                onClick={() => setMenuOpen(false)}
-                className={glassButton({ sheen: true, className: "text-button phone-menu__primary" })}
-                activeProps={{ className: glassButton({ sheen: true, className: "text-button phone-menu__primary is-active" }) }}
-                onMouseMove={trackSheen}
-              >
-                {/* CONTACT here rather than LET'S CONNECT! (Reid, Dec 18). */}
-                CONTACT
-              </Link>
-            </li>
-          </ul>
+                      <span>PROJECTS</span>
+                      {/* The project galleries' arrow, turned to point down,
+                          sitting right beside the label. */}
+                      <svg className="phone-menu__chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3.5 6 8 10.5 12.5 6" />
+                      </svg>
+                    </button>
+                    <div id="phone-menu-projects" className="phone-menu__sub" data-open={subOpen ? "true" : "false"} inert={!subOpen}>
+                      <ul className="phone-menu__sub-inner">
+                        {NAV.projects.map((p) => (
+                          <li key={p.tag}>
+                            <Link
+                              to="/"
+                              search={{ tag: p.tag }}
+                              onClick={() => setMenuOpen(false)}
+                              className={glassButton({ className: "text-button phone-menu__subitem" })}
+                            >
+                              {p.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </>
+                )}
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  onClick={() => setMenuOpen(false)}
+                  className={glassButton({ className: "text-button phone-menu__row" })}
+                  activeProps={{ className: glassButton({ className: "text-button phone-menu__row is-active" }) }}
+                >
+                  {/* CONTACT here rather than LET'S CONNECT! (Reid, Dec 18). */}
+                  <span>CONTACT</span>
+                </Link>
+              </li>
+            </ul>
+          </div>
         </div>
 
         {/* Compact identity — the way home from anywhere. Hidden (and taken

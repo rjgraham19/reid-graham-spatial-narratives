@@ -243,6 +243,27 @@ function RoleAndCollaborators({ project }: { project: Project }) {
    previous layout. */
 /* Every project page on the main site uses the standard intro. The
    Visualizations hub is left out — it isn't linked from the site yet. */
+/** Phones: how far down each header photo starts (px). The header blur is
+ *  58px deep, so 58 = a clean flat edge with the three lines centred in the
+ *  header (21px above and below them), no fade; less
+ *  lets the blur's soft bottom fade further into the photo (Reid picked each,
+ *  Dec 18 — overlap suits photos with a dark top, a flat edge suits those
+ *  with a strong colour at the top). Unlisted pages use 44. */
+const PHONE_HERO_TOP: Record<string, number> = {
+  lollapalooza: 58,
+  "you-cant-take-it-with-you": 20,
+  "the-exchange-facility": 58,
+  "staging-aesthetics": 44,
+  "reshuffling-the-deck": 20,
+  "true-west": 58,
+  "rags-to-riches": 34,
+  "people-are-things": 44,
+  "the-diary-of-anne-frank": 44,
+  "field-house": 20,
+  townhouse: 20,
+  "tab-renaissance": 58,
+};
+
 const INTRO_PROJECTS: [hub: string, slug: string, label: string][] = [
   ["production-scenic", "lollapalooza", "Lollapalooza"],
   ["production-scenic", "you-cant-take-it-with-you", "You Can't Take It With You!"],
@@ -1202,7 +1223,7 @@ function ProjectPageInner() {
         {isLollapalooza && lollapaloozaGalleryMedia.length > 0 && (
           /* Standard intro: this band is the page's top image, so it sits
              flush at the top rather than padded like a mid-page strip. */
-          <div className={introTrial ? (panel ? "pb-2" : "pb-2 max-md:pt-[44px]") /* phones: clear of the fixed header, like the other heroes */ : "py-8 md:py-12"}>
+          <div className={introTrial ? (panel ? "pb-2" : "pb-2 max-md:pt-[58px]") /* phones: a flat edge under the header (PHONE_HERO_TOP, Reid Dec 18) */ : "py-8 md:py-12"}>
             <ImageAutoSlider
               speedSeconds={22}
               paused={lightbox != null}
@@ -1258,13 +1279,11 @@ function ProjectPageInner() {
         {(!isExchange || introTrial) && !(introTrial && isLollapalooza) && (
         <figure
           className={`z-0 relative ${
-            /* Phones: the header photo starts just under the name (44px), so
-               only the soft bottom of the header blur (64px deep) fades over
-               its top edge — no hard line, no big gap — and taps on the name
-               or menu never land on the photo (Reid, Dec 18). The blur still
-               passes over the page once it scrolls. `!` beats the
-               per-page pull-ups below, which are tuned for wider screens. */
-            panel ? "" : "max-md:!mt-[44px]" /* the inset project window has no page header */
+            /* Phones: the header photo starts PHONE_HERO_TOP px down (set per
+               project), so the header blur fades into it as far as suits
+               that photo (Reid, Dec 18). `!` beats the per-page pull-ups
+               below, which are tuned for wider screens. */
+            panel ? "" : "max-md:!mt-[var(--phone-hero-top)]" /* the inset project window has no page header */
           } ${
             /* Same margins as every other image/text block on the page, in
                the panel or out of it — the hero used to go edge-to-edge
@@ -1323,11 +1342,17 @@ function ProjectPageInner() {
                            nothing extra needed here. */
                         "mt-0"
           }`}
+          style={{ "--phone-hero-top": `${PHONE_HERO_TOP[project.slug] ?? 44}px` } as CSSProperties}
         >
           {isLollapalooza ? <LollaRenderCarousel /> : <button
             type="button"
-            onClick={() => setLightbox(heroLightboxIndex)}
-            className={`block w-full h-auto overflow-hidden group ${
+            onClick={() => {
+              // Phones: the header photo doesn't enlarge — taps near the
+              // name kept opening it instead of going home (Reid, Dec 18).
+              if (window.matchMedia("(max-width: 767.98px)").matches) return;
+              setLightbox(heroLightboxIndex);
+            }}
+            className={`block w-full h-auto overflow-hidden group max-md:pointer-events-none max-md:cursor-default ${
               /* The current render is framed tighter around the house than
                  the render it replaced (less sky above, less street below),
                  so at the same width it reads as more zoomed in even though
