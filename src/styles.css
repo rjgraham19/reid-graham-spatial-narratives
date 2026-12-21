@@ -1651,7 +1651,7 @@ img[data-scroll-fade="in"] {
   }
 }
 .pc-group { min-width: 0; }
-.pc .pc-group > .pc-cat { margin-bottom: 14px; }
+.pc .pc-group > .pc-cat { margin-bottom: 8px; }
 .pc-rule {
   display: block;
   height: 1px;
