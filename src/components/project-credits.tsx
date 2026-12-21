@@ -5,13 +5,13 @@ import type { Project } from "@/lib/projects";
  * Project credits — film-billing style, graduated from the Interaction Lab
  * (CREDITS-B5, "Indented groups", 2026-10-07).
  *
- *   MY ROLE
- *   ─────────────────────────────────────────────
- *               PRODUCTION DESIGNER + SCENIC PAINTER
- *   COLLABORATORS
- *   ─────────────────────────────────────────────
- *                   ROSE    THESIS DIRECTOR
- *                   ALBAYAT
+ *          MY ROLE                    COLLABORATORS
+ *   ─────────────────────       ─────────────────────
+ *    PRODUCTION DESIGNER         ROSE    THESIS DIRECTOR
+ *      + SCENIC PAINTER          ALBAYAT
+ *
+ * Two columns where there is room, stacked (MY ROLE first) where there is
+ * not. MY ROLE always comes first, whatever the order in the project data.
  *
  * Each credit is a ROLE in condensed white caps (Antonio) with the person's
  * name stacked small and grey beside it — except Reid's own, which is just
@@ -20,11 +20,9 @@ import type { Project } from "@/lib/projects";
  * than the intro subtitle. On phones each name sits on one line above its
  * role.
  *
- * ALIGNMENT RULE (Reid, every screen size): MY ROLE / COLLABORATORS sit at
- * the left margin with a full-width rule under each; the credits (name +
- * role) are centred on the same centre line as the intro description
- * above; several people sit side by side as one centred group; a name is
- * exactly 7.5px from its role's text.
+ * ALIGNMENT RULE (Reid, Dec 2026, every screen size): each heading is
+ * centred over its own rule, the rule spans its column, and the credits are
+ * centred beneath it; a name is exactly 7.5px from its role's text.
  *
  * Proportion lock: a two-line name stack is exactly the height of its
  * role's capitals, so their tops and bottoms line up (see `.pc-in` in
@@ -49,8 +47,11 @@ function stackLines(text: string): [string, string?] {
   return [w.slice(0, best).join(" "), w.slice(best).join(" ")];
 }
 
+/** Lets a list of people wrap only between them, never inside a name. */
+const keepNamesWhole = (line: string) => line.replace(/([^,]) /g, "$1\u00a0");
+
 function Name({ text }: { text: string }) {
-  const [a, b] = stackLines(text);
+  const [a, b] = stackLines(text).map((l) => l && keepNamesWhole(l));
   return (
     <span className="pc-label">
       {a}
@@ -141,7 +142,9 @@ export function ProjectCredits({ project, align }: { project: Project; align: "c
               <p className="pc-cat">My role</p>
               <span className="pc-rule" aria-hidden />
               <div className="pc-flow">
-                {/* Just the role — the name is redundant on Reid's own site. */}
+                {/* Just the role — the name is redundant on Reid's own site.
+                    This column stacks downwards, so a short list of
+                    deliverables can later follow the role as a sibling. */}
                 <span className="pc-pair">
                   <span className="pc-val" data-mine>
                     {mine.role}
