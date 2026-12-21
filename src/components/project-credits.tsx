@@ -145,14 +145,19 @@ export function ProjectCredits({ project, align }: { project: Project; align: "c
               <p className="pc-cat">My role</p>
               <span className="pc-rule" aria-hidden />
               <div className="pc-flow">
-                {/* Just the role — the name is redundant on Reid's own site.
-                    This section stacks downwards, so a short list of
-                    deliverables can later follow the role as a sibling. */}
+                {/* Just the role — the name is redundant on Reid's own site. */}
                 <span className="pc-pair">
                   <span className="pc-val" data-mine>
                     {mine.role}
                   </span>
                 </span>
+                {mine.deliverables && (
+                  <p className="pc-deliv">
+                    <span className="pc-deliv-label">Deliverables:</span>{" "}
+                    {/* "3D" stays with the word after it when the line wraps. */}
+                    {mine.deliverables.replace(/3D /g, "3D\u00a0")}
+                  </p>
+                )}
               </div>
             </div>
           )}

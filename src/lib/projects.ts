@@ -144,7 +144,14 @@ export type MediaItem = {
   addedByDesignMode?: boolean;
 };
 
-export type Credit = { id?: string; role: string; name: string; hidden?: boolean };
+export type Credit = {
+  id?: string;
+  role: string;
+  name: string;
+  hidden?: boolean;
+  /** Reid's credit only: a comma-separated list shown under his role. */
+  deliverables?: string;
+};
 
 export type PhilosophyCard = {
   title: string;
@@ -321,7 +328,7 @@ export const PROJECTS: Project[] = [
     subtitle: "Formula 1: Las Vegas Grand Prix",
     tags: ["Experiential"],
     credits: [
-      { role: "Experiential Designer", name: "Reid Graham" },
+      { role: "Experiential Designer", name: "Reid Graham", deliverables: "3D Renderings, Interactive 3D Model, Mood Boards, Fabrication Design Intent Package" },
       { role: "Art Director", name: "Juli Isman" },
       { role: "Brand Design Lead", name: "Matt Plaia" },
       { role: "Graphic Designer", name: "Crystal Kim" },
@@ -349,7 +356,7 @@ export const PROJECTS: Project[] = [
     weight: "right",
     tags: ["Experiential"],
     credits: [
-      { role: "Experiential Designer + 3D Renderer + Technical Designer / Fabrication Liaison", name: "Reid Graham" },
+      { role: "Experiential Designer", name: "Reid Graham", deliverables: "Technical Drafting, 3D Renderings, Interactive 3D Model, Fabrication Design Intent Package, On-Site Coordination" },
       { role: "Art Director", name: "Rachel Roth" },
       { role: "Creative Director", name: "Bry Crasch" },
       { role: "Brand Design Lead", name: "Matt Plaia" },

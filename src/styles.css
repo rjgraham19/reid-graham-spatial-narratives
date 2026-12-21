@@ -1597,6 +1597,7 @@ img[data-scroll-fade="in"] {
   --t1: 24px;
   --t2: 21px;
   --head: 20px;
+  --deliv: 18px;
   --lab: calc(var(--t1) * var(--cap) / (var(--lab-lh) + var(--cap)));
   --lab-min: 12px;
 }
@@ -1604,7 +1605,7 @@ img[data-scroll-fade="in"] {
   --t1: var(--t2);
   --lab: calc(var(--t1) * var(--cap) / (var(--lab-lh) + var(--cap)));
 }
-.pc :is(.pc-cat, .pc-label, .pc-val) {
+.pc :is(.pc-cat, .pc-label, .pc-val, .pc-deliv, .pc-deliv-label) {
   font-family: var(--pc-fam) !important;
   text-transform: uppercase;
   margin: 0;
@@ -1630,6 +1631,18 @@ img[data-scroll-fade="in"] {
   text-wrap: balance;
 }
 .pc .pc-val[data-mine] { font-weight: 600; color: #f5f5f5; }
+/* Deliverables: one wrapping line under Reid's role, a step smaller. */
+.pc .pc-deliv {
+  font-size: var(--deliv);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: #d8d8d8;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
+  text-wrap: balance;
+}
+.pc .pc-deliv-label { font-weight: 500; color: #f5f5f5; }
 
 /* Layout: COLLABORATORS always sits under MY ROLE, never beside it (Reid,
    Dec 2026). Heading, rule and credits sit close together; the space
@@ -1672,7 +1685,7 @@ img[data-scroll-fade="in"] {
 /* Tablets (768–1023px windows): the subtitle steps down to 21px, so the
    roles step down to 20 / 18px to stay under it. */
 @media (max-width: 1023px) {
-  .pc-in { --t1: 20px; --t2: 18px; --head: 17px; --lab-min: 11px; }
+  .pc-in { --t1: 20px; --t2: 18px; --head: 17px; --deliv: 16px; --lab-min: 11px; }
 }
 
 /* Phones only (windows under 768px): roles 16 / 14px, capped at the 16px
@@ -1682,7 +1695,7 @@ img[data-scroll-fade="in"] {
    stack the names there too — Reid wants names beside roles everywhere
    but a phone. */
 @media (max-width: 767px) {
-  .pc-in { --t1: 16px; --t2: 14px; --head: 14px; --lab: 11px; }
+  .pc-in { --t1: 16px; --t2: 14px; --head: 14px; --deliv: 14px; --lab: 11px; }
   .pc-in [data-tier="2"] { --lab: 11px; }
   .pc .pc-label { text-align: center; }
   .pc .pc-label br { display: none; }
