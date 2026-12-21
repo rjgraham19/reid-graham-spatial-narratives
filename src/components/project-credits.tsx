@@ -5,13 +5,16 @@ import type { Project } from "@/lib/projects";
  * Project credits — film-billing style, graduated from the Interaction Lab
  * (CREDITS-B5, "Indented groups", 2026-10-07).
  *
- *          MY ROLE                    COLLABORATORS
- *   ─────────────────────       ─────────────────────
- *    PRODUCTION DESIGNER         ROSE    THESIS DIRECTOR
- *      + SCENIC PAINTER          ALBAYAT
+ *                      MY ROLE
+ *   ─────────────────────────────────────────────
+ *       PRODUCTION DESIGNER + SCENIC PAINTER
  *
- * Two columns where there is room, stacked (MY ROLE first) where there is
- * not. MY ROLE always comes first, whatever the order in the project data.
+ *                   COLLABORATORS
+ *   ─────────────────────────────────────────────
+ *              ROSE    THESIS DIRECTOR
+ *              ALBAYAT
+ *
+ * Always stacked, MY ROLE first, whatever the order in the project data.
  *
  * Each credit is a ROLE in condensed white caps (Antonio) with the person's
  * name stacked small and grey beside it — except Reid's own, which is just
@@ -21,7 +24,7 @@ import type { Project } from "@/lib/projects";
  * role.
  *
  * ALIGNMENT RULE (Reid, Dec 2026, every screen size): each heading is
- * centred over its own rule, the rule spans its column, and the credits are
+ * centred over its own rule, the rule spans the credits' full width, and the credits are
  * centred beneath it; a name is exactly 7.5px from its role's text.
  *
  * Proportion lock: a two-line name stack is exactly the height of its
@@ -143,7 +146,7 @@ export function ProjectCredits({ project, align }: { project: Project; align: "c
               <span className="pc-rule" aria-hidden />
               <div className="pc-flow">
                 {/* Just the role — the name is redundant on Reid's own site.
-                    This column stacks downwards, so a short list of
+                    This section stacks downwards, so a short list of
                     deliverables can later follow the role as a sibling. */}
                 <span className="pc-pair">
                   <span className="pc-val" data-mine>

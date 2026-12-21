@@ -1573,9 +1573,9 @@ img[data-scroll-fade="in"] {
 }
 
 /* ── Project credits (src/components/project-credits.tsx) ─────────────
-   Film-billing credits in two columns, MY ROLE then COLLABORATORS, that
-   stack when the block is narrow. In each: a centred heading, a rule the
-   width of the column, the credits centred beneath. Roles in Antonio caps,
+   Film-billing credits, MY ROLE above COLLABORATORS at every size. In
+   each: a centred heading, a full-width rule close under it, the credits
+   centred beneath. Roles in Antonio caps,
    names stacked small and grey beside them. */
 .pc {
   container-type: inline-size;
@@ -1631,24 +1631,17 @@ img[data-scroll-fade="in"] {
 }
 .pc .pc-val[data-mine] { font-weight: 600; color: #f5f5f5; }
 
-/* Layout: one column by default, two once the block itself is wide enough
-   (a container query, so the split pages' half-width intro and the homepage
-   panel decide on their own width, not the window's). A project with only
-   one group keeps a single centred column. Heading, rule and credits sit
-   close together; the space between groups is much larger, so each heading
-   clearly belongs to what is under it. */
+/* Layout: COLLABORATORS always sits under MY ROLE, never beside it (Reid,
+   Dec 2026). Heading, rule and credits sit close together; the space
+   between groups is much larger, so each heading clearly belongs to what is
+   under it. Several people sit side by side as one centred group, wrapping
+   as needed. */
 .pc-s {
   display: grid;
   gap: 48px;
   width: 100%;
   max-width: 72rem;
   margin-inline: auto;
-}
-@container (min-width: 560px) {
-  .pc-s:has(> .pc-group + .pc-group) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(32px, 6cqi, 64px);
-  }
 }
 .pc-group { min-width: 0; }
 .pc .pc-group > .pc-cat { margin-bottom: 8px; }
@@ -1665,12 +1658,8 @@ img[data-scroll-fade="in"] {
   align-items: flex-start;
   gap: 16px 32px;
 }
-/* Reid's column reads downwards: the role, then anything added under it. */
+/* Reid's section reads downwards: the role, then anything added under it. */
 .pc-group[data-mine] .pc-flow { flex-direction: column; flex-wrap: nowrap; align-items: center; }
-/* Two narrow columns (tablets): one collaborator per line. */
-@container (min-width: 560px) and (max-width: 799px) {
-  .pc-flow { flex-direction: column; flex-wrap: nowrap; align-items: center; }
-}
 /* Each role's box is shrink-wrapped to its longest line by
    ProjectCredits (a wrapped line otherwise leaves its box full-width), so
    the name sits exactly 7.5px from the text and centring measures the
