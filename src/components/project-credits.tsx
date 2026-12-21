@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Project } from "@/lib/projects";
 
 /**
@@ -153,9 +153,17 @@ export function ProjectCredits({ project, align }: { project: Project; align: "c
                 </span>
                 {mine.deliverables && (
                   <p className="pc-deliv">
-                    <span className="pc-deliv-label">Deliverables:</span>{" "}
-                    {/* "3D" stays with the word after it when the line wraps. */}
-                    {mine.deliverables.replace(/3D /g, "3D\u00a0")}
+                    <span className="pc-deliv-label">Deliverables:</span>
+                    {/* Lines break between deliverables, never inside one. */}
+                    {mine.deliverables.split(", ").map((item, i, all) => (
+                      <Fragment key={item}>
+                        {" "}
+                        <span className="pc-deliv-item">
+                          {item}
+                          {i < all.length - 1 && ","}
+                        </span>
+                      </Fragment>
+                    ))}
                   </p>
                 )}
               </div>

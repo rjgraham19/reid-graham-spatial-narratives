@@ -1583,6 +1583,7 @@ img[data-scroll-fade="in"] {
   --cap: 0.859; /* Antonio's cap height ÷ font size (measured) */
   --lab-lh: 1.1;
   --rule: #303030;
+  --rule-gap: 22px; /* rule → credits, and role → deliverables */
   color: #f5f5f5;
   text-align: left;
 }
@@ -1597,7 +1598,7 @@ img[data-scroll-fade="in"] {
   --t1: 24px;
   --t2: 21px;
   --head: 20px;
-  --deliv: 18px;
+  --deliv: 17px;
   --lab: calc(var(--t1) * var(--cap) / (var(--lab-lh) + var(--cap)));
   --lab-min: 12px;
 }
@@ -1605,7 +1606,7 @@ img[data-scroll-fade="in"] {
   --t1: var(--t2);
   --lab: calc(var(--t1) * var(--cap) / (var(--lab-lh) + var(--cap)));
 }
-.pc :is(.pc-cat, .pc-label, .pc-val, .pc-deliv, .pc-deliv-label) {
+.pc :is(.pc-cat, .pc-label, .pc-val, .pc-deliv-label) {
   font-family: var(--pc-fam) !important;
   text-transform: uppercase;
   margin: 0;
@@ -1631,18 +1632,32 @@ img[data-scroll-fade="in"] {
   text-wrap: balance;
 }
 .pc .pc-val[data-mine] { font-weight: 600; color: #f5f5f5; }
-/* Deliverables: one wrapping line under Reid's role, a step smaller. */
+/* Deliverables, under Reid's role. The label matches the credits (Antonio
+   caps, medium); the list is General Sans Light in sentence case, because a
+   long run of condensed caps is hard to read (Reid, Dec 2026). Kept to a
+   short measure so it wraps into even, centred lines. */
 .pc .pc-deliv {
+  /* Antonio's capitals stand 0.16em taller than General Sans's, so the label
+     would eat into the gap above; this keeps it equal to the rule gap. */
+  margin: 0.16em 0 0;
+  max-width: 44rem;
+  font-family: "General Sans", sans-serif !important;
   font-size: var(--deliv);
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0.02em;
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
   color: #d8d8d8;
   text-align: center;
   text-box: trim-both cap alphabetic;
   text-wrap: balance;
 }
-.pc .pc-deliv-label { font-weight: 500; color: #f5f5f5; }
+.pc-deliv-item { white-space: nowrap; }
+.pc .pc-deliv-label {
+  margin-right: 0.2em;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #f5f5f5;
+}
 
 /* Layout: COLLABORATORS always sits under MY ROLE, never beside it (Reid,
    Dec 2026). Heading, rule and credits sit close together; the space
@@ -1661,7 +1676,7 @@ img[data-scroll-fade="in"] {
 .pc-rule {
   display: block;
   height: 1px;
-  margin-bottom: 22px;
+  margin-bottom: var(--rule-gap);
   background: var(--rule);
 }
 .pc-flow {
@@ -1672,7 +1687,7 @@ img[data-scroll-fade="in"] {
   gap: 16px 32px;
 }
 /* Reid's section reads downwards: the role, then anything added under it. */
-.pc-group[data-mine] .pc-flow { flex-direction: column; flex-wrap: nowrap; align-items: center; }
+.pc-group[data-mine] .pc-flow { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: var(--rule-gap); }
 /* Each role's box is shrink-wrapped to its longest line by
    ProjectCredits (a wrapped line otherwise leaves its box full-width), so
    the name sits exactly 7.5px from the text and centring measures the
