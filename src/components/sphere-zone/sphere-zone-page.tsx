@@ -50,7 +50,7 @@ const PROJECT = {
   /* Same format as Lollapalooza's credits (Matt Plaia's role carried over
      from there; fabricator listed as "Fabrication", as Revel Decor is). */
   credits: [
-    { role: "Experiential Designer", name: "Reid Graham", deliverables: "3D Renderings, Interactive 3D Model, Mood Boards, Fabrication Design Intent Package" },
+    { role: "Experiential Designer", name: "Reid Graham", deliverables: "3D Renderings, 3D Modeling, Interactive 3D Wayfinding, Mood Boards, Technical Drawings" },
     { role: "Art Director", name: "Juli Isman" },
     { role: "Brand Design Lead", name: "Matt Plaia" },
     { role: "Graphic Designer", name: "Crystal Kim" },
