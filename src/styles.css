@@ -1690,7 +1690,7 @@ img[data-scroll-fade="in"] {
 /* Deliverables: the headings' type a step smaller, over a short line, no
    wider than Reid's role tends to be, then the list in
    the light, spaced capitals of the category tag above the project title. */
-.pc-deliv { --line-w: calc(var(--head) * 9.6); width: 100%; max-width: calc(var(--list) * 38); font-size: var(--list); text-align: center; }
+.pc-deliv { --line-w: calc(var(--head) * 9.6); width: 100%; max-width: calc(var(--list) * 46); font-size: var(--list); text-align: center; }
 .pc .pc-deliv-label {
   font-size: calc(var(--head) * 0.82);
   line-height: 1;
