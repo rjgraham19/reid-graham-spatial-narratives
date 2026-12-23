@@ -21,9 +21,9 @@ const listed = [
 export function ProjectIndexFooter({ panel = false }: { panel?: boolean }) {
   return (
     <section className="px-6 md:px-12 lg:px-16 py-16 md:py-24 border-t border-border">
-        <ProjectIndexRow className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-3 font-display font-thin uppercase tracking-tight text-xl md:text-3xl leading-tight text-center">
+        <ProjectIndexRow className="flex flex-wrap items-baseline justify-center gap-x-3 font-display font-thin uppercase tracking-tight text-xl md:text-3xl leading-tight text-center">
           {listed.map((p, i) => (
-            <span key={p.slug} className="flex items-baseline gap-x-3 whitespace-nowrap">
+            <span key={p.slug} className="flex items-baseline gap-x-3 py-1.5 whitespace-nowrap">
               {i > 0 && (
                 <span className="text-foreground/25" aria-hidden data-divider>
                   |
@@ -68,7 +68,6 @@ function ProjectIndexRow({ className, children }: { className: string; children:
       const items = [...el.children] as HTMLElement[];
       const dividers = items.map((it) => it.querySelector<HTMLElement>("[data-divider]"));
       dividers.forEach((d) => d && (d.style.display = ""));
-      const rowGap = parseFloat(getComputedStyle(el).rowGap) || 0;
       // Top to bottom: each decision only moves the items after it.
       const startsLine = (i: number) =>
         items[i].getBoundingClientRect().top >= items[i - 1].getBoundingClientRect().bottom - 1;
@@ -80,9 +79,9 @@ function ProjectIndexRow({ className, children }: { className: string; children:
         const br = document.createElement("span");
         br.dataset.lineBreak = "";
         br.setAttribute("aria-hidden", "true");
-        // Full-width and zero-height: a line of its own, with the row gap it
-        // adds cancelled so the spacing between lines stays even.
-        br.style.cssText = `flex-basis:100%;height:0;margin-top:${-rowGap}px`;
+        // Full-width and zero-height. Line spacing comes from the items' own
+        // padding, not a row gap, so this extra line adds no space.
+        br.style.cssText = "flex-basis:100%;height:0";
         el.insertBefore(br, items[i]);
       }
     };
