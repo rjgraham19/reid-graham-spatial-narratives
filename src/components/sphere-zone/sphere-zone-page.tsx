@@ -221,13 +221,15 @@ function Deliverables() {
   return (
     <div className="sz-detail">
       <p className="sz-detail-label">Deliverables</p>
-      <p className="sz-detail-box">
+      <p className="sz-detail-box" role="list">
         {DELIVERABLES.map((item, i) => (
           <Fragment key={item}>
-            <span className="sz-detail-item">
+            {/* The dot is painted on this space, so it goes with the space
+                when a line breaks here: no dot is left hanging. */}
+            {i > 0 && <span className="sz-detail-dot"> </span>}
+            <span className="sz-detail-item" role="listitem">
               {item}
-              {i < DELIVERABLES.length - 1 && "\u00a0·"}
-            </span>{" "}
+            </span>
           </Fragment>
         ))}
       </p>

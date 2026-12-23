@@ -7,7 +7,6 @@
    file only sets the headings, the deliverables line and the spacing. */
 .sz-credits .pc-in {
   --sz-head: 16px; /* MY ROLE / COLLABORATORS */
-  --sz-deliv: 13px;
   /* spacing */
   --sz-head-gap: 6px; /* heading → rule */
   --sz-rule-gap: 26px; /* rule → credits */
@@ -38,26 +37,36 @@
 }
 
 /* Deliverables: one outlined box, centred under Reid's title and only as wide
-   as its text. Text and outline follow the category tag above the project
-   title. */
+   as its text, with its label set into the top edge. Text and outline follow
+   the category tag above the project title. The text scales with the column:
+   one line for as long as it stays readable, then two, then three (phones). */
+.sz-credits { container-type: inline-size; }
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-detail {
+  --t: clamp(10px, calc((100cqw - 48px) / 62), 13px);
+  position: relative;
   max-width: 100%;
-  font-size: var(--sz-deliv);
+  font-size: var(--t);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-align: center;
 }
 .sz-detail-label {
-  margin: 0 0 10px;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  padding: 0 0.9em;
   font-weight: 400;
   line-height: 1;
-  text-box: trim-both cap alphabetic;
+  white-space: nowrap;
+  background: var(--color-background, #000); /* breaks the outline behind it */
   color: #a0a0a0; /* the section headings' grey */
 }
 .sz-detail-box {
   margin: 0;
-  padding: 10px 22px;
+  padding: 16px 22px 13px;
   border: 1px solid rgb(255 255 255 / 0.25);
   border-radius: 7px;
   font-weight: 300;
@@ -66,18 +75,24 @@
   color: var(--color-foreground, #fff);
 }
 .sz-detail-item { white-space: nowrap; }
+.sz-detail-dot {
+  word-spacing: 1.1em;
+  background: radial-gradient(circle at calc(50% - 0.06em) 50%, currentColor 0.8px, transparent 1.4px) no-repeat;
+}
+@container (max-width: 667px) {
+  .sz-detail { --t: clamp(10px, calc((100cqw - 40px) / 39), 11.5px); max-width: min(100%, 42em); }
+}
+@container (max-width: 411px) {
+  .sz-detail { --t: 11px; max-width: min(100%, 330px); }
+  .sz-detail-box { padding: 16px 14px 13px; }
+}
 
 /* Tablets */
 @media (max-width: 1023px) {
-  .sz-credits .pc-in { --sz-head: 14.5px; --sz-deliv: 12.5px; --sz-rule-gap: 24px; --sz-section-gap: 68px; --sz-deliv-gap: 34px; }
+  .sz-credits .pc-in { --sz-head: 14.5px; --sz-rule-gap: 24px; --sz-section-gap: 68px; --sz-deliv-gap: 34px; }
 }
 
 /* Phones */
 @media (max-width: 767px) {
-  .sz-credits .pc-in { --sz-head: 13px; --sz-deliv: 11.5px; --sz-rule-gap: 20px; --sz-section-gap: 56px; --sz-deliv-gap: 28px; --sz-pair-x: 22px; }
-}
-
-/* Once the list needs two lines, the box narrows to fit them. */
-@media (max-width: 939px) {
-  .sz-detail { max-width: min(100%, 43em); }
+  .sz-credits .pc-in { --sz-head: 13px; --sz-rule-gap: 20px; --sz-section-gap: 56px; --sz-deliv-gap: 28px; --sz-pair-x: 22px; }
 }
