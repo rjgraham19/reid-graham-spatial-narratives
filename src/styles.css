@@ -2134,10 +2134,10 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   border-radius: 2px;
 }
 @media (min-width: 768px) {
-  .site-identity { font-size: 13px; }
+  .site-identity { font-size: 15px; }
 }
 @media (min-width: 1024px) {
-  .site-identity { font-size: 16px; }
+  .site-identity { font-size: 18px; }
 }
 
 /* ── Phone menu (below md) ──────────────────────────────────────────────
@@ -2146,6 +2146,7 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
    brycrasch.com). The lines fold into a close mark while it's open. */
 .phone-menu-toggle {
   position: relative;
+  top: -3px; /* top line 18px down, level with the name's capitals */
   display: inline-flex;
   flex-direction: column;
   justify-content: center;
@@ -2208,7 +2209,7 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
    overlay read as cheesy). */
 .phone-menu__panel {
   position: absolute;
-  top: 8px;
+  top: 5px;
   right: 16px;
   width: max-content;
   min-width: 132px;
@@ -2332,20 +2333,25 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   .phone-menu { display: none; }
 }
 
-/* Beside the three lines (Reid, Dec 23): larger, further into the corner,
-   its capitals level with the top line. Sizes step with the phone so the name
-   always ends before the open menu. */
+/* Beside the three lines (Reid, Dec 23): sized as the logo, with the same
+   18px of space above its capitals as to their left, level with the top line.
+   DESIGN fades while the menu is open, so the name never meets the panel. */
 @media (max-width: 767px) {
-  .site-identity { font-size: 14px; margin-left: -4px; transform: translateY(-3px); }
+  .site-identity { font-size: 17px; margin-left: 1px; transform: translateY(-5.5px); }
+  .site-identity__suffix { transition: opacity 0.2s var(--ease-cinematic); }
+  .phone-menu[data-open="true"] ~ .site-nav-leading .site-identity__suffix { opacity: 0; }
+}
+@media (min-width: 640px) and (max-width: 767px) {
+  .site-identity { margin-left: -7px; }
 }
 @media (max-width: 409px) {
-  .site-identity { font-size: 13px; }
+  .site-identity { font-size: 16px; }
 }
-@media (max-width: 389px) {
-  .site-identity { font-size: 12px; letter-spacing: 0.1em; }
+@media (max-width: 374px) {
+  .site-identity { font-size: 15px; }
 }
 @media (max-width: 339px) {
-  .site-identity { font-size: 11.5px; }
+  .site-identity { font-size: 14px; }
 }
 
 /* ── PROJECTS reveal ──────────────────────────────────────────────────── */
