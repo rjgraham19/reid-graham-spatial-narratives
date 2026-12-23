@@ -38,7 +38,7 @@
 }
 
 /* Deliverables: one line in the page's description type (General Sans
-   Regular, same white), with the label in capitals. */
+   Regular, same white). The label is styled exactly like the list. */
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-credits .pc .pc-deliv {
   max-width: 60rem;
@@ -52,8 +52,10 @@
   margin: 0;
   font-family: "General Sans", sans-serif !important;
   font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
   color: inherit;
 }
 
