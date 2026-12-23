@@ -1625,6 +1625,8 @@ img[data-scroll-fade="in"] {
   text-box: trim-both cap alphabetic;
 }
 .pc .pc-cat { font-size: var(--head); white-space: nowrap; text-align: center; }
+/* COLLABORATORS sits between MY ROLE and DELIVERABLES (0.82) in size. */
+.pc .pc-cat.pc-toggle { font-size: calc(var(--head) * 0.91); }
 .pc .pc-label { text-align: right; }
 .pc .pc-val {
   font-size: var(--t1);
@@ -1656,9 +1658,10 @@ img[data-scroll-fade="in"] {
   border-top: 1px solid var(--rule);
 }
 .pc-toggle + .pc-rule { margin-bottom: 0; }
-/* One academic advisor isn't a team: a short line, about as wide as the
-   Deliverables one, so the section doesn't promise more than it holds. */
-.pc-group[data-advisor] .pc-rule { width: min(75%, calc(var(--list) * 32.5)); margin-inline: auto; }
+/* One collaborator isn't a team: a short line, just the word and its arrow
+   with room either side, so MY ROLE's full-width line leads. */
+.pc-group[data-solo] { --line-w: calc(var(--head) * 11.5); }
+.pc-group[data-solo] .pc-rule { width: min(100%, var(--line-w)); margin-inline: auto; }
 /* Reid's section reads downwards: the role, then the deliverables. */
 .pc-group[data-mine] .pc-flow { display: flex; flex-direction: column; align-items: center; gap: var(--deliv-gap); }
 /* Collaborators flow like words in a balanced paragraph, so wrapped rows come
@@ -1684,10 +1687,10 @@ img[data-scroll-fade="in"] {
 /* When a long list of names is short of room, the names wrap, not the role. */
 .pc-pair[data-tier="2"] > .pc-val { flex-shrink: 0; max-width: 100%; }
 
-/* Deliverables: the headings' type a step smaller, over a line a little shorter
-   than the list's longest row (--list-w, measured by ProjectCredits), then the list in
+/* Deliverables: the headings' type a step smaller, over a short line, no
+   wider than Reid's role tends to be, then the list in
    the light, spaced capitals of the category tag above the project title. */
-.pc-deliv { width: 100%; max-width: calc(var(--list) * 38); font-size: var(--list); text-align: center; }
+.pc-deliv { --line-w: calc(var(--head) * 9.6); width: 100%; max-width: calc(var(--list) * 38); font-size: var(--list); text-align: center; }
 .pc .pc-deliv-label {
   font-size: calc(var(--head) * 0.82);
   line-height: 1;
@@ -1696,7 +1699,7 @@ img[data-scroll-fade="in"] {
 }
 .pc-deliv-line {
   display: block;
-  width: calc(min(100%, var(--list-w, 100%)) * 0.9);
+  width: min(100%, var(--line-w));
   margin: calc(var(--head-gap) - 1px) auto 0;
   border-top: 1px solid var(--rule);
 }
@@ -1783,6 +1786,8 @@ img[data-scroll-fade="in"] {
 @supports (color: oklch(from red l c h)) {
   .pc-toggle::after { --glow: oklch(from var(--accent-color, var(--color-accent)) min(l, 0.6) c h); }
 }
+/* Over a short line the glow ends where the line does. */
+:is(.pc-deliv, .pc-group[data-solo]) .pc-toggle::after { inset-inline: calc((100% - var(--line-w)) / 2); }
 .pc-cat.pc-toggle::after { bottom: calc(var(--head-gap) * -1 - 1px); }
 @media (hover: hover) {
   .pc .pc-toggle:hover { color: #c6c6c6; }

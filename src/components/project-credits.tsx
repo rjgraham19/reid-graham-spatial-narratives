@@ -142,8 +142,7 @@ export function ProjectCredits({
   const credits = (project.credits ?? []).filter((c) => !c.hidden);
   const mine = credits.find((c) => c.name === "Reid Graham");
   const others = credits.filter((c) => c.name !== "Reid Graham");
-  // Academic work with a single advisor: solo projects, so a shorter line.
-  const advisorOnly = others.length === 1 && /advisor/i.test(others[0].role);
+  const solo = others.length === 1; // one collaborator: a shorter line
 
   const rootRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
@@ -183,12 +182,6 @@ export function ProjectCredits({
         const lines = [...range.getClientRects()];
         if (lines.length < 2) continue; // one line: the box already fits
         v.style.width = `${Math.ceil(Math.max(...lines.map((r) => r.width))) + 1}px`;
-      }
-      // The deliverables' line is as wide as their longest row.
-      const items = [...el.querySelectorAll(".pc-deliv-item")].map((i) => i.getBoundingClientRect());
-      if (items.length) {
-        const w = Math.max(...items.map((r) => r.right)) - Math.min(...items.map((r) => r.left));
-        el.style.setProperty("--list-w", `${Math.round(w)}px`);
       }
     };
     fit();
@@ -243,7 +236,7 @@ export function ProjectCredits({
             </div>
           )}
           {others.length > 0 && (
-            <div className="pc-group" data-advisor={advisorOnly || undefined} style={beat(mine ? 1 : 0)}>
+            <div className="pc-group" data-solo={solo || undefined} style={beat(mine ? 1 : 0)}>
               <CreditsFold label="Collaborators" labelClassName="pc-cat" lineClassName="pc-rule">
                 {people}
               </CreditsFold>
