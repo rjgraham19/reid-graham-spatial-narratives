@@ -1822,11 +1822,15 @@ img[data-scroll-fade="in"] {
   .pc-in { --t1: 20px; --t2: 17px; --head: 17px; --list: 12px; --lab: 13px; --rule-gap: 23px; --deliv-gap: 32px; --section-gap: 44px; --open-gap: 12px; --arrow: 12px; --pair-x: 22px; }
   .pc-in [data-tier="2"] { --lab: 13px; }
   .pc-deliv .pc-arrow { --arrow: 10px; }
+  /* The deliverables stack, one to a line, so they scan like a list. */
+  .pc-deliv-list { line-height: 2; }
+  .pc-deliv-item { display: block; }
+  .pc-deliv-dot { display: none; }
   .pc .pc-label { text-align: center; }
   .pc .pc-label br { display: none; }
   .pc-pair { flex-direction: column; align-items: center; gap: 6px; }
 }
-/* Narrow phones: the list tightens slightly and runs to three rows. */
+/* Narrow phones: the list tightens slightly so each deliverable stays on one line. */
 @container (max-width: 465px) {
   .pc-deliv { --list: clamp(11px, 100cqw / 24.5, 12px); max-width: calc(var(--list) * 24.5); }
 }
