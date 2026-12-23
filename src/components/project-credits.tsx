@@ -13,7 +13,7 @@ import type { Project } from "@/lib/projects";
  *            ───────────────────────
  *            3D RENDERINGS · MODELING
  *
- *                   COLLABORATORS ⌄    (closed at first)
+ *                   COLLABORATORS ⌃    (open at first)
  *   ─────────────────────────────────────────────
  *              ROSE    THESIS DIRECTOR
  *              ALBAYAT
@@ -78,7 +78,7 @@ function Name({ text }: { text: string }) {
 function Deliverables({ items }: { items: string[] }) {
   return (
     <div className="pc-deliv">
-      <CreditsFold label="Deliverables" labelClassName="pc-deliv-label" lineClassName="pc-deliv-line" defaultOpen>
+      <CreditsFold label="Deliverables" labelClassName="pc-deliv-label" lineClassName="pc-deliv-line">
         <p className="pc-deliv-list" role="list">
           {items.map((item, i) => (
             <Fragment key={item}>
@@ -96,21 +96,19 @@ function Deliverables({ items }: { items: string[] }) {
   );
 }
 
-/** A credits heading over its line that opens and closes what is under it. */
+/** A credits heading over its line that opens and closes what is under it. Starts open. */
 function CreditsFold({
   label,
   labelClassName,
   lineClassName,
-  defaultOpen = false,
   children,
 }: {
   label: string;
   labelClassName: string;
   lineClassName: string;
-  defaultOpen?: boolean;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(true);
   const id = useId();
   return (
     <>
@@ -144,6 +142,8 @@ export function ProjectCredits({
   const credits = (project.credits ?? []).filter((c) => !c.hidden);
   const mine = credits.find((c) => c.name === "Reid Graham");
   const others = credits.filter((c) => c.name !== "Reid Graham");
+  // Academic work with a single advisor: solo projects, so a shorter line.
+  const advisorOnly = others.length === 1 && /advisor/i.test(others[0].role);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
@@ -243,7 +243,7 @@ export function ProjectCredits({
             </div>
           )}
           {others.length > 0 && (
-            <div className="pc-group" style={beat(mine ? 1 : 0)}>
+            <div className="pc-group" data-advisor={advisorOnly || undefined} style={beat(mine ? 1 : 0)}>
               <CreditsFold label="Collaborators" labelClassName="pc-cat" lineClassName="pc-rule">
                 {people}
               </CreditsFold>
