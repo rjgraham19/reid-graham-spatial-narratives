@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Project } from "@/lib/projects";
 
 /**
@@ -74,11 +74,14 @@ export function ProjectCredits({
   project,
   align,
   deliverablesSeparator = "comma",
+  details,
 }: {
   project: Project;
   align: "center" | "split";
   /** "dot" sets middle dots and keeps the label with the first item. */
   deliverablesSeparator?: "comma" | "dot";
+  /** Shown under Reid's role in place of the deliverables line. */
+  details?: ReactNode;
 }) {
   const dots = deliverablesSeparator === "dot";
   const credits = (project.credits ?? []).filter((c) => !c.hidden);
@@ -161,7 +164,8 @@ export function ProjectCredits({
                     {mine.role}
                   </span>
                 </span>
-                {mine.deliverables && (
+                {details}
+                {!details && mine.deliverables && (
                   <p className="pc-deliv">
                     <span className="pc-deliv-label">Deliverables:</span>
                     {/* Lines break between deliverables, never inside one. */}
