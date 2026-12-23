@@ -52,11 +52,15 @@
   text-transform: uppercase;
   text-align: center;
 }
-.sz-detail-label {
+/* The headings' own type, a step smaller: MY ROLE leads, this is second to it. */
+.sz-credits .pc .sz-detail-label {
   margin: 0;
-  padding-bottom: calc(var(--sz-head-gap) + 1px);
+  padding-bottom: calc(var(--sz-head-gap) - 1px);
+  font-family: "Antonio", "Arial Narrow", sans-serif !important;
+  font-size: max(11.5px, calc(var(--sz-head) * 0.82));
   font-weight: 500;
   line-height: 1;
+  letter-spacing: 0.06em;
   text-box: trim-both cap alphabetic;
   color: #a0a0a0; /* the section headings' grey */
 }
