@@ -1,0 +1,30 @@
+/* TEMPORARY: comparison of the Deliverables label. Keep the chosen type's
+   rules and delete the rest. */
+.sz-type { margin-bottom: 88px; }
+.sz-type-name { margin: 0 0 30px; font-size: 12px; text-align: center; color: #ff6fd8; }
+
+/* B: the label opens the line inside the bubble, in the headings' condensed
+   type. Sized so its capitals are as tall as the list's. */
+.sz-detail[data-type="b"] { --t: clamp(10px, calc((100cqw - 48px) / 70), 13px); }
+.sz-credits .pc .sz-detail-inlabel {
+  margin-right: 1.3em;
+  font-family: "Antonio", "Arial Narrow", sans-serif !important;
+  font-size: 0.837em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: #a0a0a0;
+}
+@container (max-width: 750px) {
+  .sz-detail[data-type="b"] { --t: 11.5px; max-width: min(100%, 42em); }
+  .sz-credits .pc .sz-detail-inlabel { display: block; margin: 0 0 0.35em; }
+}
+@container (max-width: 667px) {
+  .sz-detail[data-type="b"] { --t: clamp(10px, calc((100cqw - 40px) / 39), 11.5px); }
+}
+@container (max-width: 411px) {
+  .sz-detail[data-type="b"] { --t: 11px; max-width: min(100%, 330px); }
+}
+
+/* C: flush with the bubble's left edge. */
+.sz-detail[data-type="c"] .sz-detail-label { text-align: left; }

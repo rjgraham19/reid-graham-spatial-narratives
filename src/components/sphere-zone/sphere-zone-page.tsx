@@ -13,6 +13,7 @@ import { ImageAutoSlider } from "@/components/ui/image-auto-slider";
 import { formatTag } from "@/components/discipline-filter-pills";
 import { sphereZoneViewerDoc } from "./viewer-doc";
 import "./sphere-zone-credits.css";
+import "./sphere-zone-types.css";
 
 /**
  * THE SPHERE ZONE (LVGP) — /work/production-scenic/sphere-zone, loaded by
@@ -217,11 +218,13 @@ const viewerDoc = () =>
 /* Trial (Reid, Dec 23): the deliverables in one outlined box under his role. */
 const DELIVERABLES = PROJECT.credits[0].deliverables.split(", ");
 
-function Deliverables() {
+function Deliverables({ type = "a", label = "Deliverables" }: { type?: string; label?: string }) {
+  const inside = type === "b";
   return (
-    <div className="sz-detail">
-      <p className="sz-detail-label">Deliverables</p>
+    <div className="sz-detail" data-type={type}>
+      {!inside && <p className="sz-detail-label">{label}</p>}
       <p className="sz-detail-box" role="list">
+        {inside && <span className="sz-detail-inlabel">{label}</span>}
         {DELIVERABLES.map((item, i) => (
           <Fragment key={item}>
             {/* The dot is painted on this space, so it goes with the space
@@ -236,6 +239,16 @@ function Deliverables() {
     </div>
   );
 }
+
+/* TEMPORARY: four treatments of the Deliverables label, one above another. */
+const TYPES = [
+  ["a", "Type A: grey label centred above", "Deliverables"],
+  ["b", "Type B: label inside the bubble", "Deliverables"],
+  ["c", "Type C: label above, left", "Deliverables"],
+  ["d", "Type D: “My deliverables”", "My deliverables"],
+] as const;
+const MINE = { ...PROJECT, credits: PROJECT.credits.slice(0, 1) } as unknown as Project;
+const OTHERS = { ...PROJECT, credits: PROJECT.credits.slice(1) } as unknown as Project;
 
 export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -383,7 +396,13 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
           </div>
         </RevealBlock>
         <div className="sz-credits mt-12 md:mt-16 lg:mt-24">
-          <ProjectCredits project={PROJECT as unknown as Project} align="center" details={<Deliverables />} />
+          {TYPES.map(([type, name, label]) => (
+            <div key={type} className="sz-type">
+              <p className="sz-type-name">{name}</p>
+              <ProjectCredits project={MINE} align="center" details={<Deliverables type={type} label={label} />} />
+            </div>
+          ))}
+          <ProjectCredits project={OTHERS} align="center" />
         </div>
       </div>
 
