@@ -4,13 +4,13 @@
 .sz-type-name { margin: 0 0 30px; font-size: 12px; text-align: center; color: #ff6fd8; }
 
 /* Both: the label is in the project description's type (General Sans Regular,
-   upper and lower case), in the headings' grey. */
+   in capitals at the list's size and spacing), in the headings' grey. */
 .sz-credits .pc .sz-detail-label {
-  margin-bottom: 9px;
-  font-size: calc(var(--t) * 1.2); /* lowercase reads smaller than the list's capitals */
+  margin-bottom: 5px;
+  font-size: var(--t);
   font-weight: 400;
-  letter-spacing: normal;
-  text-transform: none;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 /* B: starts where the list starts (the bubble's padding + outline). The list
