@@ -131,7 +131,7 @@
 @font-face {
   font-family: "Poppins";
   font-style: normal;
-  font-weight: 900;
+  font-weight: 600;
   font-display: optional;
   src: url("/fonts/poppins-900.woff2") format("woff2");
 }
@@ -2103,13 +2103,12 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
      two words, on screen and when the name is copied. */
   display: inline-block;
   font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  /* A step above the nav buttons' type (10/13px): bare text with no pill
-     around it reads smaller than the same size inside one, so the name is
-     set about a quarter larger to sit level with them (Reid, Dec 14). Same
-     0.14em tracking, bold. */
+  /* The homepage's large REID GRAHAM in miniature (Reid, Dec 23): same
+     tight -0.04em tracking and semibold weight, with DESIGN spaced like the
+     tagline beneath it. */
   font-weight: 600;
-  letter-spacing: 0.14em;
-  font-size: 12px;
+  letter-spacing: -0.04em;
+  font-size: 17px;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
@@ -2124,8 +2123,9 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
 }
 /* REID GRAHAM bold, then DESIGN in the light weight — one link home. */
 .site-identity__suffix {
-  margin-left: 0.08em;
+  margin-left: 0.1em;
   font-weight: 300;
+  letter-spacing: 0.04em;
 }
 .site-identity:hover { color: var(--accent); }
 .site-identity:focus-visible {
@@ -2146,18 +2146,18 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
    brycrasch.com). The lines fold into a close mark while it's open. */
 .phone-menu-toggle {
   position: relative;
-  top: -3px; /* top line 18px down, level with the name's capitals */
+  top: -5px; /* centred on the name beside it */
   display: inline-flex;
   flex-direction: column;
   justify-content: center;
-  gap: 5px; /* 2px lines on whole pixels so all three render equally */
+  gap: 3px; /* 2 + 3 + 2 + 3 + 2 = 12px, the height of the name's capitals;
+               whole pixels so all three lines render equally */
   width: 44px;
   height: 44px;
-  /* No negative right margin (Reid, Dec 18): the lines sit 26px in from
-     the screen edge and the tap area ends 16px in, clear of the phone's
-     rounded edge. */
+  /* The lines end 18px from the screen edge, matching the name's 18px on
+     the left; the 44px tap area extends inwards from there. */
   margin: -9px 0 -9px 0;
-  padding: 0 10px;
+  padding: 0 2px 0 24px;
   border: 0;
   background: transparent;
   color: var(--foreground, #fff);
@@ -2172,9 +2172,9 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   background: currentColor;
   transition: transform 0.34s var(--ease-cinematic), opacity 0.2s ease-out;
 }
-.phone-menu-toggle[data-open="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.phone-menu-toggle[data-open="true"] span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
 .phone-menu-toggle[data-open="true"] span:nth-child(2) { opacity: 0; }
-.phone-menu-toggle[data-open="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.phone-menu-toggle[data-open="true"] span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
 .phone-menu-toggle:focus { outline: none; }
 .phone-menu-toggle:focus-visible {
   outline: 2px solid var(--foreground, #fff);
@@ -2210,7 +2210,7 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
 .phone-menu__panel {
   position: absolute;
   top: 5px;
-  right: 16px;
+  right: 8px;
   width: max-content;
   min-width: 132px;
   max-width: calc(100vw - 200px);
@@ -2221,7 +2221,7 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   -webkit-backdrop-filter: blur(24px) saturate(1.3);
   backdrop-filter: blur(24px) saturate(1.3);
   box-shadow: 0 20px 44px -18px rgb(0 0 0 / 0.6);
-  transform-origin: calc(100% - 22px) 21px;
+  transform-origin: calc(100% - 19px) 19px;
   opacity: 0;
   transform: scale(0.92);
   transition: opacity 0.2s ease-out, transform 0.3s var(--ease-cinematic);
@@ -2337,22 +2337,15 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
    18px of space above its capitals as to their left, level with the top line.
    DESIGN fades while the menu is open, so the name never meets the panel. */
 @media (max-width: 767px) {
-  .site-identity { font-size: 17px; margin-left: 1px; transform: translateY(-5.5px); }
+  .site-identity { font-size: 16.5px; margin-left: 1px; transform: translateY(-5.5px); }
   .site-identity__suffix { transition: opacity 0.2s var(--ease-cinematic); }
   .phone-menu[data-open="true"] ~ .site-nav-leading .site-identity__suffix { opacity: 0; }
 }
 @media (min-width: 640px) and (max-width: 767px) {
   .site-identity { margin-left: -7px; }
+  .phone-menu-toggle { margin-right: -8px; }
 }
-@media (max-width: 409px) {
-  .site-identity { font-size: 16px; }
-}
-@media (max-width: 374px) {
-  .site-identity { font-size: 15px; }
-}
-@media (max-width: 339px) {
-  .site-identity { font-size: 14px; }
-}
+
 
 /* ── PROJECTS reveal ──────────────────────────────────────────────────── */
 
