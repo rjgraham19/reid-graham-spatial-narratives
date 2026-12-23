@@ -96,8 +96,8 @@ export function CreditsFold({
         onClick={() => setOpen((o) => !o)}
       >
         {label}
-        <svg className="pc-plus" viewBox="0 0 14 14" aria-hidden>
-          <path d="M7 1v12M1 7h12" />
+        <svg className="pc-arrow" viewBox="0 0 14 14" aria-hidden>
+          <path d="M1.5 4.25 7 9.75l5.5-5.5" />
         </svg>
       </button>
       <span className={lineClassName} aria-hidden />
@@ -121,7 +121,7 @@ export function ProjectCredits({
   deliverablesSeparator?: "comma" | "dot";
   /** Shown under Reid's role in place of the deliverables line. */
   details?: ReactNode;
-  /** Starts the collaborators closed, behind a plus on their heading. */
+  /** Starts the collaborators closed, behind an arrow on their heading. */
   foldCollaborators?: boolean;
 }) {
 

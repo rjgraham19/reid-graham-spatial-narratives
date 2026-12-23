@@ -15,7 +15,7 @@
   --sz-rule-gap: 30px; /* rule → credits */
   --sz-section-gap: 84px; /* My role → Collaborators */
   --sz-deliv-gap: 42px; /* Reid's title → deliverables */
-  --sz-plus: 16px;
+  --sz-arrow: 16px;
   --sz-pair-x: 36px; /* between collaborators in a row */
   --sz-pair-y: 22px; /* between rows */
 }
@@ -86,21 +86,21 @@
   margin: calc(var(--sz-head-gap) - 1px) auto 0;
   border-top: 1px solid var(--rule);
 }
-.sz-detail .pc-plus { --sz-plus: 13px; margin-left: 10px; }
+.sz-detail .pc-arrow { --sz-arrow: 13px; margin-left: 10px; }
 .sz-detail-item { white-space: nowrap; }
 .sz-detail-dot {
   word-spacing: 1.1em;
   background: radial-gradient(circle at calc(50% - 0.06em) 50%, currentColor 0.8px, transparent 1.4px) no-repeat;
 }
 @media (max-width: 1023px) { .sz-detail { --t: 14.5px; } }
-@media (max-width: 767px) { .sz-detail { --t: 12px; } .sz-detail .pc-plus { --sz-plus: 10px; } }
+@media (max-width: 767px) { .sz-detail { --t: 12px; } .sz-detail .pc-arrow { --sz-arrow: 10px; } }
 /* Phones: three rows. */
 @container (max-width: 465px) {
   .sz-detail { --t: clamp(11px, 100cqw / 24.5, 12px); --row: 22.9; max-width: min(100%, 24.5em); }
 }
 
 /* Headings that open and close (CreditsFold): Deliverables starts open,
-   Collaborators closed. The word stays centred over its line; the plus hangs
+   Collaborators closed. The word stays centred over its line; the arrow hangs
    off its right side. The whole row is clickable. */
 .sz-credits .pc .pc-toggle {
   position: relative;
@@ -112,23 +112,24 @@
   cursor: pointer;
 }
 .sz-credits .pc-toggle::before { content: ""; position: absolute; inset: -16px 0 -13px; }
-/* Drawn like the phone menu's three lines (rounded, same turn into a cross).
-   The icon turns as one piece, so its two strokes always match. */
-.pc-plus {
+/* Down: opens. Up: closes. Rounded lines and timing like the phone menu icon;
+   it flips as one piece, so its two strokes always match. */
+.pc-arrow {
   display: inline; /* stays right after the word */
   position: absolute;
-  top: calc(50% - var(--sz-plus) / 2);
-  width: var(--sz-plus);
-  height: var(--sz-plus);
+  top: calc(50% - var(--sz-arrow) / 2);
+  width: var(--sz-arrow);
+  height: var(--sz-arrow);
   margin-left: 12px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
   stroke-linecap: round;
+  stroke-linejoin: round;
   transition: transform 0.34s var(--ease-cinematic);
   will-change: transform;
 }
-.pc-toggle[aria-expanded="true"] .pc-plus { transform: rotate(135deg); }
+.pc-toggle[aria-expanded="true"] .pc-arrow { transform: scaleY(-1); }
 @media (hover: hover) {
   .sz-credits .pc .pc-toggle:hover { color: #f5f5f5; }
 }
@@ -149,16 +150,16 @@
   margin-bottom: calc(var(--sz-pair-y) / -2 + 4px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .pc-fold, .pc-plus { transition: none; }
+  .pc-fold, .pc-arrow { transition: none; }
 }
 
 /* Tablets */
 @media (max-width: 1023px) {
-  .sz-credits .pc-in { --t1: 25px; --t2: 22px; --lab-min: 13.5px; --sz-head: 21px; --sz-rule-gap: 27px; --sz-section-gap: 74px; --sz-deliv-gap: 38px; --sz-plus: 14px; }
+  .sz-credits .pc-in { --t1: 25px; --t2: 22px; --lab-min: 13.5px; --sz-head: 21px; --sz-rule-gap: 27px; --sz-section-gap: 74px; --sz-deliv-gap: 38px; --sz-arrow: 14px; }
 }
 
 /* Phones */
 @media (max-width: 767px) {
-  .sz-credits .pc-in { --t1: 20px; --t2: 17px; --lab: 13px; --sz-head: 17px; --sz-rule-gap: 23px; --sz-section-gap: 62px; --sz-deliv-gap: 32px; --sz-plus: 12px; --sz-pair-x: 22px; }
+  .sz-credits .pc-in { --t1: 20px; --t2: 17px; --lab: 13px; --sz-head: 17px; --sz-rule-gap: 23px; --sz-section-gap: 62px; --sz-deliv-gap: 32px; --sz-arrow: 12px; --sz-pair-x: 22px; }
   .sz-credits .pc-in [data-tier="2"] { --lab: 13px; }
 }
