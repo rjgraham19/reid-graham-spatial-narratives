@@ -2,17 +2,20 @@
    Dec 2026). Everything is scoped to .sz-credits, so no other project page is
    affected; the shared styles stay in src/styles.css until this is approved.
 
-   Job titles and names use the shared sizes (24 / 21 / 12px on desktop), which
-   are the ones from before the trial: larger ones overpowered the page. This
-   file only sets the headings, the deliverables line and the spacing. */
+   Everything is 1.25x the first settled sizes, together, so the proportions
+   hold. Desktop: titles 30 / 26px, headings 20px, beside a 26px subtitle. */
 .sz-credits .pc-in {
-  --sz-head: 16px; /* MY ROLE / COLLABORATORS */
+  --t1: 30px; /* Reid's title */
+  --t2: 26px; /* collaborators' titles */
+  --lab-min: 15px; /* names */
+  --sz-head: 20px; /* MY ROLE / COLLABORATORS */
   /* spacing */
-  --sz-head-gap: 6px; /* heading → rule */
-  --sz-rule-gap: 26px; /* rule → credits */
-  --sz-section-gap: 76px; /* My role → Collaborators */
-  --sz-deliv-gap: 38px; /* Reid's title → deliverables */
-  --sz-pair-x: 32px; /* between collaborators in a row */
+  --sz-head-gap: 7px; /* heading → rule */
+  --sz-rule-gap: 30px; /* rule → credits */
+  --sz-section-gap: 84px; /* My role → Collaborators */
+  --sz-deliv-gap: 42px; /* Reid's title → deliverables */
+  --sz-plus: 14px;
+  --sz-pair-x: 36px; /* between collaborators in a row */
   --sz-pair-y: 22px; /* between rows */
 }
 
@@ -45,8 +48,9 @@
 .sz-credits { container-type: inline-size; }
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-detail {
-  --t: 13px;
-  max-width: min(100%, 38em); /* the longest row is 37em */
+  --t: 16px;
+  --row: 36.2; /* the longest row of the list */
+  max-width: min(100%, 38em);
   font-size: var(--t);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -55,36 +59,43 @@
 /* The headings' own type, a step smaller: MY ROLE leads, this is second to it. */
 .sz-credits .pc .sz-detail-label {
   margin: 0;
-  padding-bottom: calc(var(--sz-head-gap) - 1px);
   font-family: "Antonio", "Arial Narrow", sans-serif !important;
-  font-size: max(11.5px, calc(var(--sz-head) * 0.82));
+  font-size: calc(var(--sz-head) * 0.82);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.11em; /* small condensed capitals need more air to match the headings */
+  text-indent: 0.11em; /* balances the space after the last letter */
   text-box: trim-both cap alphabetic;
   color: #a0a0a0; /* the section headings' grey */
 }
 .sz-detail-list {
   margin: 0;
-  padding-top: 15px;
-  border-top: 1px solid var(--rule);
+  padding: 0 0 0 0.12em; /* balances the space after each row's last letter */
   font-weight: 300;
   line-height: 1.7;
   text-box: trim-both cap alphabetic;
   text-wrap: balance;
   color: var(--color-foreground, #fff);
 }
+/* The label's line, exactly as wide as the longest row. */
+.sz-detail-label::after {
+  content: "";
+  display: block;
+  width: min(100%, calc(var(--t) * var(--row)));
+  margin: calc(var(--sz-head-gap) - 1px) auto 0;
+  border-top: 1px solid var(--rule);
+}
 .sz-detail-item { white-space: nowrap; }
 .sz-detail-dot {
   word-spacing: 1.1em;
   background: radial-gradient(circle at calc(50% - 0.06em) 50%, currentColor 0.8px, transparent 1.4px) no-repeat;
 }
-@container (max-width: 667px) {
-  .sz-detail { --t: clamp(10px, calc(100cqw / 39), 11.5px); }
+@container (max-width: 640px) {
+  .sz-detail { --t: calc(100cqw / 38.5); }
 }
 /* Phones: three rows. */
-@container (max-width: 411px) {
-  .sz-detail { --t: clamp(10px, 3.5cqw, 11px); max-width: min(100%, 24.5em); }
+@container (max-width: 500px) {
+  .sz-detail { --t: min(100cqw / 24.5, 13.5px); --row: 22.9; max-width: min(100%, 24.5em); }
 }
 
 /* Collaborators behind a plus. The heading stays centred over its rule like
@@ -99,20 +110,22 @@
   cursor: pointer;
 }
 .sz-credits .pc-toggle::before { content: ""; position: absolute; inset: -18px 0 -16px; }
+/* Drawn like the phone menu's three lines (rounded, same turn into a cross).
+   The icon turns as one piece, so its two strokes always match. */
 .pc-plus {
   position: absolute;
-  top: calc(50% - 6px);
-  width: 11px;
-  height: 11px;
-  margin-left: 10px;
+  top: calc(50% - var(--sz-plus) / 2);
+  width: var(--sz-plus);
+  height: var(--sz-plus);
+  margin-left: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  transition: transform 0.34s var(--ease-cinematic);
+  will-change: transform;
 }
-/* Plus → minus: the upright shrinks away. Neither bar is ever rotated, so both
-   stay the same crisp thickness. */
-.pc-plus::before,
-.pc-plus::after { content: ""; position: absolute; }
-.pc-plus::before { inset: 5px 0 auto; border-top: 1px solid currentColor; }
-.pc-plus::after { inset: 0 auto 0 5px; border-left: 1px solid currentColor; transition: scale 0.3s ease; }
-.pc-toggle[aria-expanded="true"] .pc-plus::after { scale: 1 0; }
+.pc-toggle[aria-expanded="true"] .pc-plus { transform: rotate(135deg); }
 @media (hover: hover) {
   .sz-credits .pc .pc-toggle:hover { color: #f5f5f5; }
 }
@@ -124,7 +137,7 @@
   grid-template-rows: 0fr;
   visibility: hidden; /* closed: out of reach of the keyboard and screen readers */
   opacity: 0;
-  transition: grid-template-rows 0.3s ease, opacity 0.3s ease, visibility 0s 0.3s; /* after manual.studio's credits */
+  transition: grid-template-rows 0.34s var(--ease-cinematic), opacity 0.34s ease, visibility 0s 0.34s; /* in step with the icon */
 }
 .pc-fold[data-open] { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition-delay: 0s; }
 .pc-fold-clip { min-height: 0; overflow: hidden; }
@@ -133,15 +146,16 @@
   margin-bottom: calc(var(--sz-pair-y) / -2 + 4px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .pc-fold, .pc-plus::after { transition: none; }
+  .pc-fold, .pc-plus { transition: none; }
 }
 
 /* Tablets */
 @media (max-width: 1023px) {
-  .sz-credits .pc-in { --sz-head: 14.5px; --sz-rule-gap: 24px; --sz-section-gap: 68px; --sz-deliv-gap: 34px; }
+  .sz-credits .pc-in { --t1: 25px; --t2: 22px; --lab-min: 13.5px; --sz-head: 18px; --sz-rule-gap: 27px; --sz-section-gap: 74px; --sz-deliv-gap: 38px; }
 }
 
 /* Phones */
 @media (max-width: 767px) {
-  .sz-credits .pc-in { --sz-head: 13px; --sz-rule-gap: 20px; --sz-section-gap: 56px; --sz-deliv-gap: 28px; --sz-pair-x: 22px; }
+  .sz-credits .pc-in { --t1: 20px; --t2: 17px; --lab: 13px; --sz-head: 16px; --sz-rule-gap: 23px; --sz-section-gap: 62px; --sz-deliv-gap: 32px; --sz-plus: 12px; --sz-pair-x: 22px; }
+  .sz-credits .pc-in [data-tier="2"] { --lab: 13px; }
 }

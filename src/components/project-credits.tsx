@@ -211,7 +211,9 @@ export function ProjectCredits({
                     onClick={() => setOpen((o) => !o)}
                   >
                     Collaborators
-                    <span className="pc-plus" aria-hidden />
+                    <svg className="pc-plus" viewBox="0 0 14 14" aria-hidden>
+                      <path d="M7 1v12M1 7h12" />
+                    </svg>
                   </button>
                   <span className="pc-rule" aria-hidden />
                   <div id={foldId} className="pc-fold" data-open={open || undefined}>
