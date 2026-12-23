@@ -12,19 +12,18 @@
    font size, and the name lines sit 1em apart, so
    title = name x (1 + 0.859) / 0.859 = name x 2.164. */
 .sz-credits .pc-in {
-  --sz-l2: 20px;
+  --sz-l2: 16px;
   --sz-l1: calc(var(--sz-l2) * 2.164);
   --sz-l3: 15.5px;
-  --sz-deliv-label: 16px; /* level 2, sized to sit with the level 3 text */
   --sz-grey: #a0a0a0;
   /* spacing */
   --sz-head-gap: 6px; /* heading → rule */
   --sz-rule-gap: 24px; /* rule → credits */
   --sz-deliv-gap: 23px; /* Reid's title → deliverables */
-  --sz-section-gap: 48px; /* My role → Collaborators */
-  --sz-name-gap: 12px; /* name → title */
-  --sz-pair-x: 48px; /* between collaborators in a row */
-  --sz-pair-y: 26px; /* between rows */
+  --sz-section-gap: 44px; /* My role → Collaborators */
+  --sz-name-gap: 10px; /* name → title */
+  --sz-pair-x: 40px; /* between collaborators in a row */
+  --sz-pair-y: 22px; /* between rows */
 }
 
 .sz-credits .pc-s { gap: var(--sz-section-gap); }
@@ -81,7 +80,7 @@
 }
 .sz-credits .pc .pc-deliv-label {
   margin: 0 0.15em 0 0;
-  font-size: var(--sz-deliv-label);
+  font-size: var(--sz-l2);
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.06em;
@@ -91,23 +90,21 @@
 /* Tablets */
 @media (max-width: 1023px) {
   .sz-credits .pc-in {
-    --sz-l2: 17px;
+    --sz-l2: 14.5px;
     --sz-l3: 14.5px;
-    --sz-deliv-label: 15px;
-    --sz-name-gap: 10px;
-    --sz-pair-x: 40px;
-    --sz-pair-y: 24px;
+    --sz-name-gap: 9px;
+    --sz-pair-x: 36px;
+    --sz-pair-y: 20px;
   }
 }
 
 /* Phones */
 @media (max-width: 767px) {
   .sz-credits .pc-in {
-    --sz-l2: 14px;
+    --sz-l2: 13px;
     --sz-l3: 13px;
-    --sz-deliv-label: 13.5px;
     --sz-name-gap: 8px;
     --sz-pair-x: 24px;
-    --sz-pair-y: 22px;
+    --sz-pair-y: 20px;
   }
 }
