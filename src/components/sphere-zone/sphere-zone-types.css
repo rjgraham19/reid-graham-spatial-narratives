@@ -3,24 +3,30 @@
 .sz-type { margin-bottom: 88px; }
 .sz-type-name { margin: 0 0 30px; font-size: 12px; text-align: center; color: #ff6fd8; }
 
-/* Both: the label is in the project description's type (General Sans Regular,
+/* Both: the label is in the project description's type (General Sans, Medium,
    in capitals at the list's size and spacing), in the headings' grey. */
 .sz-credits .pc .sz-detail-label {
   margin-bottom: 5px;
   font-size: var(--t);
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+/* Both: the box hugs a two-row list instead of running out along the rule.
+   37em is the longest row; 46px is the padding and outline. */
+.sz-type .sz-detail { --t: 13px; max-width: min(100%, calc(37em + 46px)); }
+@container (max-width: 667px) {
+  .sz-type .sz-detail { --t: clamp(10px, calc((100cqw - 40px) / 39), 11.5px); }
+}
+@container (max-width: 411px) {
+  .sz-type .sz-detail { --t: clamp(10px, 3.5cqw, 11px); max-width: min(100%, calc(23.5em + 30px)); }
 }
 
 /* B: starts where the list starts (the bubble's padding + outline). The list
    is left-aligned under it, and the bubble hugs the longest line. */
 .sz-detail[data-type="b"] { text-align: left; }
 .sz-credits .pc .sz-detail[data-type="b"] .sz-detail-label { padding-left: 23px; }
-@container (max-width: 667px) {
-  .sz-detail[data-type="b"] { max-width: min(100%, calc(37em + 46px)); }
-}
 @container (max-width: 411px) {
-  .sz-detail[data-type="b"] { max-width: min(100%, calc(23.5em + 30px)); }
   .sz-credits .pc .sz-detail[data-type="b"] .sz-detail-label { padding-left: 15px; }
 }
