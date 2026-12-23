@@ -328,7 +328,7 @@ export const PROJECTS: Project[] = [
     subtitle: "Formula 1: Las Vegas Grand Prix",
     tags: ["Experiential"],
     credits: [
-      { role: "Experiential Designer", name: "Reid Graham", deliverables: "3D Renderings, 3D Modeling, Interactive 3D Wayfinding Model, Technical Drawings, Moodboards, Fabrication Design Intent Deck" },
+      { role: "Experiential Designer", name: "Reid Graham" },
       { role: "Art Director", name: "Juli Isman" },
       { role: "Brand Design Lead", name: "Matt Plaia" },
       { role: "Graphic Designer", name: "Crystal Kim" },
@@ -356,7 +356,7 @@ export const PROJECTS: Project[] = [
     weight: "right",
     tags: ["Experiential"],
     credits: [
-      { role: "Experiential Designer", name: "Reid Graham", deliverables: "Technical Drafting, 3D Renderings, 3D Modeling, Fabrication Build Playbook, Design Intent Deck, Fabrication Coordination, On-Site Installation Coordination" },
+      { role: "Experiential Designer", name: "Reid Graham" },
       { role: "Art Director", name: "Rachel Roth" },
       { role: "Creative Director", name: "Bry Crasch" },
       { role: "Brand Design Lead", name: "Matt Plaia" },
