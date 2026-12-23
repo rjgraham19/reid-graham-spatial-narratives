@@ -1589,15 +1589,16 @@ img[data-scroll-fade="in"] {
 }
 /* The headings are the size of the project's subtitle (26 / 21 / 17px), a
    step under Reid's role. The name size is derived so a two-line stack = one
-   role cap height: lab = role × cap ÷ (line-height + cap), but never below
-   --lab-min, where the stack is centred on its role instead. */
+   role cap height: lab = role × cap ÷ (line-height + cap). --lab-min is only a
+   safety floor: at 15px it used to win and the names stood taller than the
+   roles (Reid, Dec 23). */
 .pc-in {
   --t1: 30px; /* Reid's role */
   --t2: 26px; /* collaborators' roles */
   --head: 26px; /* MY ROLE / COLLABORATORS */
   --list: 15px; /* the deliverables list: looks like the project description */
   --lab: calc(var(--t1) * var(--cap) / (var(--lab-lh) + var(--cap)));
-  --lab-min: 15px;
+  --lab-min: 10px;
   --head-gap: 8px; /* heading → rule */
   --rule-gap: 30px; /* rule → what is under it */
   --deliv-gap: 42px; /* Reid's role → deliverables */
@@ -1627,7 +1628,8 @@ img[data-scroll-fade="in"] {
 .pc .pc-cat { font-size: var(--head); white-space: nowrap; text-align: center; }
 /* COLLABORATORS sits between MY ROLE and DELIVERABLES (0.82) in size. */
 .pc .pc-cat.pc-toggle { font-size: calc(var(--head) * 0.91); }
-.pc .pc-label { text-align: right; }
+/* Small beside its role, so a little brighter and tighter-set than the headings. */
+.pc .pc-label { text-align: right; color: #b8b8b8; }
 .pc .pc-val {
   font-size: var(--t1);
   font-weight: 500;
@@ -1811,7 +1813,7 @@ img[data-scroll-fade="in"] {
 
 /* Tablets (768–1023px windows): the subtitle steps down to 21px. */
 @media (max-width: 1023px) {
-  .pc-in { --t1: 25px; --t2: 22px; --head: 21px; --list: 14.5px; --lab-min: 13.5px; --rule-gap: 27px; --deliv-gap: 38px; --section-gap: 50px; --open-gap: 16px; --arrow: 14px; }
+  .pc-in { --t1: 25px; --t2: 24px; --head: 21px; --list: 14.5px; --rule-gap: 27px; --deliv-gap: 38px; --section-gap: 50px; --open-gap: 16px; --arrow: 14px; }
 }
 
 /* Phones only (windows under 768px): the subtitle is 17px; each name sits on
