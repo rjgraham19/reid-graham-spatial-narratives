@@ -37,42 +37,43 @@
   vertical-align: middle;
 }
 
-/* Two outlined boxes under Reid's title: Deliverables and Software. Together
-   they span the rules, so the pair is centred under the title. Text and
-   outline both follow the category tag above the project title. */
+/* Two outlined boxes under Reid's title: Deliverables and Software, centred
+   as a pair. One item per line, so lists of the same length weigh the same
+   whatever the length of the words. Text and outline follow the category tag
+   above the project title. */
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-details {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
-  align-self: stretch;
   width: 100%;
+  max-width: 800px;
   font-size: var(--sz-deliv);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  text-align: left;
+  text-align: center;
 }
 .sz-detail { display: flex; flex-direction: column; min-width: 0; }
 .sz-detail-label {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   font-weight: 400;
   line-height: 1;
+  text-box: trim-both cap alphabetic;
   color: #a0a0a0; /* the section headings' grey */
 }
 .sz-detail-box {
   flex: 1;
-  display: flex;
-  align-items: flex-start;
   margin: 0;
-  padding: 18px 22px;
+  padding: 14px 18px;
   border: 1px solid rgb(255 255 255 / 0.25);
   border-radius: 7px;
   font-weight: 300;
-  line-height: 1.8;
+  line-height: 1.75;
   color: var(--color-foreground, #fff);
 }
-.sz-detail-box > span { text-wrap: balance; display: block; }
-.sz-detail-item { white-space: nowrap; }
+.sz-detail-box > span { display: block; text-wrap: balance; }
+.sz-detail-item { display: block; white-space: nowrap; }
+.sz-detail-dot { display: none; }
 
 /* Tablets */
 @media (max-width: 1023px) {
@@ -84,8 +85,9 @@
   .sz-credits .pc-in { --sz-head: 13px; --sz-deliv: 12px; --sz-rule-gap: 20px; --sz-section-gap: 56px; --sz-deliv-gap: 28px; --sz-pair-x: 22px; }
 }
 
-/* Too narrow for two readable boxes: stack them. */
+/* Too narrow for two readable boxes: stack them, and run each list on with
+   dots to keep the section short. */
 @media (max-width: 699px) {
   .sz-details { grid-template-columns: 1fr; gap: 26px; }
-  .sz-detail-box { padding: 16px 18px; }
+  .sz-detail-item, .sz-detail-dot { display: inline; }
 }

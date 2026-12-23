@@ -233,7 +233,7 @@ function RoleDetails() {
                 <Fragment key={item}>
                   <span className="sz-detail-item">
                     {item}
-                    {i < items.length - 1 && "\u00a0·"}
+                    {i < items.length - 1 && <span className="sz-detail-dot">{"\u00a0·"}</span>}
                   </span>{" "}
                 </Fragment>
               ))}
