@@ -218,13 +218,13 @@ const viewerDoc = () =>
 /* Trial (Reid, Dec 23): the deliverables in one outlined box under his role. */
 const DELIVERABLES = PROJECT.credits[0].deliverables.split(", ");
 
-function Deliverables({ type = "a", label = "Deliverables" }: { type?: string; label?: string }) {
+function Deliverables({ type = "a" }: { type?: string }) {
   const inside = type === "b";
   return (
     <div className="sz-detail" data-type={type}>
-      {!inside && <p className="sz-detail-label">{label}</p>}
+      {!inside && <p className="sz-detail-label">Deliverables</p>}
       <p className="sz-detail-box" role="list">
-        {inside && <span className="sz-detail-inlabel">{label}</span>}
+        {inside && <span className="sz-detail-label">Deliverables</span>}
         {DELIVERABLES.map((item, i) => (
           <Fragment key={item}>
             {/* The dot is painted on this space, so it goes with the space
@@ -240,12 +240,10 @@ function Deliverables({ type = "a", label = "Deliverables" }: { type?: string; l
   );
 }
 
-/* TEMPORARY: four treatments of the Deliverables label, one above another. */
+/* TEMPORARY: two treatments of the Deliverables label, one above another. */
 const TYPES = [
-  ["a", "Type A: grey label centred above", "Deliverables"],
-  ["b", "Type B: label inside the bubble", "Deliverables"],
-  ["c", "Type C: label above, left", "Deliverables"],
-  ["d", "Type D: “My deliverables”", "My deliverables"],
+  ["a", "Type A: label above the bubble"],
+  ["b", "Type B: label inside the bubble"],
 ] as const;
 const MINE = { ...PROJECT, credits: PROJECT.credits.slice(0, 1) } as unknown as Project;
 const OTHERS = { ...PROJECT, credits: PROJECT.credits.slice(1) } as unknown as Project;
@@ -396,10 +394,10 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
           </div>
         </RevealBlock>
         <div className="sz-credits mt-12 md:mt-16 lg:mt-24">
-          {TYPES.map(([type, name, label]) => (
+          {TYPES.map(([type, name]) => (
             <div key={type} className="sz-type">
               <p className="sz-type-name">{name}</p>
-              <ProjectCredits project={MINE} align="center" details={<Deliverables type={type} label={label} />} />
+              <ProjectCredits project={MINE} align="center" details={<Deliverables type={type} />} />
             </div>
           ))}
           <ProjectCredits project={OTHERS} align="center" />
