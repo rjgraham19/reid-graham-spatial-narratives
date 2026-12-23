@@ -8,8 +8,7 @@
 .sz-credits .pc-in {
   --sz-head: 16px; /* MY ROLE / COLLABORATORS */
   /* spacing */
-  --sz-head-gap: 6px; /* heading → rule */
-  --sz-rule-gap: 26px; /* rule → credits */
+  --sz-rule-gap: 32px; /* rule → credits */
   --sz-section-gap: 76px; /* My role → Collaborators */
   --sz-deliv-gap: 38px; /* Reid's title → deliverables */
   --sz-pair-x: 32px; /* between collaborators in a row */
@@ -17,7 +16,20 @@
 }
 
 .sz-credits .pc-s { gap: var(--sz-section-gap); }
-.sz-credits .pc .pc-group > .pc-cat { font-size: var(--sz-head); margin-bottom: var(--sz-head-gap); }
+/* Mockup (Reid, Dec 23): each heading sits in its rule and splits it, the way
+   the Deliverables label splits its box. The box is trimmed to the capitals
+   (0.859em tall in Antonio), so half of that centres them on the line. */
+.sz-credits .pc .pc-group > .pc-cat {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  margin: 0 auto -0.4295em;
+  padding: 0 0.9em;
+  font-size: var(--sz-head);
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  background: var(--color-background, #000);
+}
 .sz-credits .pc-rule { margin-bottom: var(--sz-rule-gap); }
 
 /* Collaborators flow like words in a balanced paragraph, so wrapped rows come
@@ -89,10 +101,10 @@
 
 /* Tablets */
 @media (max-width: 1023px) {
-  .sz-credits .pc-in { --sz-head: 14.5px; --sz-rule-gap: 24px; --sz-section-gap: 68px; --sz-deliv-gap: 34px; }
+  .sz-credits .pc-in { --sz-head: 14.5px; --sz-rule-gap: 29px; --sz-section-gap: 68px; --sz-deliv-gap: 34px; }
 }
 
 /* Phones */
 @media (max-width: 767px) {
-  .sz-credits .pc-in { --sz-head: 13px; --sz-rule-gap: 20px; --sz-section-gap: 56px; --sz-deliv-gap: 28px; --sz-pair-x: 22px; }
+  .sz-credits .pc-in { --sz-head: 13px; --sz-rule-gap: 25px; --sz-section-gap: 56px; --sz-deliv-gap: 28px; --sz-pair-x: 22px; }
 }
