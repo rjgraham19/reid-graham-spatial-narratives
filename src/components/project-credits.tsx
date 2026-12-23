@@ -152,19 +152,22 @@ export function ProjectCredits({ project, align }: { project: Project; align: "c
                   </span>
                 </span>
                 {mine.deliverables && (
-                  <p className="pc-deliv">
-                    <span className="pc-deliv-label">Deliverables:</span>
-                    {/* Lines break between deliverables, never inside one. */}
-                    {mine.deliverables.split(", ").map((item, i, all) => (
-                      <Fragment key={item}>
-                        {" "}
-                        <span className="pc-deliv-item">
-                          {item}
-                          {i < all.length - 1 && ","}
-                        </span>
-                      </Fragment>
-                    ))}
-                  </p>
+                  <div className="pc-deliv">
+                    <p className="pc-deliv-label">Deliverables</p>
+                    <p className="pc-deliv-list">
+                      {/* Lines break between deliverables, never inside one;
+                          each dot stays with the item before it. */}
+                      {mine.deliverables.split(", ").map((item, i, all) => (
+                        <Fragment key={item}>
+                          {i > 0 && " "}
+                          <span className="pc-deliv-item">
+                            {item}
+                            {i < all.length - 1 && "\u00a0·"}
+                          </span>
+                        </Fragment>
+                      ))}
+                    </p>
+                  </div>
                 )}
               </div>
             </div>
