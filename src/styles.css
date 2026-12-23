@@ -2108,6 +2108,7 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
      tagline beneath it. */
   font-weight: 600;
   letter-spacing: -0.04em;
+  word-spacing: 0.12em; /* the words sit side by side here, so keep them apart */
   font-size: 17px;
   line-height: 1;
   text-transform: uppercase;
