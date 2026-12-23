@@ -214,14 +214,14 @@ const viewerDoc = () =>
     new URLSearchParams(location.search).get("zoneStyle") === "pink" ? "embed=1" : "embed=1&zoneStyle=outline",
   );
 
-/* Trial (Reid, Dec 23): the deliverables in one outlined box under his role. */
+/* Trial (Reid, Dec 23): the deliverables under his role, collaborators behind a plus. */
 const DELIVERABLES = PROJECT.credits[0].deliverables.split(", ");
 
 function Deliverables() {
   return (
     <div className="sz-detail">
       <p className="sz-detail-label">Deliverables</p>
-      <p className="sz-detail-box" role="list">
+      <p className="sz-detail-list" role="list">
         {DELIVERABLES.map((item, i) => (
           <Fragment key={item}>
             {/* The dot is painted on this space, so it goes with the space
@@ -383,7 +383,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
           </div>
         </RevealBlock>
         <div className="sz-credits mt-12 md:mt-16 lg:mt-24">
-          <ProjectCredits project={PROJECT as unknown as Project} align="center" details={<Deliverables />} />
+          <ProjectCredits project={PROJECT as unknown as Project} align="center" details={<Deliverables />} foldCollaborators />
         </div>
       </div>
 

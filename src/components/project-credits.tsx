@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Project } from "@/lib/projects";
 
 /**
@@ -75,6 +75,7 @@ export function ProjectCredits({
   align,
   deliverablesSeparator = "comma",
   details,
+  foldCollaborators = false,
 }: {
   project: Project;
   align: "center" | "split";
@@ -82,7 +83,11 @@ export function ProjectCredits({
   deliverablesSeparator?: "comma" | "dot";
   /** Shown under Reid's role in place of the deliverables line. */
   details?: ReactNode;
+  /** Starts the collaborators closed, behind a plus on their heading. */
+  foldCollaborators?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
+  const foldId = useId();
   const dots = deliverablesSeparator === "dot";
   const credits = (project.credits ?? []).filter((c) => !c.hidden);
   const mine = credits.find((c) => c.name === "Reid Graham");
@@ -143,6 +148,17 @@ export function ProjectCredits({
   if (!mine && others.length === 0) return null;
   const beat = (i: number) => ({ "--d": `${i * 0.28}s` }) as CSSProperties;
 
+  const people = (
+    <div className="pc-flow">
+      {others.map((c) => (
+        <span key={c.role + c.name} className="pc-pair" data-tier="2">
+          <Name text={c.name} />
+          <span className="pc-val">{c.role}</span>
+        </span>
+      ))}
+    </div>
+  );
+
   return (
     <div
       ref={rootRef}
@@ -185,16 +201,30 @@ export function ProjectCredits({
           )}
           {others.length > 0 && (
             <div className="pc-group" style={beat(mine ? 1 : 0)}>
-              <p className="pc-cat">Collaborators</p>
-              <span className="pc-rule" aria-hidden />
-              <div className="pc-flow">
-                {others.map((c) => (
-                  <span key={c.role + c.name} className="pc-pair" data-tier="2">
-                    <Name text={c.name} />
-                    <span className="pc-val">{c.role}</span>
-                  </span>
-                ))}
-              </div>
+              {foldCollaborators ? (
+                <>
+                  <button
+                    type="button"
+                    className="pc-cat pc-toggle"
+                    aria-expanded={open}
+                    aria-controls={foldId}
+                    onClick={() => setOpen((o) => !o)}
+                  >
+                    Collaborators
+                    <span className="pc-plus" aria-hidden />
+                  </button>
+                  <span className="pc-rule" aria-hidden />
+                  <div id={foldId} className="pc-fold" data-open={open || undefined}>
+                    <div className="pc-fold-clip">{people}</div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="pc-cat">Collaborators</p>
+                  <span className="pc-rule" aria-hidden />
+                  {people}
+                </>
+              )}
             </div>
           )}
         </div>

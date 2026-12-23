@@ -36,43 +36,31 @@
   vertical-align: middle;
 }
 
-/* Deliverables: one compact outlined box, centred under Reid's title and
-   narrower than the project title, with its label set into the top edge. Text
-   and outline follow the category tag above the project title. */
+/* Deliverables: a small grey label with the list in white beneath it, centred
+   under Reid's title in two rows. Type follows the category tag above the
+   project title. */
 .sz-credits { container-type: inline-size; }
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-detail {
   --t: 13px;
-  position: relative;
-  /* Hugs a two-row list: 37em is the longest row, 46px the padding + outline. */
-  max-width: min(100%, calc(37em + 46px));
-  margin-top: 0.36em; /* the half of the label that stands above the outline */
+  max-width: min(100%, 38em); /* the longest row is 37em */
   font-size: var(--t);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-align: center;
 }
-/* Set into the top edge, in the list's own type and size, a step heavier. */
 .sz-detail-label {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  translate: -50% -50%;
-  margin: 0;
-  padding: 0 0.9em;
+  margin: 0 0 12px;
   font-weight: 500;
   line-height: 1;
-  white-space: nowrap;
-  background: var(--color-background, #000); /* breaks the outline behind it */
+  text-box: trim-both cap alphabetic;
   color: #a0a0a0; /* the section headings' grey */
 }
-.sz-detail-box {
+.sz-detail-list {
   margin: 0;
-  padding: 16px 22px 13px;
-  border: 1px solid rgb(255 255 255 / 0.25);
-  border-radius: 7px;
   font-weight: 300;
   line-height: 1.7;
+  text-box: trim-both cap alphabetic;
   text-wrap: balance;
   color: var(--color-foreground, #fff);
 }
@@ -82,12 +70,65 @@
   background: radial-gradient(circle at calc(50% - 0.06em) 50%, currentColor 0.8px, transparent 1.4px) no-repeat;
 }
 @container (max-width: 667px) {
-  .sz-detail { --t: clamp(10px, calc((100cqw - 40px) / 39), 11.5px); }
+  .sz-detail { --t: clamp(10px, calc(100cqw / 39), 11.5px); }
 }
 /* Phones: three rows. */
 @container (max-width: 411px) {
-  .sz-detail { --t: clamp(10px, 3.5cqw, 11px); max-width: min(100%, calc(23.5em + 30px)); }
-  .sz-detail-box { padding: 16px 14px 13px; }
+  .sz-detail { --t: clamp(10px, 3.5cqw, 11px); max-width: min(100%, 24.5em); }
+}
+
+/* Collaborators behind a plus. The heading stays centred over its rule like
+   MY ROLE; the plus hangs off its right side. The whole row is clickable. */
+.sz-credits .pc .pc-toggle {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.sz-credits .pc-toggle::before { content: ""; position: absolute; inset: -18px 0 -16px; }
+.pc-plus {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-left: 10px;
+  translate: 0 -50%;
+}
+.pc-plus::before,
+.pc-plus::after {
+  content: "";
+  position: absolute;
+  inset: 5px 0 auto;
+  height: 1px;
+  background: currentColor;
+  transition: rotate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pc-plus::after { rotate: 90deg; }
+.pc-toggle[aria-expanded="true"] .pc-plus::after { rotate: 0deg; }
+@media (hover: hover) {
+  .sz-credits .pc .pc-toggle:hover { color: #f5f5f5; }
+}
+.sz-credits .pc-toggle:focus-visible { outline: 1px solid #f5f5f5; outline-offset: 10px; }
+
+.sz-credits .pc-toggle + .pc-rule { margin-bottom: 0; }
+.pc-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden; /* closed: out of reach of the keyboard and screen readers */
+  opacity: 0;
+  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s, visibility 0s 0.45s;
+}
+.pc-fold[data-open] { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition-delay: 0s; }
+.pc-fold-clip { min-height: 0; overflow: hidden; }
+.sz-credits .pc-group:not([data-mine]) .pc-fold .pc-flow {
+  margin-top: calc(var(--sz-rule-gap) - var(--sz-pair-y) / 2);
+  margin-bottom: calc(var(--sz-pair-y) / -2 + 4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-fold, .pc-plus::before, .pc-plus::after { transition: none; }
 }
 
 /* Tablets */
