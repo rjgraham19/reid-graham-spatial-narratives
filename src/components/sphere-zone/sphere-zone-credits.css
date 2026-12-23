@@ -42,8 +42,14 @@
    the same size and spacing in the description's weight, Regular. */
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-credits .pc .pc-deliv {
-  max-width: 72rem;
+  /* Trial: left-aligned to the start of the description's text. */
+  align-self: stretch;
+  width: 100%;
+  max-width: none;
   margin: 0;
+  padding: 0 0 0 var(--sz-desc-l, 0px);
+  text-align: left;
+  text-wrap: wrap;
   font-size: var(--sz-deliv);
   font-weight: 300;
   line-height: 1.7;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { SiteNav } from "@/components/site-nav";
 import { ProjectCredits } from "@/components/project-credits";
 import { ProjectIndexFooter } from "@/components/project-index-footer";
@@ -214,7 +214,38 @@ const viewerDoc = () =>
     new URLSearchParams(location.search).get("zoneStyle") === "pink" ? "embed=1" : "embed=1&zoneStyle=outline",
   );
 
+/* Trial: the deliverables start where the (centred, balanced) description's
+   text starts, which only the laid-out lines can tell us. */
+function useDescriptionStart(
+  descRef: RefObject<HTMLParagraphElement | null>,
+  creditsRef: RefObject<HTMLDivElement | null>,
+) {
+  useEffect(() => {
+    const desc = descRef.current;
+    const credits = creditsRef.current;
+    const flow = credits?.querySelector(".pc-group[data-mine] .pc-flow");
+    if (!desc || !credits || !flow) return;
+    const measure = () => {
+      const range = document.createRange();
+      range.selectNodeContents(desc);
+      const lines = [...range.getClientRects()].filter((l) => l.width > 2);
+      if (!lines.length) return;
+      const box = flow.getBoundingClientRect();
+      const left = Math.min(...lines.map((l) => l.left)) - box.left;
+      credits.style.setProperty("--sz-desc-l", `${Math.max(0, left)}px`);
+    };
+    const watch = new ResizeObserver(measure);
+    watch.observe(desc);
+    watch.observe(flow);
+    void document.fonts?.ready.then(measure);
+    return () => watch.disconnect();
+  }, [descRef, creditsRef]);
+}
+
 export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
+  const descRef = useRef<HTMLParagraphElement>(null);
+  const creditsRef = useRef<HTMLDivElement>(null);
+  useDescriptionStart(descRef, creditsRef);
   const frameRef = useRef<HTMLIFrameElement>(null);
   /* The band waits, still, until it's on screen, then runs as normal. */
   const bandRef = useRef<HTMLDivElement>(null);
@@ -352,6 +383,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
         <RevealBlock className="intro-trial">
           <div className="mx-auto max-w-6xl text-center">
             <p
+              ref={descRef}
               className="text-base md:text-xl lg:text-2xl text-balance [text-box:trim-both_cap_alphabetic] leading-[1.45]"
               style={{ fontWeight: "var(--intro-description-w, 400)" }}
             >
@@ -359,7 +391,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
             </p>
           </div>
         </RevealBlock>
-        <div className="sz-credits mt-12 md:mt-16 lg:mt-24">
+        <div ref={creditsRef} className="sz-credits mt-12 md:mt-16 lg:mt-24">
           <ProjectCredits project={PROJECT as unknown as Project} align="center" deliverablesSeparator="dot" />
         </div>
       </div>
