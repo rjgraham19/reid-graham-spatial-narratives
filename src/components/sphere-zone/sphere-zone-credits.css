@@ -7,20 +7,19 @@
    file only sets the headings, the deliverables line and the spacing. */
 .sz-credits .pc-in {
   --sz-head: 16px; /* MY ROLE / COLLABORATORS */
-  --sz-deliv: 15px;
+  --sz-deliv: 16px;
   --sz-grey: #a0a0a0;
   /* spacing */
   --sz-head-gap: 6px; /* heading → rule */
-  --sz-rule-gap: 24px; /* rule → credits */
-  --sz-deliv-gap: 20px; /* Reid's title → deliverables */
-  --sz-section-gap: 44px; /* My role → Collaborators */
+  --sz-space: 44px; /* rule → credits, and My role → Collaborators */
+  --sz-deliv-gap: 28px; /* Reid's title → deliverables */
   --sz-pair-x: 32px; /* between collaborators in a row */
-  --sz-pair-y: 18px; /* between rows */
+  --sz-pair-y: 22px; /* between rows */
 }
 
-.sz-credits .pc-s { gap: var(--sz-section-gap); }
+.sz-credits .pc-s { gap: var(--sz-space); }
 .sz-credits .pc .pc-group > .pc-cat { font-size: var(--sz-head); margin-bottom: var(--sz-head-gap); }
-.sz-credits .pc-rule { margin-bottom: var(--sz-rule-gap); }
+.sz-credits .pc-rule { margin-bottom: var(--sz-space); }
 
 /* Collaborators flow like words in a balanced paragraph, so wrapped rows come
    out even. Half of each gap sits on every side of a pair; the negative
@@ -39,19 +38,19 @@
 }
 
 /* Deliverables: a grey condensed label on the same baseline as the sans-serif
-   list. The label's capitals stand a little above the list's; the top margin
-   keeps the gap true. */
+   list, sized so both fonts' capitals are the same height (General Sans's are
+   0.719 of its font size, Antonio's 0.859). */
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-credits .pc .pc-deliv {
   max-width: 60rem;
-  margin: 3px 0 0;
+  margin: 0;
   font-size: var(--sz-deliv);
   font-weight: 400;
-  color: #bdbdbd;
+  color: #b8b8b8;
 }
 .sz-credits .pc .pc-deliv-label {
   margin: 0 0.15em 0 0;
-  font-size: var(--sz-head); /* same as the section headings */
+  font-size: calc(var(--sz-deliv) * 0.719 / 0.859);
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.06em;
@@ -60,10 +59,10 @@
 
 /* Tablets */
 @media (max-width: 1023px) {
-  .sz-credits .pc-in { --sz-head: 14.5px; --sz-deliv: 14px; }
+  .sz-credits .pc-in { --sz-head: 14.5px; --sz-deliv: 15px; --sz-space: 40px; --sz-deliv-gap: 26px; }
 }
 
 /* Phones */
 @media (max-width: 767px) {
-  .sz-credits .pc-in { --sz-head: 13px; --sz-deliv: 13px; --sz-pair-x: 22px; }
+  .sz-credits .pc-in { --sz-head: 13px; --sz-deliv: 13.5px; --sz-space: 34px; --sz-deliv-gap: 22px; --sz-pair-x: 22px; }
 }
