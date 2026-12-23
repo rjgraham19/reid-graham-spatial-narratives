@@ -214,33 +214,23 @@ const viewerDoc = () =>
     new URLSearchParams(location.search).get("zoneStyle") === "pink" ? "embed=1" : "embed=1&zoneStyle=outline",
   );
 
-/* Trial (Reid, Dec 23): what the project involved, as two outlined boxes side
-   by side under his role. SOFTWARE is a draft list for him to confirm. */
-const DETAILS = [
-  { label: "Deliverables", items: PROJECT.credits[0].deliverables.split(", ") },
-  { label: "Software", items: ["Rhino", "Twinmotion", "Photoshop", "Illustrator", "Lightroom"] },
-];
+/* Trial (Reid, Dec 23): the deliverables in one outlined box under his role. */
+const DELIVERABLES = PROJECT.credits[0].deliverables.split(", ");
 
-function RoleDetails() {
+function Deliverables() {
   return (
-    <div className="sz-details">
-      {DETAILS.map(({ label, items }) => (
-        <div key={label} className="sz-detail">
-          <p className="sz-detail-label">{label}</p>
-          <p className="sz-detail-box">
-            <span>
-              {items.map((item, i) => (
-                <Fragment key={item}>
-                  <span className="sz-detail-item">
-                    {item}
-                    {i < items.length - 1 && <span className="sz-detail-dot">{"\u00a0·"}</span>}
-                  </span>{" "}
-                </Fragment>
-              ))}
-            </span>
-          </p>
-        </div>
-      ))}
+    <div className="sz-detail">
+      <p className="sz-detail-label">Deliverables</p>
+      <p className="sz-detail-box">
+        {DELIVERABLES.map((item, i) => (
+          <Fragment key={item}>
+            <span className="sz-detail-item">
+              {item}
+              {i < DELIVERABLES.length - 1 && "\u00a0·"}
+            </span>{" "}
+          </Fragment>
+        ))}
+      </p>
     </div>
   );
 }
@@ -391,7 +381,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
           </div>
         </RevealBlock>
         <div className="sz-credits mt-12 md:mt-16 lg:mt-24">
-          <ProjectCredits project={PROJECT as unknown as Project} align="center" details={<RoleDetails />} />
+          <ProjectCredits project={PROJECT as unknown as Project} align="center" details={<Deliverables />} />
         </div>
       </div>
 
