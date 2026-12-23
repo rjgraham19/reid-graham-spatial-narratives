@@ -9,7 +9,11 @@ import type { Project } from "@/lib/projects";
  *   ─────────────────────────────────────────────
  *       PRODUCTION DESIGNER + SCENIC PAINTER
  *
- *                   COLLABORATORS
+ *                 DELIVERABLES ⌃      (open at first)
+ *            ───────────────────────
+ *            3D RENDERINGS · MODELING
+ *
+ *                   COLLABORATORS ⌄    (closed at first)
  *   ─────────────────────────────────────────────
  *              ROSE    THESIS DIRECTOR
  *              ALBAYAT
@@ -18,9 +22,9 @@ import type { Project } from "@/lib/projects";
  *
  * Each credit is a ROLE in condensed white caps (Antonio) with the person's
  * name stacked small and grey beside it — except Reid's own, which is just
- * the role (his name is redundant on his site). Reid's role leads (24px Semibold);
- * collaborators' roles sit a step down (21px Medium); nothing is bigger
- * than the intro subtitle. On phones each name sits on one line above its
+ * the role (his name is redundant on his site). Reid's role leads (30px Semibold);
+ * collaborators' roles sit a step down (26px Medium), the size of the
+ * headings and the intro subtitle. On phones each name sits on one line above its
  * role.
  *
  * ALIGNMENT RULE (Reid, Dec 2026, every screen size): each heading is
@@ -70,8 +74,30 @@ function Name({ text }: { text: string }) {
   );
 }
 
+/** What Reid made, under his role: open at first, but closable. */
+function Deliverables({ items }: { items: string[] }) {
+  return (
+    <div className="pc-deliv">
+      <CreditsFold label="Deliverables" labelClassName="pc-deliv-label" lineClassName="pc-deliv-line" defaultOpen>
+        <p className="pc-deliv-list" role="list">
+          {items.map((item, i) => (
+            <Fragment key={item}>
+              {/* The dot is painted on this space, so it goes with the space
+                  when a line breaks here: no dot is left hanging. */}
+              {i > 0 && <span className="pc-deliv-dot"> </span>}
+              <span className="pc-deliv-item" role="listitem">
+                {item}
+              </span>
+            </Fragment>
+          ))}
+        </p>
+      </CreditsFold>
+    </div>
+  );
+}
+
 /** A credits heading over its line that opens and closes what is under it. */
-export function CreditsFold({
+function CreditsFold({
   label,
   labelClassName,
   lineClassName,
@@ -111,21 +137,10 @@ export function CreditsFold({
 export function ProjectCredits({
   project,
   align,
-  deliverablesSeparator = "comma",
-  details,
-  foldCollaborators = false,
 }: {
   project: Project;
   align: "center" | "split";
-  /** "dot" sets middle dots and keeps the label with the first item. */
-  deliverablesSeparator?: "comma" | "dot";
-  /** Shown under Reid's role in place of the deliverables line. */
-  details?: ReactNode;
-  /** Starts the collaborators closed, behind an arrow on their heading. */
-  foldCollaborators?: boolean;
 }) {
-
-  const dots = deliverablesSeparator === "dot";
   const credits = (project.credits ?? []).filter((c) => !c.hidden);
   const mine = credits.find((c) => c.name === "Reid Graham");
   const others = credits.filter((c) => c.name !== "Reid Graham");
@@ -168,6 +183,12 @@ export function ProjectCredits({
         const lines = [...range.getClientRects()];
         if (lines.length < 2) continue; // one line: the box already fits
         v.style.width = `${Math.ceil(Math.max(...lines.map((r) => r.width))) + 1}px`;
+      }
+      // The deliverables' line is as wide as their longest row.
+      const items = [...el.querySelectorAll(".pc-deliv-item")].map((i) => i.getBoundingClientRect());
+      if (items.length) {
+        const w = Math.max(...items.map((r) => r.right)) - Math.min(...items.map((r) => r.left));
+        el.style.setProperty("--list-w", `${Math.round(w)}px`);
       }
     };
     fit();
@@ -217,38 +238,15 @@ export function ProjectCredits({
                     {mine.role}
                   </span>
                 </span>
-                {details}
-                {!details && mine.deliverables && (
-                  <p className="pc-deliv">
-                    <span className="pc-deliv-label">Deliverables:</span>
-                    {/* Lines break between deliverables, never inside one. */}
-                    {mine.deliverables.split(", ").map((item, i, all) => (
-                      <Fragment key={item}>
-                        {dots && i === 0 ? "\u00a0" : " "}
-                        <span className="pc-deliv-item">
-                          {item}
-                          {i < all.length - 1 && (dots ? "\u00a0·" : ",")}
-                        </span>
-                      </Fragment>
-                    ))}
-                  </p>
-                )}
+                {mine.deliverables && <Deliverables items={mine.deliverables.split(", ")} />}
               </div>
             </div>
           )}
           {others.length > 0 && (
             <div className="pc-group" style={beat(mine ? 1 : 0)}>
-              {foldCollaborators ? (
-                <CreditsFold label="Collaborators" labelClassName="pc-cat" lineClassName="pc-rule">
-                  {people}
-                </CreditsFold>
-              ) : (
-                <>
-                  <p className="pc-cat">Collaborators</p>
-                  <span className="pc-rule" aria-hidden />
-                  {people}
-                </>
-              )}
+              <CreditsFold label="Collaborators" labelClassName="pc-cat" lineClassName="pc-rule">
+                {people}
+              </CreditsFold>
             </div>
           )}
         </div>

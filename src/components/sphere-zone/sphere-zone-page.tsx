@@ -1,6 +1,6 @@
-import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { SiteNav } from "@/components/site-nav";
-import { CreditsFold, ProjectCredits } from "@/components/project-credits";
+import { ProjectCredits } from "@/components/project-credits";
 import { ProjectIndexFooter } from "@/components/project-index-footer";
 import { RevealBlock } from "@/components/animated-text";
 import { ProjectGallery, type GallerySlide } from "@/components/project-gallery";
@@ -12,7 +12,6 @@ import { CloseMark, glassButton, trackSheen } from "@/components/glass-button";
 import { ImageAutoSlider } from "@/components/ui/image-auto-slider";
 import { formatTag } from "@/components/discipline-filter-pills";
 import { sphereZoneViewerDoc } from "./viewer-doc";
-import "./sphere-zone-credits.css";
 
 /**
  * THE SPHERE ZONE (LVGP) — /work/production-scenic/sphere-zone, loaded by
@@ -214,30 +213,6 @@ const viewerDoc = () =>
     new URLSearchParams(location.search).get("zoneStyle") === "pink" ? "embed=1" : "embed=1&zoneStyle=outline",
   );
 
-/* Trial (Reid, Dec 23): the deliverables under his role, collaborators behind a plus. */
-const DELIVERABLES = PROJECT.credits[0].deliverables.split(", ");
-
-function Deliverables() {
-  return (
-    <div className="sz-detail">
-      <CreditsFold label="Deliverables" labelClassName="sz-detail-label" lineClassName="sz-detail-line" defaultOpen>
-        <p className="sz-detail-list" role="list">
-          {DELIVERABLES.map((item, i) => (
-            <Fragment key={item}>
-              {/* The dot is painted on this space, so it goes with the space
-                  when a line breaks here: no dot is left hanging. */}
-              {i > 0 && <span className="sz-detail-dot"> </span>}
-              <span className="sz-detail-item" role="listitem">
-                {item}
-              </span>
-            </Fragment>
-          ))}
-        </p>
-      </CreditsFold>
-    </div>
-  );
-}
-
 export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   /* The band waits, still, until it's on screen, then runs as normal. */
@@ -383,8 +358,8 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
             </p>
           </div>
         </RevealBlock>
-        <div className="sz-credits mt-12 md:mt-16 lg:mt-24">
-          <ProjectCredits project={PROJECT as unknown as Project} align="center" details={<Deliverables />} foldCollaborators />
+        <div className="mt-12 md:mt-16 lg:mt-24">
+          <ProjectCredits project={PROJECT as unknown as Project} align="center" />
         </div>
       </div>
 

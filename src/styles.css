@@ -1575,32 +1575,37 @@ img[data-scroll-fade="in"] {
 /* ── Project credits (src/components/project-credits.tsx) ─────────────
    Film-billing credits, MY ROLE above COLLABORATORS at every size. In
    each: a centred heading, a full-width rule close under it, the credits
-   centred beneath. Roles in Antonio caps,
-   names stacked small and grey beside them. */
+   centred beneath. Roles in Antonio caps, names stacked small and grey
+   beside them. DELIVERABLES sits under Reid's role over its own, shorter
+   line. Approved on Sphere Zone, then rolled out everywhere (Reid, Dec 2026). */
 .pc {
   container-type: inline-size;
   --pc-fam: "Antonio", "Arial Narrow", sans-serif;
   --cap: 0.859; /* Antonio's cap height ÷ font size (measured) */
   --lab-lh: 1.1;
   --rule: #303030;
-  --rule-gap: 22px; /* rule → credits, and role → deliverables */
   color: #f5f5f5;
   text-align: left;
 }
-/* Reid's role 24px, collaborators' 21px (never above the subtitle). The
-   name size is derived so a two-line stack = one role cap height:
-   lab = role × cap ÷ (line-height + cap). That came out at 9–10.5px, too
-   small to read (design review, Oct 25 2026), so names never drop below
-   --lab-min; where the floor wins, the name stack is centred on its role
-   instead of matching it exactly. --head is the MY ROLE / COLLABORATORS
-   heading: always a step under Reid's role. */
+/* The headings are the size of the project's subtitle (26 / 21 / 17px), a
+   step under Reid's role. The name size is derived so a two-line stack = one
+   role cap height: lab = role × cap ÷ (line-height + cap), but never below
+   --lab-min, where the stack is centred on its role instead. */
 .pc-in {
-  --t1: 24px;
-  --t2: 21px;
-  --head: 20px;
-  --deliv: 17px;
+  --t1: 30px; /* Reid's role */
+  --t2: 26px; /* collaborators' roles */
+  --head: 26px; /* MY ROLE / COLLABORATORS */
+  --list: 15px; /* the deliverables list: looks like the project description */
   --lab: calc(var(--t1) * var(--cap) / (var(--lab-lh) + var(--cap)));
-  --lab-min: 12px;
+  --lab-min: 15px;
+  --head-gap: 8px; /* heading → rule */
+  --rule-gap: 30px; /* rule → what is under it */
+  --deliv-gap: 42px; /* Reid's role → deliverables */
+  --section-gap: 56px; /* MY ROLE → COLLABORATORS */
+  --open-gap: 18px; /* extra room under an open deliverables list; folds away with it */
+  --pair-x: 36px; /* between collaborators in a row */
+  --pair-y: 22px; /* between rows of them */
+  --arrow: 16px;
 }
 .pc-in [data-tier="2"] {
   --t1: var(--t2);
@@ -1611,8 +1616,7 @@ img[data-scroll-fade="in"] {
   text-transform: uppercase;
   margin: 0;
 }
-.pc .pc-cat,
-.pc .pc-label {
+.pc :is(.pc-cat, .pc-label, .pc-deliv-label) {
   font-size: max(var(--lab), var(--lab-min));
   font-weight: 500;
   line-height: var(--lab-lh);
@@ -1632,90 +1636,187 @@ img[data-scroll-fade="in"] {
   text-wrap: balance;
 }
 .pc .pc-val[data-mine] { font-weight: 600; color: #f5f5f5; }
-/* Deliverables, under Reid's role. The label matches the credits (Antonio
-   caps, medium); the list is General Sans Light in sentence case, because a
-   long run of condensed caps is hard to read (Reid, Dec 2026). Kept to a
-   short measure so it wraps into even, centred lines. */
-.pc .pc-deliv {
-  /* Antonio's capitals stand 0.16em taller than General Sans's, so the label
-     would eat into the gap above; this keeps it equal to the rule gap. */
-  margin: 0.16em 0 0;
-  max-width: 44rem;
-  font-family: "General Sans", sans-serif !important;
-  font-size: var(--deliv);
-  font-weight: 300;
-  line-height: 1.5;
-  letter-spacing: 0.01em;
-  color: #d8d8d8;
-  text-align: center;
-  text-box: trim-both cap alphabetic;
-  text-wrap: balance;
-}
-.pc-deliv-item { white-space: nowrap; }
-.pc .pc-deliv-label {
-  margin-right: 0.2em;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: #f5f5f5;
-}
 
-/* Layout: COLLABORATORS always sits under MY ROLE, never beside it (Reid,
-   Dec 2026). Heading, rule and credits sit close together; the space
-   between groups is much larger, so each heading clearly belongs to what is
-   under it. Several people sit side by side as one centred group, wrapping
-   as needed. */
+/* Layout: COLLABORATORS always sits under MY ROLE, never beside it. */
 .pc-s {
   display: grid;
-  gap: 48px;
+  gap: var(--section-gap);
   width: 100%;
   max-width: 72rem;
   margin-inline: auto;
 }
 .pc-group { min-width: 0; }
-.pc .pc-group > .pc-cat { margin-bottom: 8px; }
+.pc .pc-group > .pc-cat { margin-bottom: var(--head-gap); }
+/* Every line here is a border: borders round to the same number of screen
+   pixels wherever they land, while a 1px-high box comes out one or two pixels
+   thick on a scaled display (Reid's is at 150%). */
 .pc-rule {
   display: block;
-  height: 1px;
   margin-bottom: var(--rule-gap);
-  background: var(--rule);
+  border-top: 1px solid var(--rule);
 }
-.pc-flow {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 16px 32px;
+.pc-toggle + .pc-rule { margin-bottom: 0; }
+/* Reid's section reads downwards: the role, then the deliverables. */
+.pc-group[data-mine] .pc-flow { display: flex; flex-direction: column; align-items: center; gap: var(--deliv-gap); }
+/* Collaborators flow like words in a balanced paragraph, so wrapped rows come
+   out even. Half of each gap sits on every side of a pair; the negative
+   margins cancel it around the edges. */
+.pc-group:not([data-mine]) .pc-flow {
+  margin: calc(var(--rule-gap) - var(--pair-y) / 2) calc(var(--pair-x) / -2) calc(var(--pair-y) / -2 + 4px);
+  line-height: 0;
+  text-align: center;
+  text-wrap: balance;
 }
-/* Reid's section reads downwards: the role, then anything added under it. */
-.pc-group[data-mine] .pc-flow { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: var(--rule-gap); }
 /* Each role's box is shrink-wrapped to its longest line by
    ProjectCredits (a wrapped line otherwise leaves its box full-width), so
    the name sits exactly 7.5px from the text and centring measures the
    real text. */
 .pc-pair { display: inline-flex; align-items: center; gap: 7.5px; max-width: 100%; }
 .pc-pair > .pc-val { min-width: 0; text-align: center; }
+.pc-pair[data-tier="2"] {
+  max-width: calc(100% - var(--pair-x));
+  margin: calc(var(--pair-y) / 2) calc(var(--pair-x) / 2);
+  vertical-align: middle;
+}
 /* When a long list of names is short of room, the names wrap, not the role. */
 .pc-pair[data-tier="2"] > .pc-val { flex-shrink: 0; max-width: 100%; }
 
-/* Tablets (768–1023px windows): the subtitle steps down to 21px, so the
-   roles step down to 20 / 18px to stay under it. */
-@media (max-width: 1023px) {
-  .pc-in { --t1: 20px; --t2: 18px; --head: 17px; --deliv: 16px; --lab-min: 11px; }
+/* Deliverables: the headings' type a step smaller, over a line as wide as the
+   list's longest row (--list-w, measured by ProjectCredits), then the list in
+   the light, spaced capitals of the category tag above the project title. */
+.pc-deliv { width: 100%; max-width: calc(var(--list) * 38); font-size: var(--list); text-align: center; }
+.pc .pc-deliv-label {
+  font-size: calc(var(--head) * 0.82);
+  line-height: 1;
+  letter-spacing: 0.11em; /* small condensed capitals need more air to match the headings */
+  text-indent: 0.11em; /* balances the space after the last letter */
+}
+.pc-deliv-line {
+  display: block;
+  width: min(100%, var(--list-w, 100%));
+  margin: calc(var(--head-gap) - 1px) auto 0;
+  border-top: 1px solid var(--rule);
+}
+.pc-deliv-list {
+  margin: 0;
+  /* left: balances the space after each row's last letter; bottom: keeps round letters from being cut off */
+  padding: var(--rule-gap) 0 calc(0.2em + var(--open-gap)) 0.12em;
+  font-weight: 300;
+  line-height: 1.7;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-box: trim-both cap alphabetic;
+  text-wrap: balance;
+  color: var(--color-foreground, #fff);
+}
+/* Whole phrases move to the next row together; one only breaks inside if it is wider than the screen. */
+.pc-deliv-item { display: inline-block; max-width: 100%; }
+.pc-deliv-dot {
+  word-spacing: 1.1em;
+  background: radial-gradient(circle at calc(50% - 0.06em) 50%, currentColor 0.8px, transparent 1.4px) no-repeat;
+}
+.pc-deliv .pc-arrow { --arrow: 13px; margin-left: 10px; }
+
+/* Headings that open and close (CreditsFold): Deliverables starts open,
+   Collaborators closed. The word stays centred over its line; the arrow hangs
+   off its right side. Only the word and its arrow respond, not the line. */
+.pc .pc-toggle {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pc-toggle::before { content: ""; position: absolute; inset: -16px -36px -13px; }
+/* Down: opens. Up: closes. Rounded lines and timing like the phone menu icon;
+   it flips as one piece, so its two strokes always match. */
+.pc-arrow {
+  display: inline; /* stays right after the word */
+  position: absolute;
+  top: calc(50% - var(--arrow) / 2);
+  width: var(--arrow);
+  height: var(--arrow);
+  margin-left: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.34s var(--ease-cinematic);
+  will-change: transform;
+}
+.pc-toggle[aria-expanded="true"] .pc-arrow { transform: scaleY(-1); }
+/* The touch response: the heading's line lights up under the word in the
+   project's colour and glows upward, both feathering out to nothing at the
+   sides. The words keep their grey, so the hierarchy never shifts. */
+.pc-toggle::after {
+  --glow: var(--accent-color, var(--color-accent));
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -20px -3.6em calc(var(--head-gap) * -1);
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--glow) 40%, transparent) 25%, color-mix(in srgb, var(--glow) 85%, white) 50%, color-mix(in srgb, var(--glow) 40%, transparent) 75%, transparent) bottom / 100% 1.5px no-repeat,
+    radial-gradient(
+      50% 100% at 50% 100%,
+      color-mix(in srgb, var(--glow) 42%, transparent),
+      color-mix(in srgb, var(--glow) 27%, transparent) 35%,
+      color-mix(in srgb, var(--glow) 9%, transparent) 70%,
+      transparent
+    );
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-cinematic);
+}
+/* A pale project colour is dimmed, or the glow would wash out the grey word. */
+@supports (color: oklch(from red l c h)) {
+  .pc-toggle::after { --glow: oklch(from var(--accent-color, var(--color-accent)) min(l, 0.6) c h); }
+}
+.pc-cat.pc-toggle::after { bottom: calc(var(--head-gap) * -1 - 1px); }
+@media (hover: hover) {
+  .pc-toggle:hover::after { opacity: 1; transition-duration: 0.28s; }
+}
+.pc-toggle:focus-visible::after { opacity: 1; }
+.pc-toggle:active::after { opacity: 1; transition-duration: 0s; }
+.pc-toggle:focus-visible { outline: 1px solid #f5f5f5; outline-offset: 10px; }
+.pc-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden; /* closed: out of reach of the keyboard and screen readers */
+  opacity: 0;
+  transition: grid-template-rows 0.34s var(--ease-cinematic), opacity 0.34s ease, visibility 0s 0.34s; /* in step with the arrow */
+}
+.pc-fold[data-open] { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition-delay: 0s; }
+.pc-fold-clip { min-width: 0; min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .pc-fold, .pc-arrow, .pc-toggle::after { transition: none; }
 }
 
-/* Phones only (windows under 768px): roles 16 / 14px, capped at the 16px
-   phone subtitle; each name on one line, centred above its role (stacked
-   beside a 14px role it would be ~6px). Keyed to the window, not the
-   column: the split pages' narrow column on an iPad used to trip this and
-   stack the names there too — Reid wants names beside roles everywhere
-   but a phone. */
+/* Tablets (768–1023px windows): the subtitle steps down to 21px. */
+@media (max-width: 1023px) {
+  .pc-in { --t1: 25px; --t2: 22px; --head: 21px; --list: 14.5px; --lab-min: 13.5px; --rule-gap: 27px; --deliv-gap: 38px; --section-gap: 50px; --open-gap: 16px; --arrow: 14px; }
+}
+
+/* Phones only (windows under 768px): the subtitle is 17px; each name sits on
+   one line, centred above its role. Keyed to the window, not the column: the
+   split pages' narrow column on an iPad used to trip this and stack the names
+   there too — Reid wants names beside roles everywhere but a phone. */
 @media (max-width: 767px) {
-  .pc-in { --t1: 16px; --t2: 14px; --head: 14px; --deliv: 14px; --lab: 11px; }
-  .pc-in [data-tier="2"] { --lab: 11px; }
+  .pc-in { --t1: 20px; --t2: 17px; --head: 17px; --list: 12px; --lab: 13px; --rule-gap: 23px; --deliv-gap: 32px; --section-gap: 44px; --open-gap: 12px; --arrow: 12px; --pair-x: 22px; }
+  .pc-in [data-tier="2"] { --lab: 13px; }
+  .pc-deliv .pc-arrow { --arrow: 10px; }
   .pc .pc-label { text-align: center; }
   .pc .pc-label br { display: none; }
-  .pc-flow { gap: 14px 22px; }
   .pc-pair { flex-direction: column; align-items: center; gap: 6px; }
+}
+/* Narrow phones: the list tightens slightly and runs to three rows. */
+@container (max-width: 465px) {
+  .pc-deliv { --list: clamp(11px, 100cqw / 24.5, 12px); max-width: calc(var(--list) * 24.5); }
 }
 
 /* Entrance, once, when the block scrolls into view (data-in): both labels
