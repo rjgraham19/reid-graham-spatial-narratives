@@ -328,7 +328,7 @@ export const PROJECTS: Project[] = [
     subtitle: "Formula 1: Las Vegas Grand Prix",
     tags: ["Experiential"],
     credits: [
-      { role: "Experiential Designer", name: "Reid Graham", deliverables: "3D Renderings, 3D Modeling, Interactive 3D Model for Wayfinding App, Technical Drawings, Moodboards, Fabrication Design Intent Deck" },
+      { role: "Experiential Designer", name: "Reid Graham", deliverables: "3D Renderings, 3D Modeling, Interactive 3D Wayfinding Model, Technical Drawings, Moodboards, Fabrication Design Intent Deck" },
       { role: "Art Director", name: "Juli Isman" },
       { role: "Brand Design Lead", name: "Matt Plaia" },
       { role: "Graphic Designer", name: "Crystal Kim" },
