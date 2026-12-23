@@ -8,7 +8,8 @@
 .sz-credits .pc-in {
   --sz-head: 16px; /* MY ROLE / COLLABORATORS */
   /* spacing */
-  --sz-rule-gap: 32px; /* rule → credits */
+  --sz-head-gap: 6px; /* heading → rule */
+  --sz-rule-gap: 26px; /* rule → credits */
   --sz-section-gap: 76px; /* My role → Collaborators */
   --sz-deliv-gap: 38px; /* Reid's title → deliverables */
   --sz-pair-x: 32px; /* between collaborators in a row */
@@ -16,20 +17,7 @@
 }
 
 .sz-credits .pc-s { gap: var(--sz-section-gap); }
-/* Mockup (Reid, Dec 23): each heading sits in its rule and splits it, the way
-   the Deliverables label splits its box. The box is trimmed to the capitals
-   (0.859em tall in Antonio), so half of that centres them on the line. */
-.sz-credits .pc .pc-group > .pc-cat {
-  position: relative;
-  z-index: 1;
-  width: fit-content;
-  margin: 0 auto -0.4295em;
-  padding: 0 0.9em;
-  font-size: var(--sz-head);
-  line-height: 1;
-  text-box: trim-both cap alphabetic;
-  background: var(--color-background, #000);
-}
+.sz-credits .pc .pc-group > .pc-cat { font-size: var(--sz-head); margin-bottom: var(--sz-head-gap); }
 .sz-credits .pc-rule { margin-bottom: var(--sz-rule-gap); }
 
 /* Collaborators flow like words in a balanced paragraph, so wrapped rows come
@@ -49,14 +37,14 @@
 }
 
 /* Deliverables: one outlined box, centred under Reid's title and only as wide
-   as its text, with its label set into the top edge. Text and outline follow
+   as its text, with its label as close above it as the headings are to their rules. Text
+   and outline follow
    the category tag above the project title. The text scales with the column:
    one line for as long as it stays readable, then two, then three (phones). */
 .sz-credits { container-type: inline-size; }
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-detail {
   --t: clamp(10px, calc((100cqw - 48px) / 62), 13px);
-  position: relative;
   max-width: 100%;
   font-size: var(--t);
   letter-spacing: 0.12em;
@@ -64,21 +52,15 @@
   text-align: center;
 }
 .sz-detail-label {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  translate: -50% -50%;
-  margin: 0;
-  padding: 0 0.9em;
+  margin: 0 0 var(--sz-head-gap);
   font-weight: 400;
   line-height: 1;
-  white-space: nowrap;
-  background: var(--color-background, #000); /* breaks the outline behind it */
+  text-box: trim-both cap alphabetic;
   color: #a0a0a0; /* the section headings' grey */
 }
 .sz-detail-box {
   margin: 0;
-  padding: 16px 22px 13px;
+  padding: 11px 22px;
   border: 1px solid rgb(255 255 255 / 0.25);
   border-radius: 7px;
   font-weight: 300;
@@ -96,15 +78,15 @@
 }
 @container (max-width: 411px) {
   .sz-detail { --t: 11px; max-width: min(100%, 330px); }
-  .sz-detail-box { padding: 16px 14px 13px; }
+  .sz-detail-box { padding: 11px 14px; }
 }
 
 /* Tablets */
 @media (max-width: 1023px) {
-  .sz-credits .pc-in { --sz-head: 14.5px; --sz-rule-gap: 29px; --sz-section-gap: 68px; --sz-deliv-gap: 34px; }
+  .sz-credits .pc-in { --sz-head: 14.5px; --sz-rule-gap: 24px; --sz-section-gap: 68px; --sz-deliv-gap: 34px; }
 }
 
 /* Phones */
 @media (max-width: 767px) {
-  .sz-credits .pc-in { --sz-head: 13px; --sz-rule-gap: 25px; --sz-section-gap: 56px; --sz-deliv-gap: 28px; --sz-pair-x: 22px; }
+  .sz-credits .pc-in { --sz-head: 13px; --sz-rule-gap: 20px; --sz-section-gap: 56px; --sz-deliv-gap: 28px; --sz-pair-x: 22px; }
 }
