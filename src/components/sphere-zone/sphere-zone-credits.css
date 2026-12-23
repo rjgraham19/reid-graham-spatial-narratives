@@ -64,6 +64,7 @@
   font-size: calc(var(--sz-head) * 0.82);
   font-weight: 500;
   line-height: 1;
+  text-transform: uppercase; /* buttons do not inherit it */
   letter-spacing: 0.11em; /* small condensed capitals need more air to match the headings */
   text-indent: 0.11em; /* balances the space after the last letter */
   text-box: trim-both cap alphabetic;
@@ -71,7 +72,7 @@
 }
 .sz-detail-list {
   margin: 0;
-  padding: 1.15em 0 0 0.12em; /* balances the space after each row's last letter */
+  padding: 1.15em 0 0.2em 0.12em; /* left: balances the space after each last letter; bottom: keeps round letters from being cut off */
   font-weight: 300;
   line-height: 1.7;
   text-box: trim-both cap alphabetic;
