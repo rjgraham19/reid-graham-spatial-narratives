@@ -2212,9 +2212,7 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   position: absolute;
   top: 5px;
   right: 8px;
-  width: max-content;
-  min-width: 132px;
-  max-width: calc(100vw - 200px);
+  width: 144px; /* slim enough to sit beside the full name (Reid, Dec 23) */
   padding: 0 8px 8px;
   border-radius: 20px;
   border: 1px solid rgb(255 255 255 / 0.12);
@@ -2250,7 +2248,7 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   justify-content: center;
   gap: 6px;
   min-height: 40px;
-  padding: 0 16px;
+  padding: 0 10px;
   font-size: 11px;
 }
 .phone-menu__chevron {
@@ -2289,9 +2287,9 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   display: inline-flex;
   justify-content: center;
   min-height: 30px;
-  padding: 0 11px;
+  padding: 0 7px;
   font-size: 10px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2336,9 +2334,12 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
 
 /* Beside the three lines (Reid, Dec 23): sized as the logo, with the same
    18px of space above its capitals as to their left, level with the top line.
-   DESIGN fades while the menu is open, so the name never meets the panel. */
+   The open menu stops short of the full name; only on the very smallest
+   screens, where both can't fit, does DESIGN step aside for it. */
 @media (max-width: 767px) {
   .site-identity { font-size: 16.5px; margin-left: 1px; transform: translateY(-5.5px); }
+}
+@media (max-width: 357px) {
   .site-identity__suffix { transition: opacity 0.2s var(--ease-cinematic); }
   .phone-menu[data-open="true"] ~ .site-nav-leading .site-identity__suffix { opacity: 0; }
 }
