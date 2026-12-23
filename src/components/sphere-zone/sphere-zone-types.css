@@ -3,22 +3,24 @@
 .sz-type { margin-bottom: 88px; }
 .sz-type-name { margin: 0 0 30px; font-size: 12px; text-align: center; color: #ff6fd8; }
 
-/* Both: the label looks exactly like MY ROLE and COLLABORATORS. */
+/* Both: the label is in the project description's type (General Sans Regular,
+   upper and lower case), in the headings' grey. */
 .sz-credits .pc .sz-detail-label {
-  font-family: "Antonio", "Arial Narrow", sans-serif !important;
-  font-size: var(--sz-head);
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  margin-bottom: 9px;
+  font-size: calc(var(--t) * 1.2); /* lowercase reads smaller than the list's capitals */
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
-/* B: inside the bubble, on its own line, starting where the list starts. The
-   list is left-aligned under it, and the bubble hugs the longest line. */
+/* B: starts where the list starts (the bubble's padding + outline). The list
+   is left-aligned under it, and the bubble hugs the longest line. */
 .sz-detail[data-type="b"] { text-align: left; }
-.sz-detail[data-type="b"] .sz-detail-label { display: block; margin-bottom: 9px; }
-.sz-detail[data-type="b"] .sz-detail-box { padding-block: 17px 12px; }
+.sz-credits .pc .sz-detail[data-type="b"] .sz-detail-label { padding-left: 23px; }
 @container (max-width: 667px) {
   .sz-detail[data-type="b"] { max-width: min(100%, calc(37em + 46px)); }
 }
 @container (max-width: 411px) {
   .sz-detail[data-type="b"] { max-width: min(100%, calc(23.5em + 30px)); }
+  .sz-credits .pc .sz-detail[data-type="b"] .sz-detail-label { padding-left: 15px; }
 }

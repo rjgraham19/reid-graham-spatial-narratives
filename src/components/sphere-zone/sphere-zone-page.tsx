@@ -219,12 +219,10 @@ const viewerDoc = () =>
 const DELIVERABLES = PROJECT.credits[0].deliverables.split(", ");
 
 function Deliverables({ type = "a" }: { type?: string }) {
-  const inside = type === "b";
   return (
     <div className="sz-detail" data-type={type}>
-      {!inside && <p className="sz-detail-label">Deliverables</p>}
+      <p className="sz-detail-label">Deliverables</p>
       <p className="sz-detail-box" role="list">
-        {inside && <span className="sz-detail-label">Deliverables</span>}
         {DELIVERABLES.map((item, i) => (
           <Fragment key={item}>
             {/* The dot is painted on this space, so it goes with the space
@@ -242,8 +240,8 @@ function Deliverables({ type = "a" }: { type?: string }) {
 
 /* TEMPORARY: two treatments of the Deliverables label, one above another. */
 const TYPES = [
-  ["a", "Type A: label above the bubble"],
-  ["b", "Type B: label inside the bubble"],
+  ["a", "Type A: label centred above"],
+  ["b", "Type B: label above, left"],
 ] as const;
 const MINE = { ...PROJECT, credits: PROJECT.credits.slice(0, 1) } as unknown as Project;
 const OTHERS = { ...PROJECT, credits: PROJECT.credits.slice(1) } as unknown as Project;
