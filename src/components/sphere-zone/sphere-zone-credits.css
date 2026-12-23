@@ -132,27 +132,30 @@
   will-change: transform;
 }
 .pc-toggle[aria-expanded="true"] .pc-arrow { transform: scaleY(-1); }
-/* The touch response: a faint glow in the project's colour behind the word,
-   feathered out to nothing on every side. The words keep their grey, so the
-   hierarchy never shifts. */
+/* The touch response: the heading's line lights up under the word in the
+   project's colour and glows upward, both feathering out to nothing at the
+   sides. The words keep their grey, so the hierarchy never shifts. */
 .sz-credits .pc-toggle { isolation: isolate; -webkit-tap-highlight-color: transparent; }
 .sz-credits .pc-toggle::after {
   --glow: var(--accent-color, var(--color-accent));
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -1.3em -3.2em;
+  inset: -20px -3.6em calc(var(--sz-head-gap) * -1);
   pointer-events: none;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--glow) 30%, transparent),
-    color-mix(in srgb, var(--glow) 20%, transparent) 30%,
-    color-mix(in srgb, var(--glow) 7%, transparent) 65%,
-    transparent
-  );
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--glow) 40%, transparent) 25%, color-mix(in srgb, var(--glow) 85%, white) 50%, color-mix(in srgb, var(--glow) 40%, transparent) 75%, transparent) bottom / 100% 1.5px no-repeat,
+    radial-gradient(
+      50% 100% at 50% 100%,
+      color-mix(in srgb, var(--glow) 42%, transparent),
+      color-mix(in srgb, var(--glow) 27%, transparent) 35%,
+      color-mix(in srgb, var(--glow) 9%, transparent) 70%,
+      transparent
+    );
   opacity: 0;
   transition: opacity 0.5s var(--ease-cinematic);
 }
+.sz-credits .pc-cat.pc-toggle::after { bottom: calc(var(--sz-head-gap) * -1 - 1px); }
 @media (hover: hover) {
   .sz-credits .pc-toggle:hover::after { opacity: 1; transition-duration: 0.28s; }
 }
