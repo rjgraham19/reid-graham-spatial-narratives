@@ -83,7 +83,7 @@ export function ProjectCredits({
   deliverablesSeparator?: "comma" | "dot";
   /** Shown under Reid's role in place of the deliverables line. */
   details?: ReactNode;
-  /** Starts the collaborators closed, behind a plus on their heading. */
+  /** Starts the collaborators closed, behind a small outlined button. */
   foldCollaborators?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -203,17 +203,18 @@ export function ProjectCredits({
             <div className="pc-group" style={beat(mine ? 1 : 0)}>
               {foldCollaborators ? (
                 <>
-                  <button
-                    type="button"
-                    className="pc-cat pc-toggle"
-                    aria-expanded={open}
-                    aria-controls={foldId}
-                    onClick={() => setOpen((o) => !o)}
-                  >
-                    Collaborators
-                    <span className="pc-plus" aria-hidden />
-                  </button>
-                  <span className="pc-rule" aria-hidden />
+                  <div className="pc-cat">
+                    <button
+                      type="button"
+                      className="pc-toggle"
+                      aria-expanded={open}
+                      aria-controls={foldId}
+                      onClick={() => setOpen((o) => !o)}
+                    >
+                      Collaborators
+                      <span className="pc-plus" aria-hidden />
+                    </button>
+                  </div>
                   <div id={foldId} className="pc-fold" data-open={open || undefined}>
                     <div className="pc-fold-clip">{people}</div>
                   </div>

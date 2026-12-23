@@ -11,6 +11,7 @@
   --sz-head-gap: 6px; /* heading → rule */
   --sz-rule-gap: 26px; /* rule → credits */
   --sz-section-gap: 76px; /* My role → Collaborators */
+  --sz-toggle-pull: -28px; /* the button needs less room above than a heading did */
   --sz-deliv-gap: 38px; /* Reid's title → deliverables */
   --sz-pair-x: 32px; /* between collaborators in a row */
   --sz-pair-y: 22px; /* between rows */
@@ -77,49 +78,53 @@
   .sz-detail { --t: clamp(10px, 3.5cqw, 11px); max-width: min(100%, 24.5em); }
 }
 
-/* Collaborators behind a plus. The heading stays centred over its rule like
-   MY ROLE; the plus hangs off its right side. The whole row is clickable. */
-.sz-credits .pc .pc-toggle {
+/* Collaborators behind a button, in the same thin bubble as the category tag
+   above the project title. Movement after manual.studio's project credits: the
+   plus turns into a cross while the names unfold and fade in, 0.3s ease. */
+.sz-credits .pc-group:not([data-mine]) { margin-top: var(--sz-toggle-pull); }
+.sz-credits .pc .pc-group > .pc-cat:has(.pc-toggle) { margin-bottom: 0; text-box: normal; line-height: 1; }
+.sz-credits .pc-toggle {
+  --t: 13px;
   position: relative;
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85em;
+  padding: 9px 13px 9px 14px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 7px;
   background: none;
+  font: 300 var(--t) / 1.15 var(--font-sans, "General Sans", sans-serif);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-foreground, #fff);
   cursor: pointer;
+  transition: border-color 0.15s;
 }
-.sz-credits .pc-toggle::before { content: ""; position: absolute; inset: -18px 0 -16px; }
+.pc-toggle::before { content: ""; position: absolute; inset: -8px; } /* easier to tap */
+.pc-toggle[aria-expanded="true"] { border-color: rgb(255 255 255 / 0.6); }
+@media (hover: hover) {
+  .pc-toggle:hover { border-color: rgb(255 255 255 / 0.6); }
+}
+.pc-toggle:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
 .pc-plus {
-  position: absolute;
-  top: 50%;
+  position: relative;
+  flex: none;
   width: 11px;
   height: 11px;
-  margin-left: 10px;
-  translate: 0 -50%;
+  transition: rotate 0.3s ease;
 }
 .pc-plus::before,
-.pc-plus::after {
-  content: "";
-  position: absolute;
-  inset: 5px 0 auto;
-  height: 1px;
-  background: currentColor;
-  transition: rotate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
+.pc-plus::after { content: ""; position: absolute; inset: 5px 0 auto; height: 1px; background: currentColor; }
 .pc-plus::after { rotate: 90deg; }
-.pc-toggle[aria-expanded="true"] .pc-plus::after { rotate: 0deg; }
-@media (hover: hover) {
-  .sz-credits .pc .pc-toggle:hover { color: #f5f5f5; }
-}
-.sz-credits .pc-toggle:focus-visible { outline: 1px solid #f5f5f5; outline-offset: 10px; }
+.pc-toggle[aria-expanded="true"] .pc-plus { rotate: 45deg; }
 
-.sz-credits .pc-toggle + .pc-rule { margin-bottom: 0; }
 .pc-fold {
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden; /* closed: out of reach of the keyboard and screen readers */
   opacity: 0;
-  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s, visibility 0s 0.45s;
+  transition: grid-template-rows 0.3s ease, opacity 0.3s ease, visibility 0s 0.3s;
 }
 .pc-fold[data-open] { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition-delay: 0s; }
 .pc-fold-clip { min-height: 0; overflow: hidden; }
@@ -128,7 +133,7 @@
   margin-bottom: calc(var(--sz-pair-y) / -2 + 4px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .pc-fold, .pc-plus::before, .pc-plus::after { transition: none; }
+  .pc-fold, .pc-plus, .pc-toggle { transition: none; }
 }
 
 /* Tablets */
@@ -138,5 +143,6 @@
 
 /* Phones */
 @media (max-width: 767px) {
-  .sz-credits .pc-in { --sz-head: 13px; --sz-rule-gap: 20px; --sz-section-gap: 56px; --sz-deliv-gap: 28px; --sz-pair-x: 22px; }
+  .sz-credits .pc-in { --sz-head: 13px; --sz-rule-gap: 20px; --sz-section-gap: 56px; --sz-deliv-gap: 28px; --sz-pair-x: 22px; --sz-toggle-pull: -18px; }
+  .sz-credits .pc-toggle { --t: 11px; padding: 8px 11px 8px 12px; }
 }
