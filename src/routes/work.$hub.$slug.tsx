@@ -1,3 +1,4 @@
+import { NavChevron } from "@/components/nav-chevron";
 import { useModalFocus } from '@/hooks/use-modal-focus';
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -2594,7 +2595,7 @@ function ProjectPageInner() {
                             aria-label="Previous photo"
                             className="nav-arrow absolute right-full top-1/2 mr-3 h-10 w-10 -translate-y-1/2 disabled:pointer-events-none disabled:opacity-30"
                           >
-                            ‹
+                            <NavChevron dir="prev" />
                           </button>
                           <button
                             type="button"
@@ -2603,7 +2604,7 @@ function ProjectPageInner() {
                             aria-label="Next photo"
                             className="nav-arrow absolute left-full top-1/2 ml-3 h-10 w-10 -translate-y-1/2 disabled:pointer-events-none disabled:opacity-30"
                           >
-                            ›
+                            <NavChevron dir="next" />
                           </button>
                         </>
                       )}
@@ -2802,7 +2803,7 @@ function ProjectPageInner() {
               aria-label="Previous"
               className="nav-arrow absolute left-4 md:left-8 top-1/2 -translate-y-1/2 h-12 w-12 md:h-14 md:w-14 opacity-0 group-hover/lb:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
             >
-              ‹
+              <NavChevron dir="prev" />
             </button>
             <button
               type="button"
@@ -2813,7 +2814,7 @@ function ProjectPageInner() {
               aria-label="Next"
               className="nav-arrow absolute right-4 md:right-8 top-1/2 -translate-y-1/2 h-12 w-12 md:h-14 md:w-14 opacity-0 group-hover/lb:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
             >
-              ›
+              <NavChevron dir="next" />
             </button>
           </div>
 

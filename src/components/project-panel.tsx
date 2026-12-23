@@ -1,3 +1,4 @@
+import { NavChevron } from "@/components/nav-chevron";
 import { useModalFocus } from '@/hooks/use-modal-focus';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -352,7 +353,7 @@ export function ProjectPanel({
           aria-label="Previous project"
           className="nav-arrow panel-nav panel-nav-prev absolute z-10 h-12 w-12 md:h-14 md:w-14"
         >
-          ‹
+          <NavChevron dir="prev" />
         </button>
       )}
       {!viewerOpen && onNext && (
@@ -362,7 +363,7 @@ export function ProjectPanel({
           aria-label="Next project"
           className="nav-arrow panel-nav panel-nav-next absolute z-10 h-12 w-12 md:h-14 md:w-14"
         >
-          ›
+          <NavChevron dir="next" />
         </button>
       )}
     </div>,

@@ -1,3 +1,4 @@
+import { NavChevron } from "@/components/nav-chevron";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
@@ -257,7 +258,7 @@ export function PeopleDrawingStrip() {
                 aria-label="Previous drawing"
                 className="nav-arrow absolute left-4 top-1/2 h-12 w-12 -translate-y-1/2 opacity-0 focus:opacity-100 group-hover/lb:opacity-100 md:left-8 md:h-14 md:w-14 [@media(hover:none)]:opacity-100"
               >
-                ‹
+                <NavChevron dir="prev" />
               </button>
               <button
                 type="button"
@@ -268,7 +269,7 @@ export function PeopleDrawingStrip() {
                 aria-label="Next drawing"
                 className="nav-arrow absolute right-4 top-1/2 h-12 w-12 -translate-y-1/2 opacity-0 focus:opacity-100 group-hover/lb:opacity-100 md:right-8 md:h-14 md:w-14 [@media(hover:none)]:opacity-100"
               >
-                ›
+                <NavChevron dir="next" />
               </button>
             </div>
           </div>,

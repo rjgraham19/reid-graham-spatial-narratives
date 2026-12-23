@@ -1,3 +1,4 @@
+import { NavChevron } from "@/components/nav-chevron";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { SiteNav } from "@/components/site-nav";
 import { ProjectCredits } from "@/components/project-credits";
@@ -175,7 +176,7 @@ function PhotoLightbox({ index, onClose, onStep }: { index: number; onClose: () 
           aria-label="Previous"
           className="nav-arrow absolute left-4 md:left-8 top-1/2 -translate-y-1/2 h-12 w-12 md:h-14 md:w-14 opacity-0 group-hover/lb:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
         >
-          ‹
+          <NavChevron dir="prev" />
         </button>
         <button
           type="button"
@@ -186,7 +187,7 @@ function PhotoLightbox({ index, onClose, onStep }: { index: number; onClose: () 
           aria-label="Next"
           className="nav-arrow absolute right-4 md:right-8 top-1/2 -translate-y-1/2 h-12 w-12 md:h-14 md:w-14 opacity-0 group-hover/lb:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
         >
-          ›
+          <NavChevron dir="next" />
         </button>
       </div>
     </div>

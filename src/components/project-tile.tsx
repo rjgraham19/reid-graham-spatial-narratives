@@ -2,6 +2,7 @@ import { responsiveMedia } from '@/lib/responsive-media';
 import { Link } from "@tanstack/react-router";
 import { accentTitleColor, type Project } from "@/lib/projects";
 import { longestWordEms } from "@/lib/title-metrics";
+import { mediaDims } from "@/lib/media-dims";
 
 /**
  * Square grid thumbnail, shared by the unified /work feed and the
@@ -52,6 +53,11 @@ export function ProjectTile({
      one — capped so a large filter ("All") still finishes quickly instead of
      trailing a visible tail. */
   const source = project.highlight ?? project.cover;
+  /* A wide photo cropped to a square is drawn wider than its tile, so the
+     browser has to be told that width or it picks a file too small (soft). */
+  const { width = 1, height = 1 } = mediaDims(source);
+  const crop = Math.max(1, width / height);
+  const sizes = `(max-width: 767px) ${Math.round(50 * crop)}vw, ${Math.round(25 * crop)}vw`;
   const style = {
     ...(project.accentColor
       ? { "--project-accent": accentTitleColor(project.accentColor) }
@@ -92,7 +98,7 @@ export function ProjectTile({
         <div className="relative aspect-square overflow-hidden rounded-md bg-black border border-white/[0.07]">
           <img
             src={source}
-            {...responsiveMedia(source, "(max-width: 767px) 50vw, 25vw")}
+            {...responsiveMedia(source, sizes)}
             alt={project.title}
             loading={eager ? undefined : "lazy"}
             style={{ objectPosition: project.highlightPosition ?? "50% 50%" }}
