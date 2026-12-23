@@ -1582,7 +1582,7 @@ img[data-scroll-fade="in"] {
   container-type: inline-size;
   --pc-fam: "Antonio", "Arial Narrow", sans-serif;
   --cap: 0.859; /* Antonio's cap height ÷ font size (measured) */
-  --lab-lh: 1.1;
+  --lab-lh: 1;
   --rule: #303030;
   color: #f5f5f5;
   text-align: left;
@@ -1594,11 +1594,11 @@ img[data-scroll-fade="in"] {
    roles (Reid, Dec 23). */
 .pc-in {
   --t1: 30px; /* Reid's role */
-  --t2: 26px; /* collaborators' roles */
+  --t2: calc(var(--head) * 0.91); /* collaborators' roles: exactly the COLLABORATORS heading's size */
   --head: 26px; /* MY ROLE / COLLABORATORS */
   --list: 15px; /* the deliverables list: looks like the project description */
   --lab: calc(var(--t1) * var(--cap) / (var(--lab-lh) + var(--cap)));
-  --lab-min: 10px;
+  --lab-min: 9.5px;
   --head-gap: 8px; /* heading → rule */
   --rule-gap: 30px; /* rule → what is under it */
   --deliv-gap: 42px; /* Reid's role → deliverables */
@@ -1627,7 +1627,7 @@ img[data-scroll-fade="in"] {
 }
 .pc .pc-cat { font-size: var(--head); white-space: nowrap; text-align: center; }
 /* COLLABORATORS sits between MY ROLE and DELIVERABLES (0.82) in size. */
-.pc .pc-cat.pc-toggle { font-size: calc(var(--head) * 0.91); }
+.pc .pc-cat.pc-toggle { font-size: var(--t2); }
 /* Small beside its role, so a little brighter and tighter-set than the headings. */
 .pc .pc-label { text-align: right; color: #b8b8b8; }
 .pc .pc-val {
@@ -1813,7 +1813,7 @@ img[data-scroll-fade="in"] {
 
 /* Tablets (768–1023px windows): the subtitle steps down to 21px. */
 @media (max-width: 1023px) {
-  .pc-in { --t1: 25px; --t2: 24px; --head: 21px; --list: 14.5px; --rule-gap: 27px; --deliv-gap: 38px; --section-gap: 50px; --open-gap: 16px; --arrow: 14px; }
+  .pc-in { --t1: 25px; --head: 21px; --list: 14.5px; --rule-gap: 27px; --deliv-gap: 38px; --section-gap: 50px; --open-gap: 16px; --arrow: 14px; }
 }
 
 /* Phones only (windows under 768px): the subtitle is 17px; each name sits on
@@ -1821,8 +1821,8 @@ img[data-scroll-fade="in"] {
    split pages' narrow column on an iPad used to trip this and stack the names
    there too — Reid wants names beside roles everywhere but a phone. */
 @media (max-width: 767px) {
-  .pc-in { --t1: 20px; --t2: 17px; --head: 17px; --list: 12px; --lab: 13px; --rule-gap: 23px; --deliv-gap: 32px; --section-gap: 44px; --open-gap: 12px; --arrow: 12px; --pair-x: 22px; }
-  .pc-in [data-tier="2"] { --lab: 13px; }
+  .pc-in { --t1: 20px; --head: 17px; --list: 12px; --lab: 13px; --rule-gap: 23px; --deliv-gap: 32px; --section-gap: 44px; --open-gap: 12px; --arrow: 12px; --pair-x: 22px; }
+  .pc-in [data-tier="2"] { --lab: 12px; }
   .pc-deliv .pc-arrow { --arrow: 10px; }
   /* The deliverables stack, one to a line, so they scan like a list. */
   .pc-deliv-list { line-height: 2; }
