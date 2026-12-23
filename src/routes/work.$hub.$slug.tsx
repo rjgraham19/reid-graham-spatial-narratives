@@ -559,7 +559,7 @@ function IntroBody({
    the standard intro, for review. Plain links (not router Links) so each
    page loads fresh; keeps `?panel=1` when browsing inside the project
    panel's frame. Never renders in a production build. */
-const trialPill = "fixed left-4 right-4 z-[200] flex flex-wrap items-center gap-1 rounded-2xl border border-white/20 bg-black/85 p-1 text-[11px] text-white backdrop-blur md:right-auto";
+const trialPill = "fixed left-4 right-4 z-[200] flex items-center gap-1 overflow-x-auto whitespace-nowrap rounded-2xl [scrollbar-width:none] [&>*]:shrink-0 border border-white/20 bg-black/85 p-1 text-[11px] text-white backdrop-blur md:right-auto";
 const trialOption = (active: boolean) =>
   `rounded-full px-3 py-1 ${active ? "bg-white text-black" : "hover:bg-white/15"}`;
 
@@ -567,6 +567,8 @@ function IntroMockupTabs({ current, panel }: { current: string; panel: boolean }
   if (!import.meta.env.DEV) return null;
   return (
     <div className={`${trialPill} bottom-4`}>
+      {/* Room at the foot of the page, so the strip never covers the list. */}
+      <style>{"body{padding-bottom:64px}"}</style>
       <span className="px-2 uppercase tracking-[0.15em] text-white/50">Review</span>
       {INTRO_PROJECTS.map(([hub, slug, label]) => (
         <a
