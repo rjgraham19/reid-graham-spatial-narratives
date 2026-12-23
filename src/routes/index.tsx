@@ -30,13 +30,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Reid Graham is a designer working across production/scenic design, architecture, and visualization — building rooms, sets, and speculative worlds.",
+          "Reid Graham is an experiential designer in New York City with a background in architecture and scenic design, creating immersive experiences and environments.",
       },
       { property: "og:title", content: "Reid Graham Design" },
       {
         property: "og:description",
         content:
-          "Production/scenic, architecture and visualization work exploring spatial storytelling.",
+          "Reid Graham is an experiential designer in New York City with a background in architecture and scenic design, creating immersive experiences and environments.",
       },
       { property: "og:image", content: HERO_URL },
       { name: "twitter:image", content: HERO_URL },
