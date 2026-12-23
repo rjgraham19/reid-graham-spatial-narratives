@@ -7,12 +7,12 @@
    file only sets the headings, the deliverables line and the spacing. */
 .sz-credits .pc-in {
   --sz-head: 16px; /* MY ROLE / COLLABORATORS */
-  --sz-deliv: 13px;
+  --sz-deliv: 14px;
   /* spacing */
   --sz-head-gap: 6px; /* heading → rule */
   --sz-rule-gap: 26px; /* rule → credits */
   --sz-section-gap: 44px; /* My role → Collaborators */
-  --sz-deliv-gap: 18px; /* Reid's title → deliverables */
+  --sz-deliv-gap: 26px; /* Reid's title → deliverables */
   --sz-pair-x: 32px; /* between collaborators in a row */
   --sz-pair-y: 22px; /* between rows */
 }
@@ -63,10 +63,10 @@
 
 /* Tablets */
 @media (max-width: 1023px) {
-  .sz-credits .pc-in { --sz-head: 14.5px; --sz-deliv: 12.5px; --sz-rule-gap: 24px; --sz-section-gap: 40px; --sz-deliv-gap: 17px; }
+  .sz-credits .pc-in { --sz-head: 14.5px; --sz-deliv: 13.5px; --sz-rule-gap: 24px; --sz-section-gap: 40px; --sz-deliv-gap: 24px; }
 }
 
 /* Phones */
 @media (max-width: 767px) {
-  .sz-credits .pc-in { --sz-head: 13px; --sz-deliv: 11.5px; --sz-rule-gap: 20px; --sz-section-gap: 34px; --sz-deliv-gap: 14px; --sz-pair-x: 22px; }
+  .sz-credits .pc-in { --sz-head: 13px; --sz-deliv: 12px; --sz-rule-gap: 20px; --sz-section-gap: 34px; --sz-deliv-gap: 20px; --sz-pair-x: 22px; }
 }
