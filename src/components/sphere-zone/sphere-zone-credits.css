@@ -7,7 +7,7 @@
    file only sets the headings, the deliverables line and the spacing. */
 .sz-credits .pc-in {
   --sz-head: 16px; /* MY ROLE / COLLABORATORS */
-  --sz-deliv: 16px;
+  --sz-deliv: 14px;
   /* spacing */
   --sz-head-gap: 6px; /* heading → rule */
   --sz-rule-gap: 26px; /* rule → credits */
@@ -37,8 +37,8 @@
   vertical-align: middle;
 }
 
-/* Deliverables: General Sans Light in upper and lower case, after a label in
-   small spaced capitals (the category tag's look, one weight up). */
+/* Deliverables: the category tag's look (General Sans Light, small spaced
+   capitals). The label is set apart by the section headings' grey. */
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-credits .pc .pc-deliv {
   /* Trial: left-aligned to the start of the description's text. */
@@ -52,25 +52,26 @@
   font-size: var(--sz-deliv);
   font-weight: 300;
   line-height: 1.7;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--color-foreground, #fff);
 }
 .sz-credits .pc .pc-deliv-label {
   margin: 0;
   font-family: "General Sans", sans-serif !important;
   font-weight: 400;
-  font-size: 0.875em;
-  line-height: 1;
-  letter-spacing: 0.14em;
-  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: #a0a0a0; /* the section headings' grey */
 }
 
 /* Tablets */
 @media (max-width: 1023px) {
-  .sz-credits .pc-in { --sz-head: 14.5px; --sz-deliv: 15.5px; --sz-rule-gap: 24px; --sz-section-gap: 68px; --sz-deliv-gap: 34px; }
+  .sz-credits .pc-in { --sz-head: 14.5px; --sz-deliv: 13.5px; --sz-rule-gap: 24px; --sz-section-gap: 68px; --sz-deliv-gap: 34px; }
 }
 
 /* Phones */
 @media (max-width: 767px) {
-  .sz-credits .pc-in { --sz-head: 13px; --sz-deliv: 14px; --sz-rule-gap: 20px; --sz-section-gap: 56px; --sz-deliv-gap: 28px; --sz-pair-x: 22px; }
+  .sz-credits .pc-in { --sz-head: 13px; --sz-deliv: 12px; --sz-rule-gap: 20px; --sz-section-gap: 56px; --sz-deliv-gap: 28px; --sz-pair-x: 22px; }
 }
