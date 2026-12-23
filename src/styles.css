@@ -2332,9 +2332,20 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   .phone-menu { display: none; }
 }
 
-/* The smallest phones: the name steps down a size beside the menu button. */
+/* Beside the three lines (Reid, Dec 23): larger, further into the corner,
+   its capitals level with the top line. Sizes step with the phone so the name
+   always ends before the open menu. */
+@media (max-width: 767px) {
+  .site-identity { font-size: 14px; margin-left: -4px; transform: translateY(-3px); }
+}
+@media (max-width: 409px) {
+  .site-identity { font-size: 13px; }
+}
 @media (max-width: 389px) {
-  .site-identity { font-size: 11px; }
+  .site-identity { font-size: 12px; letter-spacing: 0.1em; }
+}
+@media (max-width: 339px) {
+  .site-identity { font-size: 11.5px; }
 }
 
 /* ── PROJECTS reveal ──────────────────────────────────────────────────── */
