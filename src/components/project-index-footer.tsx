@@ -13,8 +13,9 @@ export function ProjectIndexFooter({ panel = false }: { panel?: boolean }) {
     <section className="px-6 md:px-12 lg:px-16 py-16 md:py-24 border-t border-border">
         <ProjectIndexRow className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-3 font-display font-thin uppercase tracking-tight text-xl md:text-3xl leading-tight text-center">
           {[
-            { slug: "__home", title: "All Projects", to: "/" as const },
+            // All Projects closes the list, as the catch-all (Reid, Dec 23).
             ...PROJECTS.filter((p) => p.tags && p.tags.length > 0),
+            { slug: "__home", title: "All Projects", to: "/" as const },
           ].map((p, i) => (
             <span key={p.slug} className="flex items-baseline gap-x-3">
               {i > 0 && (

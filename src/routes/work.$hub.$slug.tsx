@@ -2622,7 +2622,7 @@ function ProjectPageInner() {
           stacked back to back, which read as a mistake rather than two
           intentional features (worse on mobile, where they're close enough
           together to look like a duplicated section). The flowing list
-          already opens with "All Projects" and includes every other
+          already closes with "All Projects" and includes every other
           project by name, so it alone covers what the removed block did;
           removed rather than kept as a redundant duplicate. */}
 
@@ -2637,7 +2637,7 @@ function ProjectPageInner() {
           headings elsewhere on the page. A "|" between each title (same
           mark as the tagline's) rather than a bare gap, so two adjacent
           titles don't visually run together into one phrase. "All Projects"
-          leads the list — no separate discipline-filter pills here, just
+          ends the list — no separate discipline-filter pills here, just
           the names, in the same wording as the "← All Projects" link above.
           Kept outside the light-zone div above so it always reads on the
           dark theme.

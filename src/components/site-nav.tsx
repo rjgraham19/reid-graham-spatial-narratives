@@ -234,7 +234,7 @@ export function SiteNav({
                     }}
                     className={glassButton({ className: "text-button glass-button--simple phone-menu__row" })}
                   >
-                    <span>PROJECTS</span>
+                    <span>WORK</span>
                   </Link>
                 ) : (
                   <>
@@ -245,7 +245,7 @@ export function SiteNav({
                       aria-controls="phone-menu-projects"
                       onClick={() => setSubOpen((o) => !o)}
                     >
-                      <span>PROJECTS</span>
+                      <span>WORK</span>
                       {/* The project galleries' arrow, turned to point down,
                           sitting right beside the label. */}
                       <svg className="phone-menu__chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -343,7 +343,7 @@ export function SiteNav({
                 className: `text-button text-button--sized${projectsActive ? " is-active" : ""}`,
               })}
             >
-              PROJECTS
+              WORK
             </button>
             {/* After the button in the DOM, so Tab moves from PROJECTS into
                 the disciplines; drawn beneath it by CSS.
