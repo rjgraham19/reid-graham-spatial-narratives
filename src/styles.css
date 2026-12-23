@@ -2287,8 +2287,8 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   display: inline-flex;
   justify-content: center;
   min-height: 30px;
-  padding: 0 7px;
-  font-size: 10px;
+  padding: 0 5px;
+  font-size: 9.5px;
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
