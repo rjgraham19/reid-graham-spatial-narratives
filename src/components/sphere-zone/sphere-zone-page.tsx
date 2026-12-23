@@ -13,7 +13,6 @@ import { ImageAutoSlider } from "@/components/ui/image-auto-slider";
 import { formatTag } from "@/components/discipline-filter-pills";
 import { sphereZoneViewerDoc } from "./viewer-doc";
 import "./sphere-zone-credits.css";
-import "./sphere-zone-types.css";
 
 /**
  * THE SPHERE ZONE (LVGP) — /work/production-scenic/sphere-zone, loaded by
@@ -218,9 +217,9 @@ const viewerDoc = () =>
 /* Trial (Reid, Dec 23): the deliverables in one outlined box under his role. */
 const DELIVERABLES = PROJECT.credits[0].deliverables.split(", ");
 
-function Deliverables({ type = "a" }: { type?: string }) {
+function Deliverables() {
   return (
-    <div className="sz-detail" data-type={type}>
+    <div className="sz-detail">
       <p className="sz-detail-label">Deliverables</p>
       <p className="sz-detail-box" role="list">
         {DELIVERABLES.map((item, i) => (
@@ -237,14 +236,6 @@ function Deliverables({ type = "a" }: { type?: string }) {
     </div>
   );
 }
-
-/* TEMPORARY: two treatments of the Deliverables label, one above another. */
-const TYPES = [
-  ["a", "Type A: label centred above"],
-  ["b", "Type B: label above, left"],
-] as const;
-const MINE = { ...PROJECT, credits: PROJECT.credits.slice(0, 1) } as unknown as Project;
-const OTHERS = { ...PROJECT, credits: PROJECT.credits.slice(1) } as unknown as Project;
 
 export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -392,13 +383,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
           </div>
         </RevealBlock>
         <div className="sz-credits mt-12 md:mt-16 lg:mt-24">
-          {TYPES.map(([type, name]) => (
-            <div key={type} className="sz-type">
-              <p className="sz-type-name">{name}</p>
-              <ProjectCredits project={MINE} align="center" details={<Deliverables type={type} />} />
-            </div>
-          ))}
-          <ProjectCredits project={OTHERS} align="center" />
+          <ProjectCredits project={PROJECT as unknown as Project} align="center" details={<Deliverables />} />
         </div>
       </div>
 

@@ -36,31 +36,39 @@
   vertical-align: middle;
 }
 
-/* Deliverables: one outlined box, centred under Reid's title and only as wide
-   as its text, with its label as close above it as the headings are to their rules. Text
-   and outline follow
-   the category tag above the project title. The text scales with the column:
-   one line for as long as it stays readable, then two, then three (phones). */
+/* Deliverables: one compact outlined box, centred under Reid's title and
+   narrower than the project title, with its label set into the top edge. Text
+   and outline follow the category tag above the project title. */
 .sz-credits { container-type: inline-size; }
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-detail {
-  --t: clamp(10px, calc((100cqw - 48px) / 62), 13px);
-  max-width: 100%;
+  --t: 13px;
+  position: relative;
+  /* Hugs a two-row list: 37em is the longest row, 46px the padding + outline. */
+  max-width: min(100%, calc(37em + 46px));
+  margin-top: 0.36em; /* the half of the label that stands above the outline */
   font-size: var(--t);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-align: center;
 }
+/* Set into the top edge, in the list's own type and size, a step heavier. */
 .sz-detail-label {
-  margin: 0 0 var(--sz-head-gap);
-  font-weight: 400;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  padding: 0 0.9em;
+  font-weight: 500;
   line-height: 1;
-  text-box: trim-both cap alphabetic;
+  white-space: nowrap;
+  background: var(--color-background, #000); /* breaks the outline behind it */
   color: #a0a0a0; /* the section headings' grey */
 }
 .sz-detail-box {
   margin: 0;
-  padding: 11px 22px;
+  padding: 16px 22px 13px;
   border: 1px solid rgb(255 255 255 / 0.25);
   border-radius: 7px;
   font-weight: 300;
@@ -74,11 +82,12 @@
   background: radial-gradient(circle at calc(50% - 0.06em) 50%, currentColor 0.8px, transparent 1.4px) no-repeat;
 }
 @container (max-width: 667px) {
-  .sz-detail { --t: clamp(10px, calc((100cqw - 40px) / 39), 11.5px); max-width: min(100%, 42em); }
+  .sz-detail { --t: clamp(10px, calc((100cqw - 40px) / 39), 11.5px); }
 }
+/* Phones: three rows. */
 @container (max-width: 411px) {
-  .sz-detail { --t: 11px; max-width: min(100%, 330px); }
-  .sz-detail-box { padding: 11px 14px; }
+  .sz-detail { --t: clamp(10px, 3.5cqw, 11px); max-width: min(100%, calc(23.5em + 30px)); }
+  .sz-detail-box { padding: 16px 14px 13px; }
 }
 
 /* Tablets */
