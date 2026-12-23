@@ -38,7 +38,8 @@
 }
 
 /* Deliverables: one line in the page's description type (General Sans
-   Regular, same white). The label is styled exactly like the list. */
+   Regular, same white). The label takes the look of the
+   category tag above the project title: Light, small, spaced capitals. */
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-credits .pc .pc-deliv {
   max-width: 60rem;
@@ -49,13 +50,13 @@
   color: var(--color-foreground, #fff);
 }
 .sz-credits .pc .pc-deliv-label {
-  margin: 0;
+  margin: 0 0.2em 0 0;
   font-family: "General Sans", sans-serif !important;
-  font-weight: 400;
-  font-size: inherit;
-  line-height: inherit;
-  letter-spacing: inherit;
-  text-transform: none;
+  font-weight: 300;
+  font-size: 0.8em;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: inherit;
 }
 
