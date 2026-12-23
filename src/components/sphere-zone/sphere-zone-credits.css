@@ -1,29 +1,55 @@
 /* Sphere Zone credits: a page-only trial of the next credits template (Reid,
    Dec 2026). Everything is scoped to .sz-credits, so no other project page is
-   affected; the shared styles stay in src/styles.css until this is approved. */
+   affected; the shared styles stay in src/styles.css until this is approved.
+
+   Three type levels:
+     1  white condensed caps     every job title, Reid's and collaborators'
+     2  grey condensed caps      section headings, names, "Deliverables:"
+     3  regular sans-serif       the deliverables themselves
+
+   Level 1 is derived from level 2: a two-line name stack is exactly as tall
+   as the capitals of the title beside it. Antonio's capitals are 0.859 of its
+   font size, and the name lines sit 1em apart, so
+   title = name x (1 + 0.859) / 0.859 = name x 2.164. */
 .sz-credits .pc-in {
-  /* type */
-  --sz-head: 20px; /* MY ROLE / COLLABORATORS */
-  --sz-role: 23px; /* Reid's role: only just above the collaborators' */
-  --sz-collab-role: 22px;
-  --sz-collab-name: 10.5px; /* two lines = one collaborator role's capitals */
-  --sz-deliv: 15.5px;
+  --sz-l2: 20px;
+  --sz-l1: calc(var(--sz-l2) * 2.164);
+  --sz-l3: 15.5px;
+  --sz-deliv-label: 16px; /* level 2, sized to sit with the level 3 text */
+  --sz-grey: #a0a0a0;
   /* spacing */
   --sz-head-gap: 6px; /* heading → rule */
   --sz-rule-gap: 24px; /* rule → credits */
-  --sz-deliv-gap: 16px; /* Reid's role → deliverables */
-  --sz-section-gap: 40px; /* My role → Collaborators */
-  --sz-pair-x: 34px; /* between collaborators in a row */
-  --sz-pair-y: 18px; /* between rows */
+  --sz-deliv-gap: 23px; /* Reid's title → deliverables */
+  --sz-section-gap: 48px; /* My role → Collaborators */
+  --sz-name-gap: 12px; /* name → title */
+  --sz-pair-x: 48px; /* between collaborators in a row */
+  --sz-pair-y: 26px; /* between rows */
 }
 
 .sz-credits .pc-s { gap: var(--sz-section-gap); }
-.sz-credits .pc .pc-group > .pc-cat { font-size: var(--sz-head); margin-bottom: var(--sz-head-gap); }
+.sz-credits .pc .pc-group > .pc-cat { margin-bottom: var(--sz-head-gap); }
 .sz-credits .pc-rule { margin-bottom: var(--sz-rule-gap); }
 
-.sz-credits .pc .pc-val { font-size: var(--sz-collab-role); color: #ececec; }
-.sz-credits .pc .pc-val[data-mine] { font-size: var(--sz-role); color: #f5f5f5; }
-.sz-credits .pc .pc-label { font-size: var(--sz-collab-name); line-height: 1; color: #a0a0a0; }
+/* Level 1 */
+.sz-credits .pc .pc-val,
+.sz-credits .pc .pc-val[data-mine] {
+  font-size: var(--sz-l1);
+  font-weight: 500;
+  color: #f5f5f5;
+}
+
+/* Level 2 */
+.sz-credits .pc :is(.pc-cat, .pc-label) {
+  font-size: var(--sz-l2);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--sz-grey);
+}
+.sz-credits .pc .pc-label { flex-shrink: 0; text-align: right; }
+/* Names stay stacked beside the title on phones too. */
+.sz-credits .pc .pc-label br { display: inline; }
 
 /* Collaborators flow like words in a balanced paragraph, so wrapped rows come
    out even. Half of each gap sits on every side of a pair; the negative
@@ -36,49 +62,52 @@
   text-wrap: balance;
 }
 .sz-credits .pc-pair[data-tier="2"] {
+  flex-direction: row;
+  gap: var(--sz-name-gap);
   max-width: calc(100% - var(--sz-pair-x));
   margin: calc(var(--sz-pair-y) / 2) calc(var(--sz-pair-x) / 2);
   vertical-align: middle;
 }
 
-/* Deliverables: one quiet sans-serif line under the role. */
+/* Level 3, with its level 2 label on the same baseline. The label's capitals
+   stand a little above the sans-serif's; the top margin keeps the gap true. */
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-credits .pc .pc-deliv {
   max-width: 60rem;
-  margin: 0;
-  font-size: var(--sz-deliv);
+  margin: 3px 0 0;
+  font-size: var(--sz-l3);
   font-weight: 400;
   color: #bdbdbd;
 }
 .sz-credits .pc .pc-deliv-label {
-  margin: 0;
-  font-family: "General Sans", sans-serif !important;
+  margin: 0 0.15em 0 0;
+  font-size: var(--sz-deliv-label);
   font-weight: 500;
-  letter-spacing: inherit;
-  text-transform: none;
-  color: #d8d8d8;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--sz-grey);
 }
 
 /* Tablets */
 @media (max-width: 1023px) {
   .sz-credits .pc-in {
-    --sz-head: 17px;
-    --sz-role: 21px;
-    --sz-collab-role: 20px;
-    --sz-collab-name: 9.75px;
-    --sz-deliv: 14.5px;
+    --sz-l2: 17px;
+    --sz-l3: 14.5px;
+    --sz-deliv-label: 15px;
+    --sz-name-gap: 10px;
+    --sz-pair-x: 40px;
+    --sz-pair-y: 24px;
   }
 }
 
-/* Phones: names run on one line above the role, so they keep a readable size
-   instead of matching the role's height. */
+/* Phones */
 @media (max-width: 767px) {
   .sz-credits .pc-in {
-    --sz-head: 14px;
-    --sz-role: 16px;
-    --sz-collab-role: 15px;
-    --sz-collab-name: 11px;
-    --sz-deliv: 13px;
+    --sz-l2: 14px;
+    --sz-l3: 13px;
+    --sz-deliv-label: 13.5px;
+    --sz-name-gap: 8px;
     --sz-pair-x: 24px;
+    --sz-pair-y: 22px;
   }
 }
