@@ -1575,51 +1575,55 @@ img[data-scroll-fade="in"] {
 /* ── Project credits (src/components/project-credits.tsx) ─────────────
    Film-billing credits, MY ROLE above COLLABORATORS at every size. In
    each: a centred heading, a full-width rule close under it, the credits
-   centred beneath. Roles in Antonio caps, names stacked small and grey
-   beside them. */
+   centred beneath. Roles in Antonio caps,
+   names stacked small and grey beside them. */
 .pc {
   container-type: inline-size;
   --pc-fam: "Antonio", "Arial Narrow", sans-serif;
+  --cap: 0.859; /* Antonio's cap height ÷ font size (measured) */
+  --lab-lh: 1.1;
   --rule: #303030;
+  --rule-gap: 22px; /* rule → credits, and role → deliverables */
   color: #f5f5f5;
   text-align: left;
 }
-/* Every size and gap in the credits, shared by all project pages. The
-   tablet and phone blocks below only override these. Reid's role is always
-   the largest thing here; nothing is above the intro subtitle's size. */
+/* Reid's role 24px, collaborators' 21px (never above the subtitle). The
+   name size is derived so a two-line stack = one role cap height:
+   lab = role × cap ÷ (line-height + cap). That came out at 9–10.5px, too
+   small to read (design review, Oct 25 2026), so names never drop below
+   --lab-min; where the floor wins, the name stack is centred on its role
+   instead of matching it exactly. --head is the MY ROLE / COLLABORATORS
+   heading: always a step under Reid's role. */
 .pc-in {
-  /* type */
-  --head: 20px; /* MY ROLE / COLLABORATORS */
-  --role: 24px; /* Reid's role */
-  --collab-role: 19px;
-  --collab-name: 14.5px;
-  --deliv: 15.5px;
-  /* spacing */
-  --head-gap: 8px; /* heading → rule */
-  --rule-gap: 24px; /* rule → credits */
-  --deliv-gap: 14px; /* Reid's role → deliverables */
-  --section-gap: 38px; /* My role → Collaborators */
-  --name-gap: 7.5px; /* name → role */
-  --pair-x: 32px; /* between collaborators in a row */
-  --pair-y: 20px; /* between rows */
+  --t1: 24px;
+  --t2: 21px;
+  --head: 20px;
+  --deliv: 17px;
+  --lab: calc(var(--t1) * var(--cap) / (var(--lab-lh) + var(--cap)));
+  --lab-min: 12px;
 }
-.pc :is(.pc-cat, .pc-label, .pc-val) {
+.pc-in [data-tier="2"] {
+  --t1: var(--t2);
+  --lab: calc(var(--t1) * var(--cap) / (var(--lab-lh) + var(--cap)));
+}
+.pc :is(.pc-cat, .pc-label, .pc-val, .pc-deliv-label) {
   font-family: var(--pc-fam) !important;
   text-transform: uppercase;
   margin: 0;
 }
 .pc .pc-cat,
 .pc .pc-label {
+  font-size: max(var(--lab), var(--lab-min));
   font-weight: 500;
-  line-height: 1.1;
+  line-height: var(--lab-lh);
   letter-spacing: 0.06em;
   color: #a0a0a0;
   text-box: trim-both cap alphabetic;
 }
 .pc .pc-cat { font-size: var(--head); white-space: nowrap; text-align: center; }
-.pc .pc-label { font-size: var(--collab-name); color: #b8b8b8; text-align: right; }
+.pc .pc-label { text-align: right; }
 .pc .pc-val {
-  font-size: var(--collab-role);
+  font-size: var(--t1);
   font-weight: 500;
   line-height: 1.04;
   letter-spacing: 0.01em;
@@ -1627,25 +1631,33 @@ img[data-scroll-fade="in"] {
   text-box: trim-both cap alphabetic;
   text-wrap: balance;
 }
-.pc .pc-val[data-mine] { font-size: var(--role); font-weight: 600; color: #f5f5f5; }
-/* Deliverables, under Reid's role: a quiet italic label on its own line,
-   then the list, both in General Sans sentence case (Reid, Dec 2026). A
-   long run of condensed caps is hard to read. Kept to a short measure so
-   it wraps into even, centred lines. */
-.pc .pc-deliv { max-width: 44rem; }
-.pc :is(.pc-deliv-label, .pc-deliv-list) {
-  margin: 0;
+.pc .pc-val[data-mine] { font-weight: 600; color: #f5f5f5; }
+/* Deliverables, under Reid's role. The label matches the credits (Antonio
+   caps, medium); the list is General Sans Light in sentence case, because a
+   long run of condensed caps is hard to read (Reid, Dec 2026). Kept to a
+   short measure so it wraps into even, centred lines. */
+.pc .pc-deliv {
+  /* Antonio's capitals stand 0.16em taller than General Sans's, so the label
+     would eat into the gap above; this keeps it equal to the rule gap. */
+  margin: 0.16em 0 0;
+  max-width: 44rem;
   font-family: "General Sans", sans-serif !important;
   font-size: var(--deliv);
-  font-weight: 400;
+  font-weight: 300;
   line-height: 1.5;
   letter-spacing: 0.01em;
+  color: #d8d8d8;
   text-align: center;
   text-box: trim-both cap alphabetic;
+  text-wrap: balance;
 }
-.pc .pc-deliv-label { margin-bottom: 12px; font-style: italic; color: #a0a0a0; }
-.pc .pc-deliv-list { color: #cfcfcf; text-wrap: balance; }
 .pc-deliv-item { white-space: nowrap; }
+.pc .pc-deliv-label {
+  margin-right: 0.2em;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #f5f5f5;
+}
 
 /* Layout: COLLABORATORS always sits under MY ROLE, never beside it (Reid,
    Dec 2026). Heading, rule and credits sit close together; the space
@@ -1654,80 +1666,56 @@ img[data-scroll-fade="in"] {
    as needed. */
 .pc-s {
   display: grid;
-  gap: var(--section-gap);
+  gap: 48px;
   width: 100%;
   max-width: 72rem;
   margin-inline: auto;
 }
 .pc-group { min-width: 0; }
-.pc .pc-group > .pc-cat { margin-bottom: var(--head-gap); }
+.pc .pc-group > .pc-cat { margin-bottom: 8px; }
 .pc-rule {
   display: block;
   height: 1px;
   margin-bottom: var(--rule-gap);
   background: var(--rule);
 }
-/* The collaborators flow like words in a centred, balanced paragraph, so
-   rows come out even (3 + 2, never 4 + 1). Half of each gap sits on every
-   side of a pair; the negative margins cancel it around the edges. */
 .pc-flow {
-  margin: calc(var(--pair-y) / -2) calc(var(--pair-x) / -2);
-  line-height: 0;
-  text-align: center;
-  text-wrap: balance;
-}
-.pc-pair[data-tier="2"] {
-  max-width: calc(100% - var(--pair-x));
-  margin: calc(var(--pair-y) / 2) calc(var(--pair-x) / 2);
-  vertical-align: middle;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 16px 32px;
 }
 /* Reid's section reads downwards: the role, then anything added under it. */
-.pc-group[data-mine] .pc-flow {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--deliv-gap);
-  margin: 0;
-}
+.pc-group[data-mine] .pc-flow { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: var(--rule-gap); }
 /* Each role's box is shrink-wrapped to its longest line by
    ProjectCredits (a wrapped line otherwise leaves its box full-width), so
    the name sits exactly 7.5px from the text and centring measures the
    real text. */
-.pc-pair { display: inline-flex; align-items: center; gap: var(--name-gap); max-width: 100%; }
+.pc-pair { display: inline-flex; align-items: center; gap: 7.5px; max-width: 100%; }
 .pc-pair > .pc-val { min-width: 0; text-align: center; }
 /* When a long list of names is short of room, the names wrap, not the role. */
 .pc-pair[data-tier="2"] > .pc-val { flex-shrink: 0; max-width: 100%; }
 
 /* Tablets (768–1023px windows): the subtitle steps down to 21px, so the
-   roles step down to stay under it. */
+   roles step down to 20 / 18px to stay under it. */
 @media (max-width: 1023px) {
-  .pc-in {
-    --head: 17px;
-    --role: 20px;
-    --collab-role: 16.5px;
-    --collab-name: 13px;
-    --deliv: 14.5px;
-  }
+  .pc-in { --t1: 20px; --t2: 18px; --head: 17px; --deliv: 16px; --lab-min: 11px; }
 }
 
-/* Phones only (windows under 768px): Reid's role is capped at the 16px phone
-   subtitle; each name runs on one line, centred above its role. Keyed to the
-   window, not the column: on an iPad the split pages' narrow column keeps
-   names beside roles like every other page (Reid). */
+/* Phones only (windows under 768px): roles 16 / 14px, capped at the 16px
+   phone subtitle; each name on one line, centred above its role (stacked
+   beside a 14px role it would be ~6px). Keyed to the window, not the
+   column: the split pages' narrow column on an iPad used to trip this and
+   stack the names there too — Reid wants names beside roles everywhere
+   but a phone. */
 @media (max-width: 767px) {
-  .pc-in {
-    --head: 14px;
-    --role: 16px;
-    --collab-role: 13px;
-    --collab-name: 12.5px;
-    --deliv: 12.5px;
-    --name-gap: 6px;
-    --pair-x: 22px;
-    --pair-y: 18px;
-  }
+  .pc-in { --t1: 16px; --t2: 14px; --head: 14px; --deliv: 14px; --lab: 11px; }
+  .pc-in [data-tier="2"] { --lab: 11px; }
   .pc .pc-label { text-align: center; }
   .pc .pc-label br { display: none; }
-  .pc-pair { flex-direction: column; }
+  .pc-flow { gap: 14px 22px; }
+  .pc-pair { flex-direction: column; align-items: center; gap: 6px; }
 }
 
 /* Entrance, once, when the block scrolls into view (data-in): both labels

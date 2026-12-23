@@ -19,7 +19,7 @@ import type { Project } from "@/lib/projects";
  * Each credit is a ROLE in condensed white caps (Antonio) with the person's
  * name stacked small and grey beside it — except Reid's own, which is just
  * the role (his name is redundant on his site). Reid's role leads (24px Semibold);
- * collaborators' roles sit a step down (19px Medium); nothing is bigger
+ * collaborators' roles sit a step down (21px Medium); nothing is bigger
  * than the intro subtitle. On phones each name sits on one line above its
  * role.
  *
@@ -27,8 +27,9 @@ import type { Project } from "@/lib/projects";
  * centred over its own rule, the rule spans the credits' full width, and the credits are
  * centred beneath it; a name is exactly 7.5px from its role's text.
  *
- * Every size and gap is a variable on `.pc-in` in styles.css, shared by all
- * project pages. A two-line name stack is centred on its role's capitals.
+ * Proportion lock: a two-line name stack is exactly the height of its
+ * role's capitals, so their tops and bottoms line up (see `.pc-in` in
+ * styles.css — the name size is derived from the role size).
  *
  * Entrance (on scroll into view, once): both labels fade up, both rules
  * draw left → right together and land at the same moment, then the credits
@@ -69,7 +70,17 @@ function Name({ text }: { text: string }) {
   );
 }
 
-export function ProjectCredits({ project, align }: { project: Project; align: "center" | "split" }) {
+export function ProjectCredits({
+  project,
+  align,
+  deliverablesSeparator = "comma",
+}: {
+  project: Project;
+  align: "center" | "split";
+  /** "dot" sets middle dots and keeps the label with the first item. */
+  deliverablesSeparator?: "comma" | "dot";
+}) {
+  const dots = deliverablesSeparator === "dot";
   const credits = (project.credits ?? []).filter((c) => !c.hidden);
   const mine = credits.find((c) => c.name === "Reid Graham");
   const others = credits.filter((c) => c.name !== "Reid Graham");
@@ -151,22 +162,19 @@ export function ProjectCredits({ project, align }: { project: Project; align: "c
                   </span>
                 </span>
                 {mine.deliverables && (
-                  <div className="pc-deliv">
-                    <p className="pc-deliv-label">Deliverables</p>
-                    <p className="pc-deliv-list">
-                      {/* Lines break between deliverables, never inside one;
-                          each dot stays with the item before it. */}
-                      {mine.deliverables.split(", ").map((item, i, all) => (
-                        <Fragment key={item}>
-                          {i > 0 && " "}
-                          <span className="pc-deliv-item">
-                            {item}
-                            {i < all.length - 1 && "\u00a0·"}
-                          </span>
-                        </Fragment>
-                      ))}
-                    </p>
-                  </div>
+                  <p className="pc-deliv">
+                    <span className="pc-deliv-label">Deliverables:</span>
+                    {/* Lines break between deliverables, never inside one. */}
+                    {mine.deliverables.split(", ").map((item, i, all) => (
+                      <Fragment key={item}>
+                        {dots && i === 0 ? "\u00a0" : " "}
+                        <span className="pc-deliv-item">
+                          {item}
+                          {i < all.length - 1 && (dots ? "\u00a0·" : ",")}
+                        </span>
+                      </Fragment>
+                    ))}
+                  </p>
                 )}
               </div>
             </div>

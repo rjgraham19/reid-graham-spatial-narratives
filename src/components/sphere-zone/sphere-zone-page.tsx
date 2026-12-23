@@ -12,6 +12,7 @@ import { CloseMark, glassButton, trackSheen } from "@/components/glass-button";
 import { ImageAutoSlider } from "@/components/ui/image-auto-slider";
 import { formatTag } from "@/components/discipline-filter-pills";
 import { sphereZoneViewerDoc } from "./viewer-doc";
+import "./sphere-zone-credits.css";
 
 /**
  * THE SPHERE ZONE (LVGP) — /work/production-scenic/sphere-zone, loaded by
@@ -358,8 +359,8 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
             </p>
           </div>
         </RevealBlock>
-        <div className="mt-12 md:mt-16 lg:mt-24">
-          <ProjectCredits project={PROJECT as unknown as Project} align="center" />
+        <div className="sz-credits mt-12 md:mt-16 lg:mt-24">
+          <ProjectCredits project={PROJECT as unknown as Project} align="center" deliverablesSeparator="dot" />
         </div>
       </div>
 
