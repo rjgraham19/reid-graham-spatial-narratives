@@ -19,7 +19,7 @@ import type { Project } from "@/lib/projects";
  * Each credit is a ROLE in condensed white caps (Antonio) with the person's
  * name stacked small and grey beside it — except Reid's own, which is just
  * the role (his name is redundant on his site). Reid's role leads (24px Semibold);
- * collaborators' roles sit a step down (21px Medium); nothing is bigger
+ * collaborators' roles sit a step down (19px Medium); nothing is bigger
  * than the intro subtitle. On phones each name sits on one line above its
  * role.
  *
@@ -27,9 +27,8 @@ import type { Project } from "@/lib/projects";
  * centred over its own rule, the rule spans the credits' full width, and the credits are
  * centred beneath it; a name is exactly 7.5px from its role's text.
  *
- * Proportion lock: a two-line name stack is exactly the height of its
- * role's capitals, so their tops and bottoms line up (see `.pc-in` in
- * styles.css — the name size is derived from the role size).
+ * Every size and gap is a variable on `.pc-in` in styles.css, shared by all
+ * project pages. A two-line name stack is centred on its role's capitals.
  *
  * Entrance (on scroll into view, once): both labels fade up, both rules
  * draw left → right together and land at the same moment, then the credits
