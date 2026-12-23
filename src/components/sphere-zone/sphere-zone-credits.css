@@ -130,9 +130,32 @@
   will-change: transform;
 }
 .pc-toggle[aria-expanded="true"] .pc-arrow { transform: scaleY(-1); }
-@media (hover: hover) {
-  .sz-credits .pc .pc-toggle:hover { color: #f5f5f5; }
+/* The touch response is the hub tag's: a glow in the project's colour that
+   follows the pointer, here rising off the heading's line. The words keep
+   their grey, so the hierarchy never shifts. A tap lights it where it lands. */
+.sz-credits .pc-toggle { isolation: isolate; -webkit-tap-highlight-color: transparent; }
+.sz-credits .pc-toggle::after {
+  --glow: var(--accent-color, var(--color-accent));
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -16px 0 calc(var(--sz-head-gap) * -1);
+  pointer-events: none;
+  background:
+    radial-gradient(130px 1.5px at var(--mx, 50%) 100%, color-mix(in srgb, var(--glow) 90%, white), transparent) no-repeat,
+    radial-gradient(130px 100% at var(--mx, 50%) 100%, color-mix(in srgb, var(--glow) 46%, transparent), transparent 90%) no-repeat;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-cinematic);
 }
+.sz-credits .pc-cat.pc-toggle::after { bottom: calc(var(--sz-head-gap) * -1 - 1px); }
+.sz-credits .sz-detail-label.pc-toggle::after {
+  inset-inline: max(0px, calc((100% - var(--t) * var(--row)) / 2));
+}
+@media (hover: hover) {
+  .sz-credits .pc-toggle:hover::after { opacity: 1; transition-duration: 0.28s; }
+}
+.sz-credits .pc-toggle:focus-visible::after { opacity: 1; }
+.sz-credits .pc-toggle:active::after { opacity: 1; transition-duration: 0s; }
 .sz-credits .pc-toggle:focus-visible { outline: 1px solid #f5f5f5; outline-offset: 10px; }
 
 .sz-credits .pc-toggle + .pc-rule { margin-bottom: 0; }
@@ -150,7 +173,8 @@
   margin-bottom: calc(var(--sz-pair-y) / -2 + 4px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .pc-fold, .pc-arrow { transition: none; }
+  .pc-fold, .pc-arrow, .sz-credits .pc-toggle::after { transition: none; }
+  .sz-credits .pc-toggle { --mx: 50% !important; } /* the glow stays put */
 }
 
 /* Tablets */

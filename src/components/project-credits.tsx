@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { trackSheen } from "@/components/glass-button";
 import type { Project } from "@/lib/projects";
 
 /**
@@ -93,6 +94,8 @@ export function CreditsFold({
         className={`${labelClassName} pc-toggle`}
         aria-expanded={open}
         aria-controls={id}
+        onPointerMove={trackSheen}
+        onPointerDown={trackSheen}
         onClick={() => setOpen((o) => !o)}
       >
         {label}
