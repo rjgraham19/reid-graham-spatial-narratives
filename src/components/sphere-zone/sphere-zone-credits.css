@@ -2,19 +2,20 @@
    Dec 2026). Everything is scoped to .sz-credits, so no other project page is
    affected; the shared styles stay in src/styles.css until this is approved.
 
-   Everything is 1.25x the first settled sizes, together, so the proportions
-   hold. Desktop: titles 30 / 26px, headings 20px, beside a 26px subtitle. */
+   The headings are the size of the project's subtitle (26 / 21 / 17px) at every
+   width, a step under Reid's title. The deliverables list is sized to look
+   like the project description, whose lowercase is about as tall. */
 .sz-credits .pc-in {
   --t1: 30px; /* Reid's title */
   --t2: 26px; /* collaborators' titles */
   --lab-min: 15px; /* names */
-  --sz-head: 20px; /* MY ROLE / COLLABORATORS */
+  --sz-head: 26px; /* MY ROLE / COLLABORATORS */
   /* spacing */
-  --sz-head-gap: 7px; /* heading → rule */
+  --sz-head-gap: 8px; /* heading → rule */
   --sz-rule-gap: 30px; /* rule → credits */
   --sz-section-gap: 84px; /* My role → Collaborators */
   --sz-deliv-gap: 42px; /* Reid's title → deliverables */
-  --sz-plus: 14px;
+  --sz-plus: 16px;
   --sz-pair-x: 36px; /* between collaborators in a row */
   --sz-pair-y: 22px; /* between rows */
 }
@@ -48,7 +49,7 @@
 .sz-credits { container-type: inline-size; }
 .sz-credits .pc-group[data-mine] .pc-flow { gap: var(--sz-deliv-gap); }
 .sz-detail {
-  --t: 16px;
+  --t: 15px;
   --row: 36.2; /* the longest row of the list */
   max-width: min(100%, 38em);
   font-size: var(--t);
@@ -78,28 +79,28 @@
   color: var(--color-foreground, #fff);
 }
 /* The label's line, exactly as wide as the longest row. */
-.sz-detail-label::after {
-  content: "";
+.sz-detail-line {
   display: block;
   width: min(100%, calc(var(--t) * var(--row)));
   margin: calc(var(--sz-head-gap) - 1px) auto 0;
   border-top: 1px solid var(--rule);
 }
+.sz-detail .pc-plus { --sz-plus: 13px; margin-left: 10px; }
 .sz-detail-item { white-space: nowrap; }
 .sz-detail-dot {
   word-spacing: 1.1em;
   background: radial-gradient(circle at calc(50% - 0.06em) 50%, currentColor 0.8px, transparent 1.4px) no-repeat;
 }
-@container (max-width: 640px) {
-  .sz-detail { --t: calc(100cqw / 38.5); }
-}
+@media (max-width: 1023px) { .sz-detail { --t: 14.5px; } }
+@media (max-width: 767px) { .sz-detail { --t: 12px; } .sz-detail .pc-plus { --sz-plus: 10px; } }
 /* Phones: three rows. */
-@container (max-width: 500px) {
-  .sz-detail { --t: clamp(11px, 100cqw / 24.5, 13.5px); --row: 22.9; max-width: min(100%, 24.5em); }
+@container (max-width: 465px) {
+  .sz-detail { --t: clamp(11px, 100cqw / 24.5, 12px); --row: 22.9; max-width: min(100%, 24.5em); }
 }
 
-/* Collaborators behind a plus. The heading stays centred over its rule like
-   MY ROLE; the plus hangs off its right side. The whole row is clickable. */
+/* Headings that open and close (CreditsFold): Deliverables starts open,
+   Collaborators closed. The word stays centred over its line; the plus hangs
+   off its right side. The whole row is clickable. */
 .sz-credits .pc .pc-toggle {
   position: relative;
   display: block;
@@ -109,7 +110,7 @@
   background: none;
   cursor: pointer;
 }
-.sz-credits .pc-toggle::before { content: ""; position: absolute; inset: -18px 0 -16px; }
+.sz-credits .pc-toggle::before { content: ""; position: absolute; inset: -16px 0 -13px; }
 /* Drawn like the phone menu's three lines (rounded, same turn into a cross).
    The icon turns as one piece, so its two strokes always match. */
 .pc-plus {
@@ -152,11 +153,11 @@
 
 /* Tablets */
 @media (max-width: 1023px) {
-  .sz-credits .pc-in { --t1: 25px; --t2: 22px; --lab-min: 13.5px; --sz-head: 18px; --sz-rule-gap: 27px; --sz-section-gap: 74px; --sz-deliv-gap: 38px; }
+  .sz-credits .pc-in { --t1: 25px; --t2: 22px; --lab-min: 13.5px; --sz-head: 21px; --sz-rule-gap: 27px; --sz-section-gap: 74px; --sz-deliv-gap: 38px; --sz-plus: 14px; }
 }
 
 /* Phones */
 @media (max-width: 767px) {
-  .sz-credits .pc-in { --t1: 20px; --t2: 17px; --lab: 13px; --sz-head: 16px; --sz-rule-gap: 23px; --sz-section-gap: 62px; --sz-deliv-gap: 32px; --sz-plus: 12px; --sz-pair-x: 22px; }
+  .sz-credits .pc-in { --t1: 20px; --t2: 17px; --lab: 13px; --sz-head: 17px; --sz-rule-gap: 23px; --sz-section-gap: 62px; --sz-deliv-gap: 32px; --sz-plus: 12px; --sz-pair-x: 22px; }
   .sz-credits .pc-in [data-tier="2"] { --lab: 13px; }
 }

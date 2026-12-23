@@ -70,6 +70,44 @@ function Name({ text }: { text: string }) {
   );
 }
 
+/** A credits heading over its line that opens and closes what is under it. */
+export function CreditsFold({
+  label,
+  labelClassName,
+  lineClassName,
+  defaultOpen = false,
+  children,
+}: {
+  label: string;
+  labelClassName: string;
+  lineClassName: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const id = useId();
+  return (
+    <>
+      <button
+        type="button"
+        className={`${labelClassName} pc-toggle`}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {label}
+        <svg className="pc-plus" viewBox="0 0 14 14" aria-hidden>
+          <path d="M7 1v12M1 7h12" />
+        </svg>
+      </button>
+      <span className={lineClassName} aria-hidden />
+      <div id={id} className="pc-fold" data-open={open || undefined}>
+        <div className="pc-fold-clip">{children}</div>
+      </div>
+    </>
+  );
+}
+
 export function ProjectCredits({
   project,
   align,
@@ -86,8 +124,7 @@ export function ProjectCredits({
   /** Starts the collaborators closed, behind a plus on their heading. */
   foldCollaborators?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-  const foldId = useId();
+
   const dots = deliverablesSeparator === "dot";
   const credits = (project.credits ?? []).filter((c) => !c.hidden);
   const mine = credits.find((c) => c.name === "Reid Graham");
@@ -202,24 +239,9 @@ export function ProjectCredits({
           {others.length > 0 && (
             <div className="pc-group" style={beat(mine ? 1 : 0)}>
               {foldCollaborators ? (
-                <>
-                  <button
-                    type="button"
-                    className="pc-cat pc-toggle"
-                    aria-expanded={open}
-                    aria-controls={foldId}
-                    onClick={() => setOpen((o) => !o)}
-                  >
-                    Collaborators
-                    <svg className="pc-plus" viewBox="0 0 14 14" aria-hidden>
-                      <path d="M7 1v12M1 7h12" />
-                    </svg>
-                  </button>
-                  <span className="pc-rule" aria-hidden />
-                  <div id={foldId} className="pc-fold" data-open={open || undefined}>
-                    <div className="pc-fold-clip">{people}</div>
-                  </div>
-                </>
+                <CreditsFold label="Collaborators" labelClassName="pc-cat" lineClassName="pc-rule">
+                  {people}
+                </CreditsFold>
               ) : (
                 <>
                   <p className="pc-cat">Collaborators</p>

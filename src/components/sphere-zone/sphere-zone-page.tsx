@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { SiteNav } from "@/components/site-nav";
-import { ProjectCredits } from "@/components/project-credits";
+import { CreditsFold, ProjectCredits } from "@/components/project-credits";
 import { ProjectIndexFooter } from "@/components/project-index-footer";
 import { RevealBlock } from "@/components/animated-text";
 import { ProjectGallery, type GallerySlide } from "@/components/project-gallery";
@@ -220,19 +220,20 @@ const DELIVERABLES = PROJECT.credits[0].deliverables.split(", ");
 function Deliverables() {
   return (
     <div className="sz-detail">
-      <p className="sz-detail-label">Deliverables</p>
-      <p className="sz-detail-list" role="list">
-        {DELIVERABLES.map((item, i) => (
-          <Fragment key={item}>
-            {/* The dot is painted on this space, so it goes with the space
-                when a line breaks here: no dot is left hanging. */}
-            {i > 0 && <span className="sz-detail-dot"> </span>}
-            <span className="sz-detail-item" role="listitem">
-              {item}
-            </span>
-          </Fragment>
-        ))}
-      </p>
+      <CreditsFold label="Deliverables" labelClassName="sz-detail-label" lineClassName="sz-detail-line" defaultOpen>
+        <p className="sz-detail-list" role="list">
+          {DELIVERABLES.map((item, i) => (
+            <Fragment key={item}>
+              {/* The dot is painted on this space, so it goes with the space
+                  when a line breaks here: no dot is left hanging. */}
+              {i > 0 && <span className="sz-detail-dot"> </span>}
+              <span className="sz-detail-item" role="listitem">
+                {item}
+              </span>
+            </Fragment>
+          ))}
+        </p>
+      </CreditsFold>
     </div>
   );
 }
