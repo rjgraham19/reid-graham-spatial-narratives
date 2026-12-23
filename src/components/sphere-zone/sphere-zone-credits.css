@@ -95,7 +95,7 @@
 }
 /* Phones: three rows. */
 @container (max-width: 500px) {
-  .sz-detail { --t: min(100cqw / 24.5, 13.5px); --row: 22.9; max-width: min(100%, 24.5em); }
+  .sz-detail { --t: clamp(11px, 100cqw / 24.5, 13.5px); --row: 22.9; max-width: min(100%, 24.5em); }
 }
 
 /* Collaborators behind a plus. The heading stays centred over its rule like
