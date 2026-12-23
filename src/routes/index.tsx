@@ -181,7 +181,7 @@ function Home() {
             CONNECT — matching the actual nav content's position rather than
             the viewport edge. Confined to the left column so it never sits
             over the image panel. */}
-        <div className="relative z-10 px-6 md:px-12 lg:px-16 pt-4 md:pt-6 md:w-[55%] lg:w-[52%]">
+        <div className="relative z-10 px-4 md:px-12 lg:px-16 pt-4 md:pt-6 md:w-[55%] lg:w-[52%]">
           <Link
             to="/"
             className="animate-title-lr block w-fit transition-colors duration-200 hover:text-accent"
@@ -190,9 +190,12 @@ function Home() {
             data-design-id={brandingId}
             data-design-kind="heading"
           >
-            <h1 className="font-display font-black uppercase leading-[0.85] tracking-[-0.04em] text-[clamp(2.5rem,min(8vw,13svh),7.5rem)]">
-              <span className="block">Reid</span>
-              <span className="block">Graham</span>
+            {/* The small negative margins cancel the blank space built into
+                the letters, so the capitals start level with the nav buttons
+                and flush with the tagline, filters and grid. */}
+            <h1 className="-mt-[0.08em] font-display font-black uppercase leading-[0.85] tracking-[-0.04em] text-[clamp(2.7rem,min(8.6vw,14svh),8.1rem)]">
+              <span className="block -ml-[0.06em]">Reid</span>
+              <span className="block -ml-[0.02em]">Graham</span>
             </h1>
           </Link>
           {/* Same thin/uppercase treatment "Design" gets next to the bold
@@ -224,7 +227,7 @@ function Home() {
             own font-size/padding/tracking already shrink with the viewport
             (see its inline style) specifically so that's a rare fallback,
             not the normal case. */}
-        <div className="relative z-10 px-6 md:px-12 lg:px-16 pt-8 md:pt-10 pb-10 md:pb-8 md:w-[55%] lg:w-[52%] animate-reveal-delay">
+        <div className="relative z-10 px-4 md:px-12 lg:px-16 pt-8 md:pt-10 pb-10 md:pb-8 md:w-[55%] lg:w-[52%] animate-reveal-delay">
           <DisciplineFilterPills activeTag={tag} />
         </div>
       </div>
