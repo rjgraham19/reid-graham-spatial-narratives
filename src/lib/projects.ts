@@ -328,7 +328,7 @@ export const PROJECTS: Project[] = [
     subtitle: "Formula 1: Las Vegas Grand Prix",
     tags: ["Experiential"],
     credits: [
-      { role: "Experiential Designer", name: "Reid Graham", deliverables: "3D Renderings, 3D Modeling, Interactive 3D Wayfinding Model, Technical Drawings, Moodboards, Fabrication Design Intent Deck" },
+      { role: "Experiential Designer", name: "Reid Graham", deliverables: "Renderings, 3D Model for Interactive Wayfinding App, Technical Drawings, Fabrication Design Intent Deck, Moodboard + Materiality Palette" },
       { role: "Art Director", name: "Juli Isman" },
       { role: "Brand Design Lead", name: "Matt Plaia" },
       { role: "Graphic Designer", name: "Crystal Kim" },
@@ -356,7 +356,7 @@ export const PROJECTS: Project[] = [
     weight: "right",
     tags: ["Experiential"],
     credits: [
-      { role: "Experiential Designer", name: "Reid Graham", deliverables: "Technical Drafting, 3D Renderings, 3D Modeling, Fabrication Build Playbook, Design Intent Deck, Fabrication Coordination, On-Site Installation Coordination" },
+      { role: "Experiential Designer", name: "Reid Graham", deliverables: "Technical Drawings, Renderings, 3D Model, Fabrication Design Intent Deck, On-Site Fabrication Coordination" },
       { role: "Art Director", name: "Rachel Roth" },
       { role: "Creative Director", name: "Bry Crasch" },
       { role: "Brand Design Lead", name: "Matt Plaia" },
@@ -417,7 +417,7 @@ export const PROJECTS: Project[] = [
     weight: "right",
     credits: [
       { id: "director", role: "Director", name: "Helen Crowley" },
-      { id: "scenic-designer", role: "Scenic Designer + Scenic Painter", name: "Reid Graham" },
+      { id: "scenic-designer", role: "Scenic Designer", name: "Reid Graham", deliverables: "Technical Drawing, Scenic Painting, Concept Sketches" },
       { id: "technical-director", role: "Technical Director", name: "Michael Clack" },
     ],
     description: "A set design for Hart & Kaufman's Pulitzer Prize–winning comedy.",
@@ -446,7 +446,7 @@ export const PROJECTS: Project[] = [
     mood: "aqua",
     weight: "left",
     credits: [
-      { role: "3D Designer + Worldbuilder", name: "Reid Graham" },
+      { role: "World Builder", name: "Reid Graham", deliverables: "Physical Models, 3D Model, Renderings, Technical Diagrams" },
       { role: "Professor Advisor", name: "Dawn Gilpin" },
     ],
     description:
@@ -481,7 +481,7 @@ export const PROJECTS: Project[] = [
     description:
       "Projecting national culture, the John F. Kennedy Center for the Performing Arts is a contentious site onto which competing visions of cultural identity are cast. This interactive installation utilizes projection mapping technology to explore alternative facades for the building, immersing viewers in the political stakes of architectural aesthetics.",
     credits: [
-      { role: "Exhibition Designer + Model Maker + Projection Mapping Designer", name: "Reid Graham" },
+      { role: "Exhibition Designer", name: "Reid Graham", deliverables: "Physical Model, Projection Mapping Design, Animated Motion Graphics, Technical Drawings, Architectural Illustrations" },
       { role: "Faculty Advisor", name: "Peter Halquist" },
     ],
     // Longer passage, placed farther down alongside the physical-model video
@@ -512,7 +512,7 @@ export const PROJECTS: Project[] = [
     weight: "left",
     credits: [
       { role: "Thesis Director", name: "Rose Albayat" },
-      { role: "Production Designer + Scenic Painter", name: "Reid Graham" },
+      { role: "Production Designer", name: "Reid Graham", deliverables: "Virtual Production Environment Design, Scenic Painting Elevations" },
     ],
     description:
       "A short film reimagining of Georges Méliès’ Les Cartes Vivantes (The Living Playing Cards). The production design combines virtual video backgrounds with traditional hand-painted freestanding flats in the foreground, using scenographic layering to bring the theatrical illusions of early silent cinema to life.",
@@ -545,7 +545,7 @@ export const PROJECTS: Project[] = [
     weight: "left",
     credits: [
       { role: "Director", name: "Nick Alexander" },
-      { role: "Scenic Designer + Scenic Painter", name: "Reid Graham" },
+      { role: "Scenic Designer", name: "Reid Graham", deliverables: "Technical Drawings, Renderings, 3D Model, Scenic Painting" },
       { role: "Technical Director", name: "Elliot Reid" },
     ],
     description: "A set design for Sam Shepard's American classic.",
@@ -576,7 +576,7 @@ export const PROJECTS: Project[] = [
     tags: ["Experiential"],
     highlight: ragsRichesCountryClose,
     credits: [
-      { role: "Experiential Designer + 3D Renderer", name: "Reid Graham" },
+      { role: "Experiential Designer", name: "Reid Graham", deliverables: "Renderings, 3D Model, Moodboard + Materiality Palette" },
       { role: "Art Director", name: "Juli Isman" },
       { role: "Creative Director", name: "Bry Crasch" },
     ],
@@ -608,7 +608,7 @@ export const PROJECTS: Project[] = [
     weight: "left",
     credits: [
       { role: "Director", name: "Tiara Partsch" },
-      { role: "Scenic Designer", name: "Reid Graham" },
+      { role: "Scenic Designer", name: "Reid Graham", deliverables: "Technical Drawings, 3D Model, Scenic Painting, Moodboard" },
       { role: "Technical Director", name: "Chris Mulville" },
       { role: "Lighting Designer", name: "William Webster" },
     ],
@@ -637,7 +637,7 @@ export const PROJECTS: Project[] = [
     weight: "right",
     credits: [
       { role: "Director", name: "Helen Crowley" },
-      { role: "Scenic Designer + Scenic Painter", name: "Reid Graham" },
+      { role: "Scenic Designer", name: "Reid Graham", deliverables: "Technical Drawings, Scenic Painting, Concept Sketches" },
       { role: "Technical Director", name: "Michael Clack" },
     ],
     description:
@@ -671,7 +671,7 @@ export const PROJECTS: Project[] = [
     mood: "concrete",
     weight: "left",
     credits: [
-      { role: "Architectural Designer", name: "Reid Graham" },
+      { role: "Architectural Designer", name: "Reid Graham", deliverables: "Physical Model, Technical Drawings, 3D Model, Architectural Diagrams" },
       { role: "Academic Advisor", name: "Athar Mufreh" },
     ],
     description:
@@ -710,7 +710,7 @@ export const PROJECTS: Project[] = [
     description:
       "A residential design inspired by W.G. Clark and Charles Menefee's Croffead House.",
     credits: [
-      { role: "Architectural Designer", name: "Reid Graham" },
+      { role: "Architectural Designer", name: "Reid Graham", deliverables: "Renderings, 3D Model, Technical Drawings" },
       { role: "Academic Advisor", name: "Colin Garnett" },
     ],
     // Longer passage, placed farther down alongside the axon/renders rather
@@ -736,7 +736,7 @@ export const PROJECTS: Project[] = [
     mood: "pop",
     weight: "right",
     credits: [
-      { role: "Creative Director + Illustrator + Creative Marketing Strategist", name: "Reid Graham" },
+      { role: "Creative Director", name: "Reid Graham", deliverables: "Brand Design Package, Graphic Designs + Illustrations, Social Media Marketing, Spatial Diagrams, Event Production Coordination" },
       { role: "Event Coordinator", name: "Irem Hatipoglu" },
       { role: "Technical Coordinator", name: "Erin Hobbs" },
       { role: "Installation Design Team", name: "Keeran Cross, Chloe Erickson, Maggie Laakso, Elliot Reid" },
