@@ -1699,12 +1699,15 @@ img[data-scroll-fade="in"] {
 
 /* Deliverables: the heading, then the list in spaced capitals inside an
    outline like the category tag's above the project title. The box hugs the
-   list's widest row (--text-w, measured by ProjectCredits). */
-.pc-deliv { --line-w: calc(var(--text-w, 240px) + 2 * var(--box-x) - 14px); width: 100%; max-width: calc(var(--list) * 40 + 2 * var(--box-x)); font-size: var(--list); text-align: center; }
+   list's widest row (--text-w, measured by ProjectCredits): one line wherever
+   the page has room, even rows where it doesn't.
+   Closed, COLLABORATORS follows as closely as Reid's role follows its line;
+   the rest of the section gap folds away with the box (Reid, Dec 27). */
+.pc-deliv { width: 100%; margin-bottom: calc(var(--rule-gap) - var(--section-gap)); font-size: var(--list); text-align: center; }
 .pc-deliv-box {
   width: fit-content;
   max-width: 100%;
-  margin: var(--box-gap) auto 0;
+  margin: var(--box-gap) auto calc(var(--section-gap) - var(--rule-gap));
   padding: var(--box-y) var(--box-x);
   border: 1px solid rgb(255 255 255 / 0.25);
   border-radius: 7px;
@@ -1763,8 +1766,8 @@ img[data-scroll-fade="in"] {
 }
 .pc-toggle[aria-expanded="true"] .pc-arrow { transform: scaleY(-1); }
 /* The touch response: the heading's line lights up under the word in the
-   project's colour and glows upward, both feathering out to nothing at the
-   sides. The word lifts to a lighter grey so it stays easy to read over the
+   project's colour, feathering out to nothing at the sides, with only a faint
+   glow that stays low, under the letters (Reid, Dec 27). The word lifts to a lighter grey so it stays easy to read over the
    glow, but never to white, which belongs to Reid's role. */
 .pc .pc-toggle { transition: color 0.28s ease; }
 .pc .pc-cat.pc-toggle { transition: opacity var(--tx-dur) var(--tx-ease), color 0.28s ease; }
@@ -1774,15 +1777,15 @@ img[data-scroll-fade="in"] {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -20px -3.6em calc(var(--head-gap) * -1);
+  inset: 0 -3.6em calc(var(--head-gap) * -1);
   pointer-events: none;
   background:
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--glow) 40%, transparent) 25%, color-mix(in srgb, var(--glow) 85%, white) 50%, color-mix(in srgb, var(--glow) 40%, transparent) 75%, transparent) bottom / 100% 1.5px no-repeat,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--glow) 40%, transparent) 25%, color-mix(in srgb, var(--glow) 85%, white) 50%, color-mix(in srgb, var(--glow) 40%, transparent) 75%, transparent) bottom / 100% 1px no-repeat,
     radial-gradient(
       50% 100% at 50% 100%,
-      color-mix(in srgb, var(--glow) 42%, transparent),
-      color-mix(in srgb, var(--glow) 27%, transparent) 35%,
-      color-mix(in srgb, var(--glow) 9%, transparent) 70%,
+      color-mix(in srgb, var(--glow) 20%, transparent),
+      color-mix(in srgb, var(--glow) 10%, transparent) 35%,
+      color-mix(in srgb, var(--glow) 3%, transparent) 65%,
       transparent
     );
   opacity: 0;
@@ -1793,7 +1796,7 @@ img[data-scroll-fade="in"] {
   .pc-toggle::after { --glow: oklch(from var(--accent-color, var(--color-accent)) min(l, 0.6) c h); }
 }
 /* Over a short line the glow ends where the line does. */
-:is(.pc-deliv, .pc-group[data-solo]) .pc-toggle::after { inset-inline: calc((100% - var(--line-w)) / 2); }
+.pc-group[data-solo] .pc-toggle::after { inset-inline: calc((100% - var(--line-w)) / 2); }
 .pc-deliv .pc-toggle::after { bottom: calc(var(--box-gap) * -1 - 1px); } /* lights the top of the box */
 .pc-cat.pc-toggle::after { bottom: calc(var(--head-gap) * -1 - 1px); }
 @media (hover: hover) {
@@ -1802,7 +1805,9 @@ img[data-scroll-fade="in"] {
 }
 .pc-toggle:focus-visible::after { opacity: 1; }
 .pc-toggle:active::after { opacity: 1; transition-duration: 0s; }
-.pc-toggle:focus-visible { outline: 1px solid #f5f5f5; outline-offset: 10px; }
+/* Keyboard focus: drawn on the click area, so it goes around the arrow too. */
+.pc-toggle:focus-visible { outline: none; }
+.pc-toggle:focus-visible::before { inset: -10px -34px -9px; border: 1px solid rgb(255 255 255 / 0.6); border-radius: 7px; }
 .pc-fold {
   display: grid;
   grid-template-rows: 0fr;
@@ -1839,7 +1844,7 @@ img[data-scroll-fade="in"] {
 }
 /* Narrow phones: the list tightens slightly so each deliverable stays on one line. */
 @container (max-width: 465px) {
-  .pc-deliv { --list: clamp(11px, (100cqw - 34px) / 24.5, 12px); max-width: 100%; }
+  .pc-deliv { --list: clamp(11px, (100cqw - 34px) / 24.5, 12px); }
 }
 
 /* Entrance, once, when the block scrolls into view (data-in): both labels
