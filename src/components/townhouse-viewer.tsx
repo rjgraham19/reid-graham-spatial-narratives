@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AssetFrame, ASSET_STAGE_CLASS } from '@/components/asset-frame';
 import { ModelToggle, ModelViewControls, type CompassView } from '@/components/model-view-controls';
 import { ModelZoomControls } from '@/components/model-zoom-controls';
@@ -21,7 +21,7 @@ const LOAD_TIMEOUT_MS = 30_000;
  *  ready, and can be dragged straight away. The view row (shared with
  *  LollaViewer) is on show from the start, inactive until the model is in.
  *  No popup and no click to open it. */
-export function TownhouseViewer({ intro }: { intro?: ReactNode } = {}) {
+export function TownhouseViewer() {
   const stage = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const controls = useRef<TownhouseControls | null>(null);
@@ -97,7 +97,6 @@ export function TownhouseViewer({ intro }: { intro?: ReactNode } = {}) {
         aspect={4 / 3}
         ariaLabel="Townhouse 3D model"
         reserveControls
-        intro={intro}
         controls={
           !failed && (
             <ModelViewControls disabled={!ready} onView={(v) => controls.current?.view(TARGETS[v])}>

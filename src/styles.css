@@ -1556,6 +1556,52 @@ img[data-scroll-fade="in"] {
   }
 }
 
+/* Split heroes (Staging Aesthetics, Reshuffling the Deck, Townhouse): photo
+   beside the intro from md up; below that everything stacks and none of this
+   applies. The tags start at --split-top on all three, clear of the header
+   (81px deep), or of the close button inside the project window. The text is
+   placed from the top, never centred on the photo, so credits of any length
+   can't push the title up under the header (Reid, Dec 27).
+   The credits sit under the photo and text, centred on the page. */
+@media (min-width: 768px) {
+  .split-hero {
+    --split-top: 112px;
+    --split-gutter: 48px;
+    display: grid;
+    grid-template: "photo text" auto "credits credits" auto / minmax(0, 9fr) minmax(0, 11fr);
+    column-gap: 40px;
+    padding-right: var(--split-gutter);
+  }
+  .split-photo { grid-area: photo; }
+  .split-text { grid-area: text; padding-top: var(--split-top); }
+  .split-credits { grid-area: credits; padding-left: var(--split-gutter); }
+}
+@media (min-width: 1024px) {
+  .split-hero { --split-top: 136px; --split-gutter: 64px; column-gap: 64px; }
+}
+@media (min-width: 768px) {
+  .split-hero[data-panel] { --split-top: 96px; }
+
+  /* Staging: the photo is mostly black around the model, so it is laid out by
+     the model alone, its top level with the tags. The file keeps its own edges
+     (the margin trimming in SubjectImage cut off the blue glow and pressed
+     the model against the window) and runs 10% wider than its column, its
+     black right side passing under the gap. Margins: the empty bands above
+     and below the model, as a share of the column's width. */
+  [data-split="staging-aesthetics"] .split-photo { padding-top: var(--split-top); }
+  [data-split="staging-aesthetics"] .split-photo figure { margin-block: -20.1% -7.8% !important; }
+  [data-split="staging-aesthetics"] .split-photo button { overflow: visible; background: none; }
+  .split-hero[data-split="staging-aesthetics"] .optical-frame { width: 110%; max-width: none; aspect-ratio: var(--file-ratio); overflow: visible; }
+  .split-hero[data-split="staging-aesthetics"] .optical-bitmap { width: 100%; left: 0; top: 0; }
+}
+/* Townhouse: a tall photo and short text, so with room the credits stay beside
+   it and the photo fills down to where the page turns white. */
+@media (min-width: 1280px) {
+  [data-split="townhouse"] { grid-template: "photo text" auto "photo credits" 1fr / minmax(0, 9fr) minmax(0, 11fr); }
+  [data-split="townhouse"] .split-credits { padding-left: 0; }
+  [data-split="townhouse"] .split-photo :is(figure, button, img) { height: 100%; }
+}
+
 /* Intro trial (localhost mockups, see ProjectIntro in work.$hub.$slug.tsx):
    old visual-editor nudges (offsetX/offsetY) on the title/subtitle/
    description were tuned for the previous layout. Inside the new intro the

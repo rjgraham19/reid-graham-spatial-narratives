@@ -233,7 +233,9 @@ function RoleAndCollaborators({ project }: { project: Project }) {
    - "split": for tall portrait heroes (Reshuffling the Deck; later
      Townhouse / Staging Aesthetics). The photo holds the left of the
      screen, bleeding off the left and top edges, and the intro sits
-     beside it, left-aligned and vertically centered. Below `md` it
+     beside it, left-aligned, its tags always starting at one fixed line
+     below the header (never centered on the photo: growing credits used to
+     push the title up under the header). Below `md` it
      collapses to the same stacked, centered layout as "center".
 
    Keeps the site's type rules: all-caps title, caps subtitle and credits,
@@ -527,9 +529,12 @@ function IntroBody({
   project,
   align,
   description = project.description,
+  credits = true,
 }: {
   project: Project;
   align: IntroAlign;
+  /** False on the split pages, which place the credits themselves. */
+  credits?: boolean;
   /** Defaults to the project's description. The Exchange Facility passes
    *  only its first half — the second half sits in the 3D model's overlay. */
   description?: string;
@@ -549,9 +554,11 @@ function IntroBody({
           </p>
         </div>
       </RevealBlock>
-      <div className={introDescriptionGap}>
-        <ProjectCredits project={project} align={align} />
-      </div>
+      {credits && (
+        <div className={introDescriptionGap}>
+          <ProjectCredits project={project} align={align} />
+        </div>
+      )}
     </>
   );
 }
@@ -1185,7 +1192,7 @@ function ProjectPageInner() {
       <div
         className={`${
           introSplit
-            ? "relative md:grid md:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] md:items-start md:gap-10 lg:gap-16 md:pr-12 lg:pr-16"
+            ? "split-hero relative"
             : isPortraitHero
             ? "relative md:grid md:grid-cols-[8fr_5fr] md:gap-8 lg:gap-12 md:px-12 lg:px-16"
             : "relative"
@@ -1208,17 +1215,10 @@ function ProjectPageInner() {
              above the title, flush to the top edge of the window/panel. */
           introTrial ? " order-1" : ""
         }`}
+        data-split={introSplit ? project.slug : undefined}
+        data-panel={panel || undefined}
       >
-      <div
-        /* Staging's hero is a tight crop (2026-10) — much shorter than the
-           intro column beside it. Centred against that column so the model
-           sits level with the text, as it did when the old file's dark
-           headroom pushed it down; every other split page keeps its hero
-           flush to the top. The model sits low in the frame (its middle is
-           ~57% down), so the photo is lifted 7% to centre the model itself,
-           not the frame, on the text. */
-        className={`relative${isStaging && introSplit ? " md:self-center md:-translate-y-[7%]" : ""}`}
-      >
+      <div className={`relative${introSplit ? " split-photo" : ""}`}>
         {/* Lollapalooza — the gallery-* event photos as an endless, clickable
             band between the title and the hero. The same photos still sit in
             the carousel at the foot of the page (kept for now); this is the
@@ -1423,13 +1423,19 @@ function ProjectPageInner() {
           height — it reads as body copy, not a second headline. */}
       {introSplit && (
         /* Intro trial, split: the standard intro beside the portrait hero.
-           Stacks below it (centered) under md, like the "center" layout. */
-        <aside className="px-6 md:px-0 pt-4 lg:pt-5 md:py-16 pb-14 md:self-center">
-          <IntroHeader project={project} panel={!!panel} align="split" />
-          <div className={introDescriptionGap}>
-            <IntroBody project={project} align="split" />
+           Stacks below it (centered) under md, like the "center" layout.
+           Positions and spacing: `.split-hero` in styles.css. */
+        <>
+          <aside className="split-text px-6 md:px-0 pt-4">
+            <IntroHeader project={project} panel={!!panel} align="split" />
+            <div className={introDescriptionGap}>
+              <IntroBody project={project} align="split" credits={false} />
+            </div>
+          </aside>
+          <div className={`split-credits px-6 md:px-0 pb-14 md:pb-16 ${introDescriptionGap}`}>
+            <ProjectCredits project={project} align="split" />
           </div>
-        </aside>
+        </>
       )}
       {isPortraitHero && !introSplit && (
         <aside className="px-6 md:px-0 pt-8 md:pt-14 pb-4 md:pb-0">
@@ -2055,19 +2061,22 @@ function ProjectPageInner() {
       )}
 
       {/* Media gallery */}
-      {/* Townhouse — the longer passage sits above the 3D model it
-          introduces (the top-of-page description stays short), on the
-          model's own left edge. */}
-      {isTownhouse && (
-        <TownhouseViewer
-          intro={project.extendedDescription && (
-            <RevealBlock>
-              <p data-design-kind="text" className="body-statement font-display text-balance">
-                {italicizeTitles(project.extendedDescription)}
-              </p>
-            </RevealBlock>
-          )}
-        />
+      {/* Townhouse — the longer passage sits under the 3D model, centered
+          on the page like Staging's under its video (Reid, Dec 27). The small
+          pull-up cancels the empty hint line under the view buttons, so the
+          passage has equal space above and below. */}
+      {isTownhouse && <TownhouseViewer />}
+      {isTownhouse && project.extendedDescription && (
+        <section className="px-6 md:px-12 lg:px-16 -mt-2 md:-mt-[9px] pb-8 md:pb-10">
+          <RevealBlock>
+            <p
+              data-design-kind="text"
+              className={`${ASSET_GROUP_CLASS} body-statement font-display text-balance text-center`}
+            >
+              {italicizeTitles(project.extendedDescription)}
+            </p>
+          </RevealBlock>
+        </section>
       )}
       {isLollapalooza && <LollaViewer />}
       {/* People Are Things — model study, production photos + blurb, then the drawing row. */}
