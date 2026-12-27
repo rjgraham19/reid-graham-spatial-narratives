@@ -1602,8 +1602,7 @@ img[data-scroll-fade="in"] {
   --lab-min: 9px;
   --head-gap: 8px; /* heading → rule */
   --rule-gap: 30px; /* rule → what is under it */
-  --deliv-gap: 42px; /* Reid's role → deliverables */
-  --section-gap: 56px; /* MY ROLE → COLLABORATORS */
+  --deliv-gap: 42px; /* Reid's role → DELIVERABLES → COLLABORATORS: equal, open or closed (Reid, Dec 27) */
   --pair-x: 36px; /* between collaborators in a row */
   --pair-y: 22px; /* between rows of them */
   --arrow: 13px;
@@ -1652,7 +1651,7 @@ img[data-scroll-fade="in"] {
 /* Layout: COLLABORATORS always sits under MY ROLE, never beside it. */
 .pc-s {
   display: grid;
-  gap: var(--section-gap);
+  gap: var(--deliv-gap);
   width: 100%;
   max-width: 72rem;
   margin-inline: auto;
@@ -1700,14 +1699,12 @@ img[data-scroll-fade="in"] {
 /* Deliverables: the heading, then the list in spaced capitals inside an
    outline like the category tag's above the project title. The box hugs the
    list's widest row (--text-w, measured by ProjectCredits): one line wherever
-   the page has room, even rows where it doesn't.
-   Closed, COLLABORATORS follows DELIVERABLES as closely as it follows the role;
-   the rest of the section gap folds away with the box (Reid, Dec 27). */
-.pc-deliv { width: 100%; margin-bottom: calc(var(--deliv-gap) - var(--section-gap)); font-size: var(--list); text-align: center; }
+   the page has room, even rows where it doesn't. */
+.pc-deliv { width: 100%; font-size: var(--list); text-align: center; }
 .pc-deliv-box {
   width: fit-content;
   max-width: 100%;
-  margin: var(--box-gap) auto calc(var(--section-gap) - var(--deliv-gap));
+  margin: var(--box-gap) auto 0;
   padding: var(--box-y) var(--box-x);
   border: 1px solid rgb(255 255 255 / 0.25);
   border-radius: 7px;
@@ -1823,7 +1820,7 @@ img[data-scroll-fade="in"] {
 
 /* Tablets (768–1023px windows): the subtitle steps down to 21px. */
 @media (max-width: 1023px) {
-  .pc-in { --t1: 25px; --head: 21px; --sub: calc(var(--head) * 0.82); --lab-min: 8.5px; --list: 12.5px; --rule-gap: 27px; --deliv-gap: 38px; --section-gap: 50px; --arrow: 12px; --box-gap: 13px; --box-x: 22px; --box-y: 17px; }
+  .pc-in { --t1: 25px; --head: 21px; --sub: calc(var(--head) * 0.82); --lab-min: 8.5px; --list: 12.5px; --rule-gap: 27px; --deliv-gap: 38px; --arrow: 12px; --box-gap: 13px; --box-x: 22px; --box-y: 17px; }
 }
 
 /* Phones only (windows under 768px): the subtitle is 17px; each name sits on
@@ -1831,7 +1828,7 @@ img[data-scroll-fade="in"] {
    split pages' narrow column on an iPad used to trip this and stack the names
    there too — Reid wants names beside roles everywhere but a phone. */
 @media (max-width: 767px) {
-  .pc-in { --t1: 20px; --head: 17px; --list: 12px; --lab: 13px; --rule-gap: 23px; --deliv-gap: 32px; --section-gap: 44px; --arrow: 10px; --pair-x: 22px; --box-gap: 12px; --box-x: 16px; }
+  .pc-in { --t1: 20px; --head: 17px; --list: 12px; --lab: 13px; --rule-gap: 23px; --deliv-gap: 32px; --arrow: 10px; --pair-x: 22px; --box-gap: 12px; --box-x: 16px; }
   .pc-in [data-tier="2"] { --lab: 11px; }
   /* The deliverables stack, one to a line, so they scan like a list. */
   .pc-deliv-list { line-height: 1.45; }
