@@ -183,6 +183,19 @@ export function ProjectCredits({
         if (lines.length < 2) continue; // one line: the box already fits
         v.style.width = `${Math.ceil(Math.max(...lines.map((r) => r.width))) + 1}px`;
       }
+      // The deliverables line is as wide as the list's widest row.
+      const deliv = el.querySelector<HTMLElement>(".pc-deliv");
+      if (deliv) {
+        const rects = [...deliv.querySelectorAll(".pc-deliv-item")].flatMap((item) => {
+          const range = document.createRange();
+          range.selectNodeContents(item);
+          return [...range.getClientRects()];
+        });
+        const list = getComputedStyle(deliv.querySelector(".pc-deliv-list")!);
+        const width = Math.max(...rects.map((r) => r.right)) - Math.min(...rects.map((r) => r.left));
+        // Each row ends in a letter's worth of tracking that isn't visible.
+        deliv.style.setProperty("--text-w", `${Math.round(width - parseFloat(list.letterSpacing))}px`);
+      }
     };
     fit();
     document.fonts?.ready.then(fit);

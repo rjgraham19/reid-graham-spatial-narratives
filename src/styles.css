@@ -1689,10 +1689,11 @@ img[data-scroll-fade="in"] {
 /* When a long list of names is short of room, the names wrap, not the role. */
 .pc-pair[data-tier="2"] > .pc-val { flex-shrink: 0; max-width: 100%; }
 
-/* Deliverables: the headings' type a step smaller, over a short line, no
-   wider than Reid's role tends to be, then the list in
-   the light, spaced capitals of the category tag above the project title. */
-.pc-deliv { --line-w: calc(var(--head) * 9.6); width: 100%; max-width: calc(var(--list) * 46); font-size: var(--list); text-align: center; }
+/* Deliverables: the headings' type a step smaller, then the list in spaced
+   capitals, held to a narrow measure so it stacks into one cluster. The line
+   is as wide as the list's widest row (--text-w, measured by ProjectCredits),
+   but always clears the heading and its arrow (Reid, Dec 27). */
+.pc-deliv { --line-w: max(var(--text-w, 0px), calc(var(--head) * 8)); width: 100%; max-width: calc(var(--list) * 29); font-size: var(--list); text-align: center; }
 .pc .pc-deliv-label {
   font-size: calc(var(--head) * 0.82);
   line-height: 1;
@@ -1709,7 +1710,7 @@ img[data-scroll-fade="in"] {
   margin: 0;
   /* left: balances the space after each row's last letter; bottom: keeps round letters from being cut off */
   padding: var(--rule-gap) 0 calc(0.2em + var(--open-gap)) 0.12em;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.7;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1825,8 +1826,9 @@ img[data-scroll-fade="in"] {
   .pc-in [data-tier="2"] { --lab: 12px; }
   .pc-deliv .pc-arrow { --arrow: 10px; }
   /* The deliverables stack, one to a line, so they scan like a list. */
-  .pc-deliv-list { line-height: 2; }
+  .pc-deliv-list { line-height: 1.45; }
   .pc-deliv-item { display: block; }
+  .pc-deliv-item ~ .pc-deliv-item { margin-top: 0.55em; } /* one too long for the screen still reads as one */
   .pc-deliv-dot { display: none; }
   .pc .pc-label { text-align: center; }
   .pc .pc-label br { display: none; }
