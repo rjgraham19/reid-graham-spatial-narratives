@@ -708,7 +708,7 @@ export const PROJECTS: Project[] = [
     mood: "concrete",
     weight: "right",
     description:
-      "A residential design inspired by W.G. Clark and Charles Menefee's Croffead House. The spatial layout explores the gradient between public and private space through portals of varying transparency, from solid concrete to translucent glass block to clear glass.",
+      "A residential design inspired by W.G. Clark and Charles Menefee's Croffead House. The design explores the threshold between public and private space in its spatial layout, utilizing portals of varying transparency, from solid concrete to translucent glass block to clear glass.",
     credits: [
       { role: "Architectural Designer", name: "Reid Graham", deliverables: "Renderings, 3D Model, Technical Drawings" },
       { role: "Academic Advisor", name: "Colin Garnett" },
