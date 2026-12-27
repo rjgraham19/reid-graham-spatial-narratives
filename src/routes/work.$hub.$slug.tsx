@@ -233,9 +233,9 @@ function RoleAndCollaborators({ project }: { project: Project }) {
    - "split": for tall portrait heroes (Reshuffling the Deck; later
      Townhouse / Staging Aesthetics). The photo holds the left of the
      screen, bleeding off the left and top edges, and the intro sits
-     beside it, left-aligned, its tags always starting at one fixed line
-     below the header (never centered on the photo: growing credits used to
-     push the title up under the header). Below `md` it
+     beside it, its lines centered on each other, with the credits
+     underneath, centered on the page. Positions: `.split-hero` in
+     styles.css. Below `md` it
      collapses to the same stacked, centered layout as "center".
 
    Keeps the site's type rules: all-caps title, caps subtitle and credits,
@@ -440,8 +440,7 @@ const introDescriptionType = `${introStatementBase} leading-[1.45]`;
    description, description → credits): 48 / 64 / 96px. */
 const introDescriptionGap = "mt-12 md:mt-16 lg:mt-24";
 
-const introColumn = (align: IntroAlign) =>
-  align === "center" ? "mx-auto max-w-6xl text-center" : "text-center md:text-left";
+const introColumn = "mx-auto max-w-6xl text-center";
 
 /* Width of an all-caps title in General Sans Semibold at the title's -0.03em
    tracking, in ems (see src/lib/title-metrics.ts). */
@@ -449,12 +448,12 @@ const titleEms = (text: string) => textEms(text);
 
 function IntroHeader({ project, panel, align }: { project: Project; panel: boolean; align: IntroAlign }) {
   return (
-    <div className={`intro-trial ${align === "center" ? "mx-auto text-center" : introColumn(align)}`}>
+    <div className="intro-trial mx-auto text-center">
       {project.tags && project.tags.length > 0 && (
         /* The site's standard glass pills, minus the `quiet` dimming so the
            label sits at full white. */
         <div
-          className={`mb-4 lg:mb-5 flex flex-wrap gap-2 justify-center animate-intro-tags motion-reduce:animate-none ${align === "split" ? "md:justify-start" : ""}`}
+          className="mb-4 lg:mb-5 flex flex-wrap gap-2 justify-center animate-intro-tags motion-reduce:animate-none"
         >
           {project.tags.map((t: ProjectTag) => (
             <Link
@@ -527,12 +526,10 @@ function IntroHeader({ project, panel, align }: { project: Project; panel: boole
    entrance (rules drawing, text fading up; see ProjectCredits). */
 function IntroBody({
   project,
-  align,
   description = project.description,
   credits = true,
 }: {
   project: Project;
-  align: IntroAlign;
   /** False on the split pages, which place the credits themselves. */
   credits?: boolean;
   /** Defaults to the project's description. The Exchange Facility passes
@@ -542,7 +539,7 @@ function IntroBody({
   return (
     <>
       <RevealBlock className="intro-trial">
-        <div className={introColumn(align)}>
+        <div className={introColumn}>
           <p
             data-design-id={designId.projectDescription(project.slug)}
             data-design-kind="text"
@@ -556,7 +553,7 @@ function IntroBody({
       </RevealBlock>
       {credits && (
         <div className={introDescriptionGap}>
-          <ProjectCredits project={project} align={align} />
+          <ProjectCredits project={project} align="center" />
         </div>
       )}
     </>
@@ -1028,7 +1025,6 @@ function ProjectPageInner() {
           <div className="order-3 px-6 md:px-12 lg:px-16 pt-12 md:pt-16 lg:pt-24 pb-14 md:pb-20">
             <IntroBody
               project={project}
-              align="center"
               description={
                 isExchange
                   ? splitAt(project.description, "The Exchange facility enables the systemic circulation")[0]
@@ -1428,12 +1424,19 @@ function ProjectPageInner() {
         <>
           <aside className="split-text px-6 md:px-0 pt-4">
             <IntroHeader project={project} panel={!!panel} align="split" />
-            <div className={introDescriptionGap}>
-              <IntroBody project={project} align="split" credits={false} />
-            </div>
+            {isTownhouse && (
+              <div className={`split-gap ${introDescriptionGap}`}>
+                <IntroBody project={project} credits={false} />
+              </div>
+            )}
           </aside>
+          {!isTownhouse && (
+            <div className={`split-description split-gap px-6 md:px-0 ${introDescriptionGap}`}>
+              <IntroBody project={project} credits={false} />
+            </div>
+          )}
           <div className={`split-credits px-6 md:px-0 pb-14 md:pb-16 ${introDescriptionGap}`}>
-            <ProjectCredits project={project} align="split" />
+            <ProjectCredits project={project} align="center" />
           </div>
         </>
       )}
@@ -2010,7 +2013,7 @@ function ProjectPageInner() {
                   <RevealBlock>
                     <p
                       data-design-kind="text"
-                      className={`${ASSET_GROUP_CLASS} body-statement mt-6 md:mt-8 font-display text-balance text-center`}
+                      className={`${ASSET_GROUP_CLASS} body-statement mt-6 md:mt-[45px] lg:mt-8 font-display text-balance text-center`}
                     >
                       {italicizeTitles(project.extendedDescription)}
                     </p>

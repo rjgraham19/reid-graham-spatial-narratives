@@ -1557,49 +1557,82 @@ img[data-scroll-fade="in"] {
 }
 
 /* Split heroes (Staging Aesthetics, Reshuffling the Deck, Townhouse): photo
-   beside the intro from md up; below that everything stacks and none of this
-   applies. The tags start at --split-top on all three, clear of the header
-   (81px deep), or of the close button inside the project window. The text is
-   placed from the top, never centred on the photo, so credits of any length
-   can't push the title up under the header (Reid, Dec 27).
-   The credits sit under the photo and text, centred on the page. */
+   beside the title from md up; below that everything stacks and none of this
+   applies (Reid, Dec 27).
+   Tablets: the tags + title + subtitle are centred on what the photo SHOWS,
+   not on the image file: --dark-top is the part of the photo's top that reads
+   as empty (black in the file, or behind the header). The description and
+   credits follow underneath, centred on the page (Townhouse's one-line
+   description stays beside its photo).
+   Monitors (1280px up): the description sits beside the photo too, and the
+   tags start on one shared line; see below. */
 @media (min-width: 768px) {
   .split-hero {
-    --split-top: 112px;
     --split-gutter: 48px;
+    --split-gap: 40px;
+    --photo-share: 0.5;
+    --photo-w: calc((100cqi - var(--split-gap)) * var(--photo-share));
+    --dark-top: 0px;
+    container-type: inline-size;
     display: grid;
-    grid-template: "photo text" auto "credits credits" auto / minmax(0, 9fr) minmax(0, 11fr);
-    column-gap: 40px;
+    grid-template: "photo text" auto "description description" auto "credits credits" auto / calc((100% - var(--split-gap)) * var(--photo-share)) minmax(0, 1fr);
+    column-gap: var(--split-gap);
     padding-right: var(--split-gutter);
   }
   .split-photo { grid-area: photo; }
-  .split-text { grid-area: text; padding-top: var(--split-top); }
+  .split-text { grid-area: text; align-self: center; padding-top: var(--dark-top); }
+  .split-description { grid-area: description; padding-left: var(--split-gutter); }
   .split-credits { grid-area: credits; padding-left: var(--split-gutter); }
-}
-@media (min-width: 1024px) {
-  .split-hero { --split-top: 136px; --split-gutter: 64px; column-gap: 64px; }
-}
-@media (min-width: 768px) {
-  .split-hero[data-panel] { --split-top: 96px; }
+
+  /* The top fifth of this file is black studio ceiling. */
+  [data-split="reshuffling-the-deck"] .split-text { --dark-top: calc(var(--photo-w) * 0.223); }
+  /* The sky behind the header. */
+  [data-split="townhouse"]:not([data-panel]) .split-text { --dark-top: 81px; }
 
   /* Staging: the photo is mostly black around the model, so it is laid out by
-     the model alone, its top level with the tags. The file keeps its own edges
-     (the margin trimming in SubjectImage cut off the blue glow and pressed
-     the model against the window) and runs 10% wider than its column, its
-     black right side passing under the gap. Margins: the empty bands above
-     and below the model, as a share of the column's width. */
-  [data-split="staging-aesthetics"] .split-photo { padding-top: var(--split-top); }
+     the model alone. The file keeps its own edges (the margin trimming in
+     SubjectImage cut off the blue glow and pressed the model against the
+     window) and runs 10% wider than its column, its black right side passing
+     under the gap. Margins: the empty bands above and below the model, as a
+     share of the column's width, so no hidden black adds to the spacing. */
+  [data-split="staging-aesthetics"] { padding-top: 136px; }
+  [data-split="staging-aesthetics"][data-panel] { padding-top: 96px; }
+  [data-split="staging-aesthetics"] .split-photo { align-self: center; }
   [data-split="staging-aesthetics"] .split-photo figure { margin-block: -20.1% -7.8% !important; }
   [data-split="staging-aesthetics"] .split-photo button { overflow: visible; background: none; }
   .split-hero[data-split="staging-aesthetics"] .optical-frame { width: 110%; max-width: none; aspect-ratio: var(--file-ratio); overflow: visible; }
   .split-hero[data-split="staging-aesthetics"] .optical-bitmap { width: 100%; left: 0; top: 0; }
 }
-/* Townhouse: a tall photo and short text, so with room the credits stay beside
-   it and the photo fills down to where the page turns white. */
+@media (min-width: 1024px) {
+  .split-hero { --split-gutter: 64px; --split-gap: 64px; }
+}
+/* Monitors. The start line is where the backdrop comes into view in the
+   Reshuffling the Deck photo (its top fifth is black), and all three pages
+   use that same line. */
 @media (min-width: 1280px) {
-  [data-split="townhouse"] { grid-template: "photo text" auto "photo credits" 1fr / minmax(0, 9fr) minmax(0, 11fr); }
-  [data-split="townhouse"] .split-credits { padding-left: 0; }
+  .split-hero {
+    --photo-share: 0.45;
+    grid-template-areas: "photo text" "photo description" "credits credits";
+    grid-template-rows: auto 1fr auto;
+  }
+  .split-hero[data-split] .split-text { --dark-top: max(112px, calc(var(--photo-w) * 0.223)); align-self: start; }
+  .split-description { padding-left: 0; }
+  .split-hero .split-gap { margin-top: 64px; }
+
+  /* The model is centred on the text beside it, tags to description. */
+  [data-split="staging-aesthetics"][data-split] { padding-top: 0; }
+  [data-split="staging-aesthetics"] .split-photo { padding-top: max(112px, calc(var(--photo-w) * 0.223)); }
+
+  /* Townhouse: a tall photo and short text, so the credits stay beside it
+     and the photo fills down to where the page turns white. */
+  [data-split="townhouse"] { grid-template-areas: "photo text" "photo credits"; grid-template-rows: auto 1fr; }
+  [data-split="townhouse"] .split-credits { padding-left: 0; margin-top: 64px; }
   [data-split="townhouse"] .split-photo :is(figure, button, img) { height: 100%; }
+}
+/* Smaller monitors: the description a step smaller, so it ends by the foot
+   of the photo. */
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  .split-description p { font-size: 20px; }
 }
 
 /* Intro trial (localhost mockups, see ProjectIntro in work.$hub.$slug.tsx):

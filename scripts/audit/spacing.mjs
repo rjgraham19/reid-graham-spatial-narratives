@@ -26,11 +26,11 @@ const measure = () => {
   const mid = (page.left + page.right) / 2;
   const items = [];
   const shown = (e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest("nav, header, footer, .fixed, [role=dialog]");
-  const add = (type, r, name) => r.width > 8 && r.height > 5 && items.push({ type, name, l: r.left, r: r.right, t: r.top + scrollY, b: r.bottom + scrollY });
+  const add = (type, r, name, hero = false) => r.width > 8 && r.height > 5 && items.push({ type, name, hero, l: r.left, r: r.right, t: r.top + scrollY, b: r.bottom + scrollY });
   for (const e of document.querySelectorAll("img, video, canvas, svg")) {
     const box = (e.closest(".optical-frame, button, .overflow-hidden") ?? e).getBoundingClientRect();
     const own = e.getBoundingClientRect();
-    if (shown(e) && own.width > 120) add("asset", own.width < box.width || own.height < box.height ? own : box, (e.alt || e.tagName).slice(0, 40));
+    if (shown(e) && own.width > 120) add("asset", own.width < box.width || own.height < box.height ? own : box, (e.alt || e.tagName).slice(0, 40), !!e.closest(".split-photo"));
   }
   for (const e of document.querySelectorAll("button, .asset-control, [class*=glass-button]")) if (shown(e) && !e.closest(".pc") && !e.querySelector("img, video, canvas, svg[viewBox][width=\"100%\"]")) add("control", (e.closest("[aria-label='Model views']") ?? e).getBoundingClientRect(), "controls");
   for (const e of document.querySelectorAll("p, h1, h2, figcaption, .pc-in > *")) {
@@ -52,7 +52,9 @@ const measure = () => {
   rows.forEach((row, n) => {
     const name = row.items[0].name;
     const off = (row.l + row.r) / 2 - mid;
-    if (Math.abs(off) >= 2 && Math.abs(off) <= 24 && row.items.some((i) => i.type !== "label")) out.push(`CENTRE ${off.toFixed(1)}px  "${name}"`);
+    // Side-by-side heroes bleed off the left edge on purpose.
+    const hero = row.items.some((i) => i.hero);
+    if (!hero && Math.abs(off) >= 2 && Math.abs(off) <= 24 && row.items.some((i) => i.type !== "label")) out.push(`CENTRE ${off.toFixed(1)}px  "${name}"`);
     const above = rows[n - 1], below = rows[n + 1];
     if (row.items.every((i) => i.type === "text") && above && below && [above, below].every((r) => r.items.some((i) => i.type !== "label"))) {
       const up = row.t - above.b, down = below.t - row.b, big = Math.max(up, down), small = Math.min(up, down);
