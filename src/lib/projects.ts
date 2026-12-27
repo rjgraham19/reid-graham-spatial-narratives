@@ -417,7 +417,7 @@ export const PROJECTS: Project[] = [
     weight: "right",
     credits: [
       { id: "director", role: "Director", name: "Helen Crowley" },
-      { id: "scenic-designer", role: "Scenic Designer", name: "Reid Graham", deliverables: "Technical Drawing, Scenic Painting, Concept Sketches" },
+      { id: "scenic-designer", role: "Scenic Designer", name: "Reid Graham", deliverables: "Technical Drawings, Scenic Painting, Concept Sketches" },
       { id: "technical-director", role: "Technical Director", name: "Michael Clack" },
     ],
     description: "A set design for Hart & Kaufman's Pulitzer Prize–winning comedy.",
