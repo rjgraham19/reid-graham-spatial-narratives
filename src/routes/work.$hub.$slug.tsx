@@ -1424,17 +1424,10 @@ function ProjectPageInner() {
         <>
           <aside className="split-text px-6 md:px-0 pt-4">
             <IntroHeader project={project} panel={!!panel} align="split" />
-            {isTownhouse && (
-              <div className={`split-gap ${introDescriptionGap}`}>
-                <IntroBody project={project} credits={false} />
-              </div>
-            )}
           </aside>
-          {!isTownhouse && (
-            <div className={`split-description split-gap px-6 md:px-0 ${introDescriptionGap}`}>
-              <IntroBody project={project} credits={false} />
-            </div>
-          )}
+          <div className={`split-description split-gap px-6 md:px-0 ${introDescriptionGap}`}>
+            <IntroBody project={project} credits={false} />
+          </div>
           <div className={`split-credits px-6 md:px-0 pb-14 md:pb-16 ${introDescriptionGap}`}>
             <ProjectCredits project={project} align="center" />
           </div>
@@ -2064,23 +2057,7 @@ function ProjectPageInner() {
       )}
 
       {/* Media gallery */}
-      {/* Townhouse — the longer passage sits under the 3D model, centered
-          on the page like Staging's under its video (Reid, Dec 27). The small
-          pull-up cancels the empty hint line under the view buttons, so the
-          passage has equal space above and below. */}
       {isTownhouse && <TownhouseViewer />}
-      {isTownhouse && project.extendedDescription && (
-        <section className="px-6 md:px-12 lg:px-16 -mt-2 md:-mt-[9px] pb-8 md:pb-10">
-          <RevealBlock>
-            <p
-              data-design-kind="text"
-              className={`${ASSET_GROUP_CLASS} body-statement font-display text-balance text-center`}
-            >
-              {italicizeTitles(project.extendedDescription)}
-            </p>
-          </RevealBlock>
-        </section>
-      )}
       {isLollapalooza && <LollaViewer />}
       {/* People Are Things — model study, production photos + blurb, then the drawing row. */}
       {isPeopleAreThings && <PeopleModelFrame />}

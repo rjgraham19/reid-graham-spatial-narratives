@@ -1562,8 +1562,7 @@ img[data-scroll-fade="in"] {
    Tablets: the tags + title + subtitle are centred on what the photo SHOWS,
    not on the image file: --dark-top is the part of the photo's top that reads
    as empty (black in the file, or behind the header). The description and
-   credits follow underneath, centred on the page (Townhouse's one-line
-   description stays beside its photo).
+   credits follow underneath, centred on the page.
    Monitors (1280px up): the description sits beside the photo too, and the
    tags start on one shared line; see below. */
 @media (min-width: 768px) {
@@ -1622,12 +1621,6 @@ img[data-scroll-fade="in"] {
   /* The model is centred on the text beside it, tags to description. */
   [data-split="staging-aesthetics"][data-split] { padding-top: 0; }
   [data-split="staging-aesthetics"] .split-photo { padding-top: max(112px, calc(var(--photo-w) * 0.223)); }
-
-  /* Townhouse: a tall photo and short text, so the credits stay beside it
-     and the photo fills down to where the page turns white. */
-  [data-split="townhouse"] { grid-template-areas: "photo text" "photo credits"; grid-template-rows: auto 1fr; }
-  [data-split="townhouse"] .split-credits { padding-left: 0; margin-top: 64px; }
-  [data-split="townhouse"] .split-photo :is(figure, button, img) { height: 100%; }
 }
 /* Smaller monitors: the description a step smaller, so it ends by the foot
    of the photo. */
