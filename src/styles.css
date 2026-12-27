@@ -1594,19 +1594,22 @@ img[data-scroll-fade="in"] {
    roles (Reid, Dec 23). */
 .pc-in {
   --t1: 30px; /* Reid's role */
-  --t2: calc(var(--head) * 0.91); /* collaborators' roles: exactly the COLLABORATORS heading's size */
+  --sub: calc(var(--head) * 0.75); /* DELIVERABLES and COLLABORATORS: one size */
+  --t2: var(--sub); /* collaborators' roles: exactly the COLLABORATORS heading's size */
   --head: 26px; /* MY ROLE / COLLABORATORS */
-  --list: 15px; /* the deliverables list: looks like the project description */
+  --list: 13px; /* the deliverables list: the size of the category tag */
   --lab: calc(var(--t1) * var(--cap) / (var(--lab-lh) + var(--cap)));
-  --lab-min: 9.5px;
+  --lab-min: 9px;
   --head-gap: 8px; /* heading → rule */
   --rule-gap: 30px; /* rule → what is under it */
   --deliv-gap: 42px; /* Reid's role → deliverables */
   --section-gap: 56px; /* MY ROLE → COLLABORATORS */
-  --open-gap: 18px; /* extra room under an open deliverables list; folds away with it */
   --pair-x: 36px; /* between collaborators in a row */
   --pair-y: 22px; /* between rows of them */
-  --arrow: 16px;
+  --arrow: 13px;
+  --box-gap: 14px; /* DELIVERABLES → its box */
+  --box-x: 26px; /* inside the box, at the sides */
+  --box-y: 19px; /* and above and below */
 }
 .pc-in [data-tier="2"] {
   --t1: var(--t2);
@@ -1626,8 +1629,13 @@ img[data-scroll-fade="in"] {
   text-box: trim-both cap alphabetic;
 }
 .pc .pc-cat { font-size: var(--head); white-space: nowrap; text-align: center; }
-/* COLLABORATORS sits between MY ROLE and DELIVERABLES (0.82) in size. */
-.pc .pc-cat.pc-toggle { font-size: var(--t2); }
+/* DELIVERABLES and COLLABORATORS match, a step under MY ROLE (Reid, Dec 27). */
+.pc .pc-toggle {
+  font-size: var(--sub);
+  line-height: 1;
+  letter-spacing: 0.11em; /* small condensed capitals need more air to match MY ROLE */
+  text-indent: 0.11em; /* balances the space after the last letter */
+}
 /* Small beside its role, so a little brighter and tighter-set than the headings. */
 .pc .pc-label { text-align: right; color: #b8b8b8; }
 .pc .pc-val {
@@ -1689,27 +1697,23 @@ img[data-scroll-fade="in"] {
 /* When a long list of names is short of room, the names wrap, not the role. */
 .pc-pair[data-tier="2"] > .pc-val { flex-shrink: 0; max-width: 100%; }
 
-/* Deliverables: the headings' type a step smaller, then the list in spaced
-   capitals, held to a narrow measure so it stacks into one cluster. The line
-   is as wide as the list's widest row (--text-w, measured by ProjectCredits),
-   but always clears the heading and its arrow (Reid, Dec 27). */
-.pc-deliv { --line-w: max(var(--text-w, 0px), calc(var(--head) * 8)); width: 100%; max-width: calc(var(--list) * 29); font-size: var(--list); text-align: center; }
-.pc .pc-deliv-label {
-  font-size: calc(var(--head) * 0.82);
-  line-height: 1;
-  letter-spacing: 0.11em; /* small condensed capitals need more air to match the headings */
-  text-indent: 0.11em; /* balances the space after the last letter */
-}
-.pc-deliv-line {
-  display: block;
-  width: min(100%, var(--line-w));
-  margin: calc(var(--head-gap) - 1px) auto 0;
-  border-top: 1px solid var(--rule);
+/* Deliverables: the heading, then the list in spaced capitals inside an
+   outline like the category tag's above the project title. The box hugs the
+   list's widest row (--text-w, measured by ProjectCredits). */
+.pc-deliv { --line-w: calc(var(--text-w, 240px) + 2 * var(--box-x) - 14px); width: 100%; max-width: calc(var(--list) * 40 + 2 * var(--box-x)); font-size: var(--list); text-align: center; }
+.pc-deliv-box {
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--box-gap) auto 0;
+  padding: var(--box-y) var(--box-x);
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 7px;
 }
 .pc-deliv-list {
+  width: var(--text-w, auto);
+  max-width: 100%;
   margin: 0;
-  /* left: balances the space after each row's last letter; bottom: keeps round letters from being cut off */
-  padding: var(--rule-gap) 0 calc(0.2em + var(--open-gap)) 0.12em;
+  padding-left: 0.12em; /* balances the space after each row's last letter */
   font-weight: 400;
   line-height: 1.7;
   letter-spacing: 0.12em;
@@ -1724,7 +1728,6 @@ img[data-scroll-fade="in"] {
   word-spacing: 1.1em;
   background: radial-gradient(circle at calc(50% - 0.06em) 50%, currentColor 0.8px, transparent 1.4px) no-repeat;
 }
-.pc-deliv .pc-arrow { --arrow: 13px; margin-left: 10px; }
 
 /* Headings that open and close (CreditsFold); both start open. The word stays centred over its line; the arrow hangs
    off its right side. Only the word and its arrow respond, not the line. */
@@ -1749,7 +1752,7 @@ img[data-scroll-fade="in"] {
   top: calc(50% - var(--arrow) / 2);
   width: var(--arrow);
   height: var(--arrow);
-  margin-left: 12px;
+  margin-left: 10px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -1791,6 +1794,7 @@ img[data-scroll-fade="in"] {
 }
 /* Over a short line the glow ends where the line does. */
 :is(.pc-deliv, .pc-group[data-solo]) .pc-toggle::after { inset-inline: calc((100% - var(--line-w)) / 2); }
+.pc-deliv .pc-toggle::after { bottom: calc(var(--box-gap) * -1 - 1px); } /* lights the top of the box */
 .pc-cat.pc-toggle::after { bottom: calc(var(--head-gap) * -1 - 1px); }
 @media (hover: hover) {
   .pc .pc-toggle:hover { color: #c6c6c6; }
@@ -1814,7 +1818,7 @@ img[data-scroll-fade="in"] {
 
 /* Tablets (768–1023px windows): the subtitle steps down to 21px. */
 @media (max-width: 1023px) {
-  .pc-in { --t1: 25px; --head: 21px; --list: 14.5px; --rule-gap: 27px; --deliv-gap: 38px; --section-gap: 50px; --open-gap: 16px; --arrow: 14px; }
+  .pc-in { --t1: 25px; --head: 21px; --sub: calc(var(--head) * 0.82); --lab-min: 8.5px; --list: 12.5px; --rule-gap: 27px; --deliv-gap: 38px; --section-gap: 50px; --arrow: 12px; --box-gap: 13px; --box-x: 22px; --box-y: 17px; }
 }
 
 /* Phones only (windows under 768px): the subtitle is 17px; each name sits on
@@ -1822,9 +1826,8 @@ img[data-scroll-fade="in"] {
    split pages' narrow column on an iPad used to trip this and stack the names
    there too — Reid wants names beside roles everywhere but a phone. */
 @media (max-width: 767px) {
-  .pc-in { --t1: 20px; --head: 17px; --list: 12px; --lab: 13px; --rule-gap: 23px; --deliv-gap: 32px; --section-gap: 44px; --open-gap: 12px; --arrow: 12px; --pair-x: 22px; }
-  .pc-in [data-tier="2"] { --lab: 12px; }
-  .pc-deliv .pc-arrow { --arrow: 10px; }
+  .pc-in { --t1: 20px; --head: 17px; --list: 12px; --lab: 13px; --rule-gap: 23px; --deliv-gap: 32px; --section-gap: 44px; --arrow: 10px; --pair-x: 22px; --box-gap: 12px; --box-x: 16px; }
+  .pc-in [data-tier="2"] { --lab: 11px; }
   /* The deliverables stack, one to a line, so they scan like a list. */
   .pc-deliv-list { line-height: 1.45; }
   .pc-deliv-item { display: block; }
@@ -1836,7 +1839,7 @@ img[data-scroll-fade="in"] {
 }
 /* Narrow phones: the list tightens slightly so each deliverable stays on one line. */
 @container (max-width: 465px) {
-  .pc-deliv { --list: clamp(11px, 100cqw / 24.5, 12px); max-width: calc(var(--list) * 24.5); }
+  .pc-deliv { --list: clamp(11px, (100cqw - 34px) / 24.5, 12px); max-width: 100%; }
 }
 
 /* Entrance, once, when the block scrolls into view (data-in): both labels

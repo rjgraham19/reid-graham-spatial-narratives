@@ -10,8 +10,9 @@ import type { Project } from "@/lib/projects";
  *       PRODUCTION DESIGNER + SCENIC PAINTER
  *
  *                 DELIVERABLES ⌃      (open at first)
- *            ───────────────────────
- *            3D RENDERINGS · MODELING
+ *          ┌──────────────────────────┐
+ *          │ RENDERINGS · 3D MODEL    │
+ *          └──────────────────────────┘
  *
  *                   COLLABORATORS ⌃    (open at first)
  *   ─────────────────────────────────────────────
@@ -78,25 +79,27 @@ function Name({ text }: { text: string }) {
 function Deliverables({ items }: { items: string[] }) {
   return (
     <div className="pc-deliv">
-      <CreditsFold label="Deliverables" labelClassName="pc-deliv-label" lineClassName="pc-deliv-line">
-        <p className="pc-deliv-list" role="list">
-          {items.map((item, i) => (
-            <Fragment key={item}>
-              {/* The dot is painted on this space, so it goes with the space
-                  when a line breaks here: no dot is left hanging. */}
-              {i > 0 && <span className="pc-deliv-dot"> </span>}
-              <span className="pc-deliv-item" role="listitem">
-                {item}
-              </span>
-            </Fragment>
-          ))}
-        </p>
+      <CreditsFold label="Deliverables" labelClassName="pc-deliv-label">
+        <div className="pc-deliv-box">
+          <p className="pc-deliv-list" role="list">
+            {items.map((item, i) => (
+              <Fragment key={item}>
+                {/* The dot is painted on this space, so it goes with the space
+                    when a line breaks here: no dot is left hanging. */}
+                {i > 0 && <span className="pc-deliv-dot"> </span>}
+                <span className="pc-deliv-item" role="listitem">
+                  {item}
+                </span>
+              </Fragment>
+            ))}
+          </p>
+        </div>
       </CreditsFold>
     </div>
   );
 }
 
-/** A credits heading over its line that opens and closes what is under it. Starts open. */
+/** A credits heading (over its line, if it has one) that opens and closes what is under it. Starts open. */
 function CreditsFold({
   label,
   labelClassName,
@@ -105,7 +108,7 @@ function CreditsFold({
 }: {
   label: string;
   labelClassName: string;
-  lineClassName: string;
+  lineClassName?: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(true);
@@ -124,7 +127,7 @@ function CreditsFold({
           <path d="M1.5 4.25 7 9.75l5.5-5.5" />
         </svg>
       </button>
-      <span className={lineClassName} aria-hidden />
+      {lineClassName && <span className={lineClassName} aria-hidden />}
       <div id={id} className="pc-fold" data-open={open || undefined}>
         <div className="pc-fold-clip">{children}</div>
       </div>
@@ -183,18 +186,18 @@ export function ProjectCredits({
         if (lines.length < 2) continue; // one line: the box already fits
         v.style.width = `${Math.ceil(Math.max(...lines.map((r) => r.width))) + 1}px`;
       }
-      // The deliverables line is as wide as the list's widest row.
+      // The deliverables box hugs the list's widest row.
       const deliv = el.querySelector<HTMLElement>(".pc-deliv");
       if (deliv) {
+        deliv.style.removeProperty("--text-w");
         const rects = [...deliv.querySelectorAll(".pc-deliv-item")].flatMap((item) => {
           const range = document.createRange();
           range.selectNodeContents(item);
           return [...range.getClientRects()];
         });
-        const list = getComputedStyle(deliv.querySelector(".pc-deliv-list")!);
         const width = Math.max(...rects.map((r) => r.right)) - Math.min(...rects.map((r) => r.left));
-        // Each row ends in a letter's worth of tracking that isn't visible.
-        deliv.style.setProperty("--text-w", `${Math.round(width - parseFloat(list.letterSpacing))}px`);
+        // 3px: the list's own left padding, plus rounding.
+        deliv.style.setProperty("--text-w", `${Math.ceil(width) + 3}px`);
       }
     };
     fit();
