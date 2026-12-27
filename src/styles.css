@@ -1701,13 +1701,13 @@ img[data-scroll-fade="in"] {
    outline like the category tag's above the project title. The box hugs the
    list's widest row (--text-w, measured by ProjectCredits): one line wherever
    the page has room, even rows where it doesn't.
-   Closed, COLLABORATORS follows as closely as Reid's role follows its line;
+   Closed, COLLABORATORS follows DELIVERABLES as closely as it follows the role;
    the rest of the section gap folds away with the box (Reid, Dec 27). */
-.pc-deliv { width: 100%; margin-bottom: calc(var(--rule-gap) - var(--section-gap)); font-size: var(--list); text-align: center; }
+.pc-deliv { width: 100%; margin-bottom: calc(var(--deliv-gap) - var(--section-gap)); font-size: var(--list); text-align: center; }
 .pc-deliv-box {
   width: fit-content;
   max-width: 100%;
-  margin: var(--box-gap) auto calc(var(--section-gap) - var(--rule-gap));
+  margin: var(--box-gap) auto calc(var(--section-gap) - var(--deliv-gap));
   padding: var(--box-y) var(--box-x);
   border: 1px solid rgb(255 255 255 / 0.25);
   border-radius: 7px;
