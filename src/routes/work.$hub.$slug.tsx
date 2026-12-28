@@ -2237,6 +2237,7 @@ function ProjectPageInner() {
                 aria-label={project.media[1].caption?.trim() || "Enlarge the set closeup"}
               >
                 <SubjectImage
+                  data-fit-screen /* this page keeps its own hand-set layout (Reid, Dec 27) */
                   data-design-id={designId.projectMedia(project.slug, project.media[1].id ?? "1")}
                   data-design-kind="image"
                   src={project.media[1].src} {...mediaDims(project.media[1].src)}
@@ -2298,15 +2299,13 @@ function ProjectPageInner() {
             </div>
           </div>
 
-          {/* The technical drawing, centred under the pair, smaller than the
-              photos and with clear space above it: its dimension lines start
-              right at the top of the artwork, so at 85% width and a 56px gap
-              it looked pressed against the kitchen photo (Reid, Dec 27). Its
-              display copy keeps a black margin of 58/1554 of its width over
-              the artwork (≈2.69% of the column at 72% width), so the visible
-              gap is 104px. */}
+          {/* The technical drawing, centred under the pair, with the same
+              56px of visible space above it as there is between the credits
+              and the pair. Its display copy keeps a black margin of 58/1554
+              of its width over the artwork (≈3.17% of the column at 85%
+              width), so the gap is 56px less that — exact at every width. */}
           {!project.media[3]?.hidden && (
-          <figure className="group mx-auto md:!mt-[calc(104px-2.69%)] md:w-[72%]">
+          <figure className="group mx-auto md:!mt-[calc(56px-3.17%)] md:w-[85%]">
             <button
               type="button"
               onClick={() => setLightbox(3)}

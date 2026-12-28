@@ -29,9 +29,10 @@ export function SubjectImage(props: ImgHTMLAttributes<HTMLImageElement>) {
   /* A drawing or cut-out on built-in black or white has no visible edge to
      line up, so it keeps the tighter 85% (Reid, Dec 27: those were placed by
      eye). `data-fill-width` lifts the height limit for one that should be
-     judged by its visible width instead. */
+     judged by its visible width instead; `data-fit-screen` keeps the 85% on a
+     photo whose page was composed around it. */
   const fill = 'data-fill-width' in props;
-  const tallest = fill ? 9999 : m && m.background !== 'none' ? 85 : 120;
+  const tallest = fill ? 9999 : 'data-fit-screen' in props ? 85 : m && m.background !== 'none' ? 85 : 120;
   const capped = (w: number, h: number): CSSProperties | undefined =>
     !half && /\bw-full\b/.test(c) && /\bh-auto\b/.test(c)
       ? { maxWidth: `min(${w}px, calc(${tallest}svh * ${w / h}))`, marginInline: 'auto' }
