@@ -713,12 +713,72 @@ img[data-scroll-fade="in"] {
     right: var(--panel-gutter);
   }
 
-  /* The project's own close, inside the window's upper-right corner. Inset
-     from the panel edges rather than the viewport, so it holds its corner at
-     any panel width. */
-  .project-overlay-scope .panel-close {
-    top: 106px;
-    right: calc(var(--panel-gutter) + 28px);
+  /* The project's own close, built onto the window's upper-right corner
+     without changing the window's shape (Reid, Dec 27). No tile: the mark sits
+     in the corner, equally far from both edges, on a soft shade that fades
+     into the picture. Only the mark itself responds: it takes the project's
+     colour and grows a little on hover, and dips when pressed. Nothing else
+     in the corner moves. No spin and no lit window edge: Reid tried both and
+     they pulled attention off the thing being clicked. */
+  .panel-close {
+    --inset: 28px; /* corner edges to the middle of the mark */
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    width: 64px;
+    height: 60px;
+    padding: 0;
+    border: 0;
+    border-top-right-radius: inherit;
+    background: none;
+    color: rgb(255 255 255 / 0.88);
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.28s ease;
+  }
+  .panel-close::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    pointer-events: none;
+    border-top-right-radius: inherit;
+  }
+  /* The shade, so the mark reads over any photo. It never changes. */
+  .panel-close::before {
+    width: 130px;
+    height: 120px;
+    background: radial-gradient(100% 100% at 100% 0,
+      rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.52) 30%, rgb(0 0 0 / 0.3) 52%, rgb(0 0 0 / 0.1) 76%, transparent);
+  }
+  .panel-close__mark {
+    position: absolute;
+    top: calc(var(--inset) - 7px);
+    right: calc(var(--inset) - 7px);
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    transition: transform 0.2s var(--ease-cinematic), color 0.2s ease;
+  }
+  .panel-close:is(:hover, :focus-visible) { color: #fff; }
+  .panel-close:is(:hover, :focus-visible) .panel-close__mark {
+    color: var(--accent-lift);
+    transform: scale(1.25);
+  }
+  /* A deep project colour is lifted, or the mark would sink into the shade. */
+  @supports (color: oklch(from red l c h)) {
+    .panel-close:is(:hover, :focus-visible) .panel-close__mark { color: oklch(from var(--overlay-accent) max(l, 0.74) c h); }
+  }
+  .panel-close:active .panel-close__mark { transform: scale(0.9); transition-duration: 0.08s; }
+  .panel-close:focus-visible .panel-close__mark { outline: 1px solid rgb(255 255 255 / 0.7); outline-offset: 5px; border-radius: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    .panel-close, .panel-close__mark { transition: none; }
   }
 
   /* Prev/Next: sit in the gutter itself — centred both vertically on the
@@ -1191,12 +1251,10 @@ img[data-scroll-fade="in"] {
   --sheen-strength: 46%;
 }
 
-/* The close (✕) controls that live inside a project's own scope — the inset
-   panel's corner close, and the image lightbox's close — light their sheen in
-   that project's accent on hover, the same as the hub-tag pill. `--accent-color`
-   is set on the panel/lightbox root from the project's `accentColor`; a project
-   with none falls back to the site accent. */
-.panel-close.glass-button--sheen,
+/* The image lightbox's close (✕) lights its sheen in that project's accent on
+   hover, the same as the hub-tag pill. `--accent-color` is set on the lightbox
+   root from the project's `accentColor`; a project with none falls back to the
+   site accent. */
 .lightbox-close.glass-button--sheen {
   --sheen-color: var(--accent-color, var(--color-accent));
   --sheen-strength: 44%;

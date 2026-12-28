@@ -3,7 +3,6 @@ import { useModalFocus } from '@/hooks/use-modal-focus';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { CloseMark, GlassButton, trackSheen } from "./glass-button";
 
 /**
  * How long the panel takes to fade out before unmounting.
@@ -312,27 +311,25 @@ export function ProjectPanel({
           onLoad={onFrameLoad}
           className="h-full w-full border-0"
         />
+        {/* The project's own close, built onto the window's upper-right
+            corner. It lives inside the window so it fades out with it. The only
+            control belonging to the project: the site header handles the rest.
+
+            Hidden while the frame's image viewer is up, so the viewer's own
+            close is unambiguously the one that dismisses the image. */}
+        {!viewerOpen && (
+          <button
+            type="button"
+            onClick={requestClose}
+            aria-label="Close project"
+            className="panel-close"
+          >
+            <svg className="panel-close__mark" viewBox="0 0 14 14" aria-hidden>
+              <path d="M1.5 1.5l11 11M12.5 1.5l-11 11" />
+            </svg>
+          </button>
+        )}
       </div>
-
-      {/* The project's own close, in the window's upper-right corner. The only
-          control belonging to the project — the site header outside the window
-          handles everything else, and PROJECTS there already goes back to the
-          feed, which is why the Back control is gone.
-
-          Hidden while the frame's image viewer is up, so the viewer's own
-          close is unambiguously the one that dismisses the image. */}
-      {!viewerOpen && (
-        <GlassButton
-          icon
-          sheen
-          onMouseMove={trackSheen}
-          onClick={requestClose}
-          aria-label="Close project"
-          className="panel-close absolute z-10"
-        >
-          <CloseMark />
-        </GlassButton>
-      )}
 
       {/* Shuffle to the previous/next project, screen edges rather than
           panel edges — they belong to browsing the feed, not to this one
