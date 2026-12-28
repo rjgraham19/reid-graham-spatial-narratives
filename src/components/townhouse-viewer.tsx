@@ -95,6 +95,7 @@ export function TownhouseViewer() {
       <AssetFrame
         label="Explore in 3D"
         aspect={4 / 3}
+        wideAspect={1.74}
         ariaLabel="Townhouse 3D model"
         reserveControls
         controls={

@@ -41,7 +41,7 @@ export function PeopleModelFrame() {
     <section className="px-6 md:px-12 lg:px-16 -mt-2 pb-8 md:-mt-14 md:pb-10" aria-label="Model study">
       <div className={ASSET_GROUP_CLASS}>
         <div
-          className="relative mx-auto w-full md:w-[min(100%,140svh)]"
+          className="relative mx-auto w-full md:w-[min(100%,175svh)]"
           style={height != null ? { height } : undefined}
         >
           {/* Until the viewer reports its height: hold the 2:1 model plus

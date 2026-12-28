@@ -1,4 +1,5 @@
 import { NavChevron } from "@/components/nav-chevron";
+import { useInkUnder } from "@/hooks/use-ink-under";
 import { useModalFocus } from '@/hooks/use-modal-focus';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -87,6 +88,10 @@ export function ProjectPanel({
    * of × marks on screen competing to be the one that dismisses the image.
    */
   const [viewerOpen, setViewerOpen] = useState(false);
+  /** The close mark is white, or black where the project page is light under it. */
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const markRef = useRef<HTMLButtonElement>(null);
+  const onLight = useInkUnder(markRef, frameRef);
   const observerRef = useRef<MutationObserver | null>(null);
   useEffect(() => () => observerRef.current?.disconnect(), []);
 
@@ -306,6 +311,7 @@ export function ProjectPanel({
             the page behind, and repeating them reads as a site within a site.
             The back link is all the navigation the panel needs. */}
         <iframe
+          ref={frameRef}
           src={`${url}?panel=1`}
           title={title}
           onLoad={onFrameLoad}
@@ -319,9 +325,11 @@ export function ProjectPanel({
             close is unambiguously the one that dismisses the image. */}
         {!viewerOpen && (
           <button
+            ref={markRef}
             type="button"
             onClick={requestClose}
             aria-label="Close project"
+            data-on-light={onLight || undefined}
             className="panel-close"
           >
             <svg className="panel-close__mark" viewBox="0 0 14 14" aria-hidden>

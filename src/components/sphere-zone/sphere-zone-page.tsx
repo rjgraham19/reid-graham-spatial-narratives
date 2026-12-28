@@ -383,29 +383,26 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
         </div>
       </section>
 
-      {/* The saved viewer. Edge to edge on phones; from tablet up it keeps the
-          page's side margins and is never wider than 2.25 times its height
-          (Reid, Dec 27: too much empty black either side of the model). */}
-      <section aria-label="Explore The Sphere Zone in 3D" className="pt-10 md:px-6 md:pt-14 lg:px-16">
+      {/* The saved viewer. Edge to edge on phones; from tablet up its edges
+          sit on the shared asset margins like everything below it (Reid, Dec 27). */}
+      <section aria-label="Explore The Sphere Zone in 3D" className="pt-10 md:px-12 md:pt-14 lg:px-16">
         <iframe
           ref={frameRef}
           srcDoc={mounted ? viewerDoc() : undefined}
           title="Interactive 3D model of The Sphere Zone"
           loading="eager"
           allow="fullscreen"
-          /* Shorter than the saved preview's 82svh (Reid, Dec 1: too much
-             black around the model, too long to scroll past). The viewer
-             frames the model to the frame's height and pulls back on narrow
-             frames, so a shorter frame trims the empty bands above and below
-             — and on phones makes the model itself larger. */
-          className="mx-auto block w-full border-0 bg-black h-[46svh] md:max-w-[calc(2.25*clamp(360px,46svh,520px))] min-h-[320px] max-h-[420px] md:min-h-0 md:max-h-none md:h-[clamp(360px,46svh,520px)]"
+          /* Phones: a short frame, so there's less black around the model and
+             less to scroll past (Reid, Dec 1). */
+          className="asset-group block border-0 bg-black h-[46svh] min-h-[320px] max-h-[420px] md:h-auto md:min-h-0 md:max-h-none md:aspect-[3/2] lg:aspect-[2.1]"
         />
       </section>
 
       {/* The two interiors side by side (same grid as Creative Direction),
           under the 3D viewer. Both open in the photo pop-up. */}
       <section aria-label="Event photography, interiors" className="pt-10 md:pt-14">
-        <div className="px-6 md:px-12 lg:px-16 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+        <div className="px-6 md:px-12 lg:px-16">
+        <div className="asset-group grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
           {PAIR.map((p, i) => (
             <button
               key={p.src}
@@ -423,6 +420,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
               />
             </button>
           ))}
+        </div>
         </div>
       </section>
 

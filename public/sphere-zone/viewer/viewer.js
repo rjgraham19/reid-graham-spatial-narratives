@@ -86,10 +86,10 @@ function go(id,opening=false){
  $('#view-title').textContent=v.title;$('#view-description').textContent=v.description;
  if(!reduced.matches) $('.caption').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});
  const aspect=$('#stage').clientWidth/$('#stage').clientHeight;
- const offset=id==='track'?circuitOffset(aspect):v.offset.clone().multiplyScalar(id==='zone'?Math.max(embedded?.74:1,(embedded?(innerWidth<700?1.25:1.35):1.05)/aspect):(innerWidth<700?(id==='lounge'?2.25:1.5):1)*(embedded&&innerWidth>=700&&(id==='stage'||id==='sphere')?.75:1));
+ const offset=id==='track'?circuitOffset(aspect):v.offset.clone().multiplyScalar(id==='zone'?Math.max(embedded?.74:1,(embedded?(innerWidth<=560?1.25:1.35):1.05)/aspect):(innerWidth<=560?(id==='lounge'?2.25:1.5):1)*(embedded&&innerWidth>560&&(id==='stage'||id==='sphere')?.75:1));
  motion={start:performance.now(),from:camera.position.clone(),targetFrom:controls.target.clone(),to:v.target.clone().add(offset),target:v.target.clone(),duration:reduced.matches?0:opening?2400:id==='lounge'?3850:2200};
  if(id==='lounge'&&!reduced.matches){
-  motion.kind='lounge';motion.front=offset;motion.rear=point(.62,-.65,.16).multiplyScalar(innerWidth<700?1.4:1);motion.sightline=point(-3.15,-14.4,.13);
+  motion.kind='lounge';motion.front=offset;motion.rear=point(.62,-.65,.16).multiplyScalar(innerWidth<=560?1.4:1);motion.sightline=point(-3.15,-14.4,.13);
  }
  $('#status').textContent='Drag to explore';
 }

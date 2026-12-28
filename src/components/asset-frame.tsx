@@ -6,14 +6,15 @@ import type { CSSProperties, ReactNode } from "react";
  *
  *   LABEL                          compact, thin, uppercase, 12px above
  *   ┌───────────────────┐ ┌──┐
- *   │       stage       │ │  │     thumbnail rail (galleries) or the same
- *   └───────────────────┘ └──┘     empty column (3D), so stages line up
+ *   │       stage       │ │  │     galleries: stage + thumbnail rail
+ *   └───────────────────┘ └──┘     3D viewers: the stage takes the whole width
  *        controls row              quiet, beneath the stage — never over it
  *          hint line               interaction instruction, space reserved
  *
- * The stage is capped at ~70% of the viewport tall and 1400px wide; desktop
- * keeps the whole thing to 90% of the content column. On phones the stage
- * takes the full width and any thumbnails drop beneath it.
+ * Outer edges always sit on the shared asset margins (`.asset-group`: full
+ * width on phones; 90% of the content column, at most 1400px, from md), so
+ * every asset with a visible edge lines up down the page (Reid, Dec 27).
+ * The one exception is a window so short that the stage wouldn't fit in it.
  */
 
 /** The category label above a stage ("Renderings", "Explore in 3D"). */
@@ -77,23 +78,18 @@ export const RAIL_LAYOUT_CLASS =
   "mx-auto grid grid-cols-1 [--rail-gap:0px] [--stage-max:calc(60svh*var(--stage-ratio))] [grid-template-areas:'label'_'stage'_'thumbs'_'nav'] " +
   "w-[min(100%,max(18rem,var(--stage-max)))] " +
   "sm:grid-cols-[minmax(0,1fr)_var(--rail)] sm:gap-x-[var(--rail-gap)] sm:[--rail-gap:8px] sm:[grid-template-areas:'label_.'_'stage_thumbs'_'nav_.'] " +
-  "sm:w-[min(100%,max(18rem,var(--gallery-max)))] " +
-  "md:[--stage-max:min(1400px,calc(70svh*var(--stage-ratio)))] md:w-[min(90%,max(18rem,var(--gallery-max)))]";
+  "sm:[--stage-max:calc(100svh*var(--stage-ratio))] sm:w-[min(100%,max(18rem,var(--gallery-max)))] " +
+  "md:w-[min(90%,1400px,max(18rem,var(--gallery-max)))]";
 
-/** A single centred stage at the same size a gallery's stage would get:
- *  the gallery's width (stage + rail + gap), with the rail's share split
- *  evenly either side instead of all on the right — so the stage sits on
- *  the page's centre line with equal margins. */
-const CENTRED_STAGE_CLASS =
-  "mx-auto grid grid-cols-1 [--rail-gap:0px] [--stage-max:calc(60svh*var(--stage-ratio))] [grid-template-areas:'label'_'stage'_'nav'] " +
-  "w-[min(100%,max(18rem,var(--stage-max)))] " +
-  "sm:[--rail-gap:8px] sm:grid-cols-[calc((var(--rail)+var(--rail-gap))/2)_minmax(0,1fr)_calc((var(--rail)+var(--rail-gap))/2)] sm:[grid-template-areas:'._label_.'_'._stage_.'_'._nav_.'] " +
-  "sm:w-[min(100%,max(18rem,var(--gallery-max)))] " +
-  "md:[--stage-max:min(1400px,calc(70svh*var(--stage-ratio)))] md:w-[min(90%,max(18rem,var(--gallery-max)))]";
+/** A single stage (3D viewers) on the shared asset margins. */
+const STAGE_FRAME_CLASS =
+  "mx-auto [--stage-ratio:var(--stage-base)] lg:[--stage-ratio:var(--stage-wide)] " +
+  "w-[min(100%,max(18rem,calc(100svh*var(--stage-ratio))))] md:w-[min(90%,1400px,max(18rem,calc(100svh*var(--stage-ratio))))]";
 
 export function AssetFrame({
   label,
   aspect,
+  wideAspect = aspect,
   accent = "var(--accent-color, var(--color-accent))",
   ariaLabel,
   controls,
@@ -104,6 +100,8 @@ export function AssetFrame({
   label: string;
   /** Width ÷ height of the stage. */
   aspect: number;
+  /** The same from 1024px up, where a squarer stage would be too tall. */
+  wideAspect?: number;
   accent?: string;
   ariaLabel?: string;
   /** Row under the stage. If it only appears later, set `reserveControls`
@@ -120,23 +118,19 @@ export function AssetFrame({
     <div
       role="region"
       aria-label={ariaLabel ?? label}
-      // Sized like a gallery with the standard six stage-shaped
-      // thumbnails, so a 3D stage comes out the same size as a gallery's
-      // image — but centred, with the rail's space split evenly each side.
-      className={CENTRED_STAGE_CLASS}
+      className={STAGE_FRAME_CLASS}
       style={{
         "--asset-accent": accent,
-        ...railLayoutVars({ stageAspect: aspect, thumbK: MIN_THUMBS / aspect, thumbCount: MIN_THUMBS }),
+        "--stage-base": aspect,
+        "--stage-wide": wideAspect,
       } as CSSProperties}
     >
-      <div className="[grid-area:label]">
-        <p className={ASSET_LABEL_CLASS}>{label}</p>
-      </div>
-      <div className="[grid-area:stage]">{children}</div>
+      <p className={ASSET_LABEL_CLASS}>{label}</p>
+      {children}
       {/* With `reserveControls`, the row's height is held even while there
           are no controls yet, so the hint can sit right under the stage
           and the page still doesn't move when the controls arrive. */}
-      <div className={`[grid-area:nav] ${reserveControls ? "min-h-16" : ""}`}>
+      <div className={reserveControls ? "min-h-16" : undefined}>
         {controls && <div className="mt-1 flex flex-wrap items-center justify-center">{controls}</div>}
         {hint !== undefined && <p className={`${controls ? "-mt-1" : "mt-2"} ${ASSET_HINT_CLASS}`}>{hint}</p>}
       </div>

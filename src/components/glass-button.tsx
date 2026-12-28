@@ -4,15 +4,17 @@ import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from "react";
  * Pointer tracker for the cursor sheen (`glassButton({ sheen: true })` /
  * `.glass-button--sheen`). Drop it on the element as `onMouseMove={trackSheen}`
  * and it writes the cursor position to `--mx` / `--my` as percentages, which
- * the `::after` highlight follows. Pure DOM writes — no state, no re-render —
+ * the `::after` highlight drifts towards (the easing is in styles.css). The
+ * position is pulled 40% towards the middle, so the glow leans to the side being
+ * touched instead of tracing the pointer exactly. Pure DOM writes — no state, no re-render —
  * and it no-ops harmlessly on coarse pointers, where the CSS falls back to a
  * static glow.
  */
 export function trackSheen(e: MouseEvent<HTMLElement>) {
   const el = e.currentTarget;
   const r = el.getBoundingClientRect();
-  el.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-  el.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+  el.style.setProperty("--mx", `${50 + ((e.clientX - r.left) / r.width - 0.5) * 60}%`);
+  el.style.setProperty("--my", `${50 + ((e.clientY - r.top) / r.height - 0.5) * 60}%`);
 }
 
 /**
