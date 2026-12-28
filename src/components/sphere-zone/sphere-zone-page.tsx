@@ -403,7 +403,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
       {/* Every other project at the foot of the page, as on every project
           page (Reid, Dec 8). In the panel the links open the project there. */}
       <ProjectIndexFooter panel={panel} />
-      {photo != null && <Closeup items={CLOSEUP_ITEMS} index={photo} onIndex={setPhoto} onClose={closePhoto} />}
+      {photo != null && <Closeup title={PROJECT.title} items={CLOSEUP_ITEMS} index={photo} onIndex={setPhoto} onClose={closePhoto} />}
     </div>
   );
 }

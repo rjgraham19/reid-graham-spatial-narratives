@@ -1,25 +1,24 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useReducedMotion } from "motion/react";
-import { BackChevron, glassButton, trackSheen } from "@/components/glass-button";
-import { CarouselNav } from "@/components/carousel-nav";
+import { BackChevron } from "@/components/glass-button";
+import { Chevron } from "@/components/carousel-nav";
 import { LightboxVideo } from "@/components/lightbox-video";
 import { useModalFocus } from "@/hooks/use-modal-focus";
 import { mediaDims } from "@/lib/media-dims";
 import { responsiveMedia } from "@/lib/responsive-media";
 
 /**
- * The image close-up, on every project page (Reid, Dec 27). A filmstrip
- * opened inside the project, not a separate black screen:
- *  - the current picture sits in the middle at full strength, with the edges
- *    of its neighbours dimmed either side. That is what says "there's more,
- *    swipe", and it makes pictures of different shapes sit together naturally;
- *  - everything you press stays put: "Back to Project" above the strip's left
- *    edge, arrows and dots beneath it. Only the pictures move;
- *  - the page stays behind it, blurred, under a glow in the project's colour;
- *    the site header stays above it;
- *  - only "Back to Project" or the space around the pictures closes it. The
- *    current picture never does; a neighbour brings itself to the middle;
+ * The image close-up, on every project page (Reid, Dec 27). A closer look
+ * inside the project, not somewhere else:
+ *  - a modest black card over the page, which stays recognisable around it.
+ *    Black, untinted: the drawings and cut-outs were made for it;
+ *  - the card's header says whose picture this is, and holds the way back;
+ *  - one picture at a time. The rest are small thumbnails underneath: there
+ *    if wanted, never competing with the page's own composition;
+ *  - the card is one size throughout, so nothing you press ever moves;
+ *  - "Back to Project" or anywhere outside the card closes it. The card
+ *    itself never does;
  *  - swipe on a phone or trackpad, or drag with a mouse.
  * A project's hero photo doesn't open from the page; it comes last here.
  * Sizes and colours: `.closeup` in styles.css.
@@ -32,12 +31,15 @@ export type CloseupItem = {
   aspect?: number;
   /** Anything that isn't a single picture (e.g. three photos side by side). */
   render?: () => ReactNode;
+  /** Picture for the thumbnail when `src` isn't one. */
+  thumb?: string;
 };
 
 const MAX_ZOOM = 5;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 export function Closeup({
+  title,
   items,
   index,
   onIndex,
@@ -45,6 +47,8 @@ export function Closeup({
   accent,
   zoomable = true,
 }: {
+  /** The project's name, shown in the card. */
+  title: string;
   items: CloseupItem[];
   index: number;
   onIndex: (index: number) => void;
@@ -81,7 +85,7 @@ export function Closeup({
     watchDrag: (_api, event) =>
       !zoomed.current &&
       !("touches" in event && event.touches.length > 1) &&
-      !(event.target instanceof Element && event.target.closest("[role='slider']")),
+      !(event.target instanceof Element && event.target.closest("[role='slider'], .closeup__thumbs")),
   });
   const latest = useRef({ index, onIndex });
   latest.current = { index, onIndex };
@@ -141,6 +145,18 @@ export function Closeup({
       api.off("pointerDown", down).off("pointerUp", up);
     };
   }, [api, step]);
+
+  /* Keep the current thumbnail in view, scrolling its own row only. */
+  const thumbs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = thumbs.current;
+    const el = row?.children[index] as HTMLElement | undefined;
+    if (!row || !el) return;
+    row.scrollTo({
+      left: el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2,
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  }, [index, reducedMotion]);
 
   /* Pictures load as they come near, and stay loaded. */
   const [near, setNear] = useState<Set<number>>(() => new Set());
@@ -239,6 +255,7 @@ export function Closeup({
       }
     };
     const onTouchMove = (e: TouchEvent) => {
+      if (e.target instanceof Element && e.target.closest(".closeup__thumbs")) return; // scrolls sideways
       if (e.cancelable) e.preventDefault();
       const t = e.touches;
       if (t.length === 2 && pinch) {
@@ -295,86 +312,85 @@ export function Closeup({
       style={
         {
           ...(accent ? { "--accent-color": accent } : {}),
-          "--gallery-accent": "var(--accent-color, var(--color-accent))",
           "--tallest": tallest,
         } as CSSProperties
       }
       onClick={onClose}
       onContextMenu={zoomable ? undefined : (e) => e.preventDefault()}
     >
-      <div className="closeup__top">
-        <button
-          type="button"
-          className={glassButton({ sheen: true, className: "text-button text-button--sized gap-2.5" })}
-          onMouseMove={trackSheen}
-          onClick={(e) => {
-            e.stopPropagation();
-            onClose();
-          }}
-        >
-          <BackChevron />
-          Back to Project
-        </button>
-      </div>
-      <div ref={viewport} className="closeup__viewport">
-        <div className="closeup__strip">
-          {items.map((it, i) => {
-            const active = i === index;
-            const load = near.has(i) || active;
-            return (
-              <div
-                key={i}
-                className="closeup__slide"
-                data-active={active ? "" : undefined}
-                aria-hidden={!active}
-                style={{ "--aspect": aspectOf(it) ?? 1.5 } as CSSProperties}
-              >
-                <div
-                  data-closeup-frame
-                  data-active={active ? "" : undefined}
-                  className="closeup__frame"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (!active) go(i);
-                  }}
-                >
-                  {!load ? null : it.type === "video" ? (
-                    active ? (
-                      <LightboxVideo src={it.src} zoom={zoom.scale} onSize={(w, h) => learn(it.src, w, h)} />
+      <div className="closeup__card" onClick={(e) => e.stopPropagation()}>
+        <div className="closeup__head">
+          <button type="button" className="closeup__back" onClick={onClose}>
+            <BackChevron />
+            Back to Project
+          </button>
+          <p className="closeup__title intro-subtitle">{title}</p>
+        </div>
+        <div ref={viewport} className="closeup__viewport">
+          <div className="closeup__strip">
+            {items.map((it, i) => {
+              const active = i === index;
+              return (
+                <div key={i} className="closeup__slide" data-active={active ? "" : undefined} aria-hidden={!active}>
+                  <div
+                    data-closeup-frame
+                    data-active={active ? "" : undefined}
+                    className="closeup__frame"
+                    style={{ "--aspect": aspectOf(it) ?? 1.5 } as CSSProperties}
+                  >
+                    {!near.has(i) && !active ? null : it.type === "video" ? (
+                      active && <LightboxVideo src={it.src} zoom={zoom.scale} onSize={(w, h) => learn(it.src, w, h)} />
+                    ) : it.render ? (
+                      <div className="closeup__zoom" style={active ? zoomStyle : undefined}>
+                        {it.render()}
+                      </div>
                     ) : (
-                      <video src={it.src} muted playsInline preload="metadata" className="h-full w-full object-contain" />
-                    )
-                  ) : it.render ? (
-                    <div className="closeup__zoom" style={active ? zoomStyle : undefined}>
-                      {it.render()}
-                    </div>
-                  ) : (
-                    <img
-                      src={it.src}
-                      {...responsiveMedia(it.src, "(min-width: 768px) 1080px, 200vw")}
-                      alt={it.label}
-                      draggable={false}
-                      decoding="async"
-                      onLoad={(e) => learn(it.src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
-                      className="closeup__zoom h-full w-full select-none object-contain"
-                      style={active ? zoomStyle : undefined}
-                    />
-                  )}
+                      <img
+                        src={it.src}
+                        {...responsiveMedia(it.src, "(min-width: 768px) 860px, 200vw")}
+                        alt={it.label}
+                        draggable={false}
+                        decoding="async"
+                        onLoad={(e) => learn(it.src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
+                        className="closeup__zoom h-full w-full select-none object-contain"
+                        style={active ? zoomStyle : undefined}
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
+        {count > 1 && (
+          <div className="closeup__nav">
+            <button type="button" className="closeup__arrow" aria-label="Previous image" onClick={() => step(-1)}>
+              <Chevron direction="left" />
+            </button>
+            <div ref={thumbs} className="closeup__thumbs" data-lenis-prevent>
+              {items.map((it, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className="closeup__thumb"
+                  aria-label={`Show ${it.label}`}
+                  aria-current={i === index ? "true" : undefined}
+                  onClick={() => go(i)}
+                >
+                  {it.type === "video" ? (
+                    <video src={`${it.src}#t=0.1`} muted playsInline preload="metadata" tabIndex={-1} />
+                  ) : (
+                    <img src={it.thumb ?? it.src} {...responsiveMedia(it.thumb ?? it.src, "90px")} alt="" draggable={false} decoding="async" />
+                  )}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="closeup__arrow" aria-label="Next image" onClick={() => step(1)}>
+              <Chevron direction="right" />
+            </button>
+          </div>
+        )}
       </div>
-      {count > 1 && (
-        <div className="closeup__nav" onClick={(e) => e.stopPropagation()}>
-          <CarouselNav labels={items.map((it) => it.label)} active={index} onGo={(i) => {
-              if (index === count - 1 && i === 0) step(1);
-              else if (index === 0 && i === count - 1 && count > 2) step(-1);
-              else go(i);
-            }} itemNoun="image" loop prominent />
-        </div>
-      )}
     </div>
   );
 }

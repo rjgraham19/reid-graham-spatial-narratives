@@ -148,7 +148,7 @@ export function PeopleDrawingStrip({ accent, hero }: { accent?: string; hero?: C
           /* The site's close-up, minus its zoom. Portalled to <body> because
              the drawings' container query wrapper would otherwise trap a fixed
              overlay inside it. */
-          <Closeup items={hero ? [...CLOSEUP_ITEMS, hero] : CLOSEUP_ITEMS} index={view} onIndex={setView} onClose={close} accent={accent} zoomable={false} />,
+          <Closeup title="People Are Things" items={hero ? [...CLOSEUP_ITEMS, hero] : CLOSEUP_ITEMS} index={view} onIndex={setView} onClose={close} accent={accent} zoomable={false} />,
           document.body,
         )}
     </section>

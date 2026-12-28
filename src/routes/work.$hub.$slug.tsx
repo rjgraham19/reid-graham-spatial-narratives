@@ -698,6 +698,7 @@ function ProjectPageInner() {
       return {
         ...item,
         aspect: EXCHANGE_MODELS_ASPECT * 1.03,
+        thumb: EXCHANGE_MODEL_PHOTOS[0].src,
         render: () => (
           <div className="flex h-full select-none items-end gap-3 md:gap-4">
             {EXCHANGE_MODEL_PHOTOS.map((photo, i) => (
@@ -2621,6 +2622,7 @@ function ProjectPageInner() {
           stays dark. See components/closeup.tsx. */}
       {lightbox != null && (
         <Closeup
+          title={project.title}
           items={closeupItems}
           index={closeupOrder.indexOf(lightbox)}
           onIndex={(i) => setLightbox(closeupOrder[i])}
