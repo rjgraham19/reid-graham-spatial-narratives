@@ -9,7 +9,8 @@ import { ASSET_LABEL_CLASS } from "@/components/asset-frame";
 import { textEms, longestWordEms } from "@/lib/title-metrics";
 import type { Project } from "@/lib/projects";
 import { Link } from "@tanstack/react-router";
-import { CloseMark, glassButton, trackSheen } from "@/components/glass-button";
+import { glassButton, trackSheen } from "@/components/glass-button";
+import { LightboxBar } from "@/components/lightbox-bar";
 import { ImageAutoSlider } from "@/components/ui/image-auto-slider";
 import { formatTag } from "@/components/discipline-filter-pills";
 import { sphereZoneViewerDoc } from "./viewer-doc";
@@ -96,7 +97,7 @@ const STRIP = [
 const PHOTOS = [...STRIP, ...PAIR];
 
 /* The photo pop-up — the same look as the project pages' own: fully black,
-   01 / 08 counter, glass close button, accent arrows. Esc closes; the arrow
+   Back to Project button, 01 / 08 counter, accent arrows. Esc closes; the arrow
    keys step through. */
 function PhotoLightbox({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (dir: 1 | -1) => void }) {
   useEffect(() => {
@@ -142,23 +143,7 @@ function PhotoLightbox({ index, onClose, onStep }: { index: number; onClose: () 
       aria-modal="true"
       aria-label="Photo viewer"
     >
-      <div className="flex items-center justify-between px-6 py-5">
-        <span className="text-[10px] tracking-[0.3em] uppercase text-foreground/70">
-          {String(index + 1).padStart(2, "0")} / {String(PHOTOS.length).padStart(2, "0")}
-        </span>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onClose();
-          }}
-          onMouseMove={trackSheen}
-          className={`lightbox-close ${glassButton({ touch: true, sheen: true })}`}
-          aria-label="Close"
-        >
-          <CloseMark />
-        </button>
-      </div>
+      <LightboxBar index={index} count={PHOTOS.length} onBack={onClose} />
       <div className="flex-1 relative flex items-center justify-center px-6 md:px-16 pb-6 group/lb overflow-hidden">
         <img
           key={photo.src}

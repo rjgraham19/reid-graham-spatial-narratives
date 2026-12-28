@@ -1238,11 +1238,11 @@ img[data-scroll-fade="in"] {
   --sheen-strength: 46%;
 }
 
-/* The image lightbox's close (✕) lights its sheen in that project's accent on
+/* An image close-up's Back to Project button lights in the project's accent on
    hover, the same as the hub-tag pill. `--accent-color` is set on the lightbox
    root from the project's `accentColor`; a project with none falls back to the
    site accent. */
-.lightbox-close.glass-button--sheen {
+.lightbox-back.glass-button--sheen {
   --sheen-color: var(--accent-color, var(--color-accent));
   --sheen-strength: 44%;
 }

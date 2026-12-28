@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Keyb
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { ASSET_GROUP_CLASS, ASSET_LABEL_CLASS } from "@/components/asset-frame";
-import { CloseMark, glassButton, trackSheen } from "@/components/glass-button";
+import { LightboxBar } from "@/components/lightbox-bar";
 import { useModalFocus } from "@/hooks/use-modal-focus";
 import "./people-drawing-strip.css";
 
@@ -187,8 +187,8 @@ export function PeopleDrawingStrip() {
 
       {open &&
         createPortal(
-          /* Same look as the site lightbox (opaque black, counter, glass
-             close button, side arrows), minus its zoom. Portalled to <body>
+          /* Same look as the site lightbox (opaque black, back button,
+             counter, side arrows), minus its zoom. Portalled to <body>
              because the drawings' container query wrapper would otherwise
              trap a fixed overlay inside it; `.intro-font` keeps the site
              type outside the page root. */
@@ -214,23 +214,7 @@ export function PeopleDrawingStrip() {
             onPointerCancel={() => (viewSwipe.current = null)}
             onContextMenu={(e) => e.preventDefault()}
           >
-            <div className="flex items-center justify-between px-6 py-5">
-              <span className="text-[10px] tracking-[0.3em] uppercase text-foreground/70">
-                {String(active + 1).padStart(2, "0")} / {String(N).padStart(2, "0")}
-              </span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  close();
-                }}
-                onMouseMove={trackSheen}
-                className={`lightbox-close ${glassButton({ touch: true, sheen: true })}`}
-                aria-label="Close"
-              >
-                <CloseMark />
-              </button>
-            </div>
+            <LightboxBar index={active} count={N} onBack={close} />
             <div className="group/lb relative flex flex-1 items-center justify-center overflow-hidden px-6 pb-6 md:px-16">
               {/* Same cross-fade + slide as the site lightbox. */}
               <AnimatePresence mode="wait" initial={false}>

@@ -9,7 +9,8 @@ import { SiteNav } from "@/components/site-nav";
 import { RecordPlayerViewer } from "@/components/record-player-viewer";
 import { AnimatedHeading, RevealBlock, RevealPaceProvider } from "@/components/animated-text";
 import { useScrollImageFade } from "@/hooks/use-scroll-image-fade";
-import { BackChevron, CloseMark, glassButton, trackSheen } from "@/components/glass-button";
+import { BackChevron, glassButton, trackSheen } from "@/components/glass-button";
+import { LightboxBar } from "@/components/lightbox-bar";
 import { formatTag } from "@/components/discipline-filter-pills";
 import { LightboxVideo } from "@/components/lightbox-video";
 import { SwipeGallery } from "@/components/swipe-gallery";
@@ -2683,7 +2684,7 @@ function ProjectPageInner() {
              ghost text and shapes over the enlarged photo. An image opened
              full-screen should show nothing but that image.
              z-[200]: above the site nav (z-[110]), which otherwise covered
-             the counter and close button (fixed Dec 18 2026; matches the
+             the counter and back button (fixed Dec 18 2026; matches the
              Sphere Zone and People Are Things viewers). */
           className="fixed inset-0 z-[200] bg-black flex flex-col cursor-zoom-out animate-fade-in-fast"
           style={project.accentColor ? ({ "--accent-color": project.accentColor } as React.CSSProperties) : undefined}
@@ -2691,23 +2692,7 @@ function ProjectPageInner() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="flex items-center justify-between px-6 py-5">
-            <span className="text-[10px] tracking-[0.3em] uppercase text-foreground/70">
-              {String(lightbox + 1).padStart(2, "0")} / {String(lightboxMedia.length).padStart(2, "0")}
-            </span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                close();
-              }}
-              onMouseMove={trackSheen}
-              className={`lightbox-close ${glassButton({ touch: true, sheen: true })}`}
-              aria-label="Close"
-            >
-              <CloseMark />
-            </button>
-          </div>
+          <LightboxBar index={lightbox} count={lightboxMedia.length} onBack={close} />
 
           <div
             className="flex-1 relative flex items-center justify-center px-6 md:px-16 pb-6 group/lb overflow-hidden"
@@ -2727,7 +2712,7 @@ function ProjectPageInner() {
                 /* Enlarged video: gains a minimal, auto-hiding play/pause +
                    scrub bar here — the one place a project video is a player
                    rather than a moving image. Clicking it toggles play/pause,
-                   so closing is via the ✕ or the dark margin. */
+                   so closing is via Back to Project or the dark margin. */
                 <motion.div
                   key={lightbox}
                   initial={{ opacity: 0, x: lightboxDirection * 32 }}
