@@ -313,6 +313,10 @@ const PAIR_ASPECT: Record<string, string> = {
   "media-mt3imc31-91zcc": "aspect-[1.36] object-cover",
 };
 
+/* True West's photo and renders, and the lines written over and under them,
+   share these columns, so each line centres on its picture. */
+const TRUE_WEST_COLUMNS = "grid grid-cols-1 md:grid-cols-[55fr_45fr] md:gap-x-4";
+
 /* Exchange's two closing drawings (1.545:1 and 1.778:1) side by side, whole
    and at one shared height: each takes its own share of the row, so the
    outer edges stay on the margins. Stacked on phones. */
@@ -1864,9 +1868,14 @@ function ProjectPageInner() {
             <blockquote
               data-design-id={designId.projectPullQuote(project.slug)}
               data-design-kind="text"
-              className={`${ASSET_GROUP_CLASS} body-statement font-display text-balance`}
+              className={`${ASSET_GROUP_CLASS} body-statement font-display text-balance ${isTrueWest ? TRUE_WEST_COLUMNS : ""}`}
             >
-              {italicizeTitles(project.pullQuote)}
+              {isTrueWest ? (
+                /* Centred over the photo right below it. */
+                <span className="block md:text-center">{italicizeTitles(project.pullQuote)}</span>
+              ) : (
+                italicizeTitles(project.pullQuote)
+              )}
             </blockquote>
           </RevealBlock>
         </section>
@@ -1876,7 +1885,7 @@ function ProjectPageInner() {
       {isTrueWest && (
         <>
           <section className="px-6 md:px-12 lg:px-16 pt-3 md:pt-4 pb-6 md:pb-8">
-            <div className={`${ASSET_GROUP_CLASS} grid grid-cols-1 md:grid-cols-[55fr_45fr] gap-3 md:gap-4`}>
+            <div className={`${ASSET_GROUP_CLASS} ${TRUE_WEST_COLUMNS} gap-3`}>
               <figure className="group h-full animate-slide-from-left">
                 <button
                   type="button"
@@ -1937,18 +1946,16 @@ function ProjectPageInner() {
 
           <section className="px-6 md:px-12 lg:px-16 pt-4 md:pt-6 pb-8 md:pb-10">
             {project.dualityLines && (
-              /* The two worlds, each above its own half of the groundplan:
-                 Suburbia (dualityLines[1]) starts where the left Pantone
-                 swatch starts, Wild West (dualityLines[0]) where the right
-                 one does — 0% and 951/2048 = 46.4355% of the drawing, per
-                 true-west-groundplan.css. Same box as the drawing below, so
-                 the percentages line up at every width. Stacked on phones. */
-              /* Wild West sits in the next row, so it starts on the line
-                 right after Suburbia's last line ("…greenery.") — wherever
-                 that wraps — while keeping its rightward start. */
-              <div className={`${ASSET_GROUP_CLASS} mb-6 md:mb-8 grid grid-cols-1 gap-3 md:grid-cols-[46.4355%_1fr] md:gap-0`}>
-                <p className="body-statement font-display text-pretty md:col-start-1 md:row-start-1 md:pr-[6%]">{italicizeTitles(project.dualityLines[1])}</p>
-                <p className="body-statement font-display text-pretty md:col-start-2 md:row-start-2 md:pr-[6%]">{italicizeTitles(project.dualityLines[0])}</p>
+              /* The two worlds, each centred under its own picture above, on
+                 the same columns: Suburbia (dualityLines[1]) under the set
+                 photo, Wild West (dualityLines[0]) under the renders (Reid,
+                 Dec 27). Wild West sits in the next row, so it starts on the
+                 line right after Suburbia's last. Suburbia is held to 80% of
+                 its column so it keeps wrapping to the same number of lines.
+                 Stacked on phones. */
+              <div className={`${ASSET_GROUP_CLASS} ${TRUE_WEST_COLUMNS} mb-6 md:mb-8 gap-3 md:gap-y-0`}>
+                <p className="body-statement font-display text-pretty md:text-balance md:text-center md:col-start-1 md:row-start-1 md:mx-auto md:w-[80%]">{italicizeTitles(project.dualityLines[1])}</p>
+                <p className="body-statement font-display text-pretty md:text-balance md:text-center md:col-start-2 md:row-start-2">{italicizeTitles(project.dualityLines[0])}</p>
               </div>
             )}
             <button
