@@ -24,6 +24,10 @@ const clamp =(value: number) => Math.max(0, Math.min(100, value));
 function DayNightComparison({ active }: { active: boolean }) {
   const [position, setPosition] = useState(INITIAL_SLIDER_POSITION);
   const frame = useRef<HTMLDivElement>(null);
+  /* The handle's centre, held a little in from either edge. */
+  const handleX = `clamp(22px, ${position}%, calc(100% - 22px))`;
+  /* Focus from a click or drag shows nothing; only keyboard focus gets a ring. */
+  const [grabbed, setGrabbed] = useState(false);
   const scrub = (clientX: number) => {
     const rect = frame.current?.getBoundingClientRect();
     if (rect) setPosition(clamp(((clientX - rect.left) / rect.width) * 100));
@@ -41,7 +45,17 @@ function DayNightComparison({ active }: { active: boolean }) {
         <span>Day</span>
         <span>Night</span>
       </div>
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-white/85" style={{ left: `${position}%` }} />
+      {/* The divider, cut away where the handle's circle sits. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          maskImage: `radial-gradient(circle at ${handleX} 50%, transparent 19.5px, #000 20px)`,
+          WebkitMaskImage: `radial-gradient(circle at ${handleX} 50%, transparent 19.5px, #000 20px)`,
+        }}
+      >
+        <span className="absolute inset-y-0 w-px -translate-x-1/2 bg-white/85" style={{ left: `${position}%` }} />
+      </div>
 
       <div
         role="slider"
@@ -53,11 +67,14 @@ function DayNightComparison({ active }: { active: boolean }) {
         aria-orientation="horizontal"
         tabIndex={active ? 0 : -1}
         data-gallery-nodrag
-        className="group absolute top-1/2 z-[5] flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-pan-y items-center justify-center focus-visible:outline-none"
-        style={{ left: `clamp(22px, ${position}%, calc(100% - 22px))` }}
+        className="group absolute top-1/2 z-[5] flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-pan-y items-center justify-center"
+        /* Inline, or the site-wide focus outline draws a white square here. */
+        style={{ left: handleX, outline: "none" }}
+        onBlur={() => setGrabbed(false)}
         onPointerDown={(event) => {
           if (!event.isPrimary || event.button !== 0) return;
           event.preventDefault();
+          setGrabbed(true);
           event.currentTarget.setPointerCapture(event.pointerId);
           event.currentTarget.focus({ preventScroll: true });
         }}
@@ -74,13 +91,14 @@ function DayNightComparison({ active }: { active: boolean }) {
               : ["ArrowLeft", "ArrowDown"].includes(event.key) ? position - step : null;
           if (next === null) return;
           event.preventDefault();
+          setGrabbed(false);
           setPosition(clamp(next));
         }}
       >
         {/* Same circle and the same stemless chevrons as every other arrow
             on the site, back to back (Reid, Dec 27). Not two vertical bars:
             in a circle that reads as pause. */}
-        <span aria-hidden className="nav-arrow h-10 w-10 text-white shadow-lg group-focus-visible:ring-2 group-focus-visible:ring-[#E20074] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-black">
+        <span aria-hidden className={`nav-arrow h-10 w-10 text-white shadow-lg ${grabbed ? "" : "group-focus-visible:ring-1 group-focus-visible:ring-white/80"}`}>
           <svg viewBox="0 0 20 12" width="20" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M7 1.5 3 6l4 4.5M13 1.5 17 6l-4 4.5" />
           </svg>

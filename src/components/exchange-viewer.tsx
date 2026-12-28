@@ -129,6 +129,8 @@ export function ExchangeViewer({
     controls.current?.select(id);
   };
 
+  /* Everything laid over the model sits on the shared asset margins, like the
+     images below (Reid, Dec 27). */
   const zoneText = ZONES.find((z) => z.id === view);
 
   return (
@@ -174,6 +176,7 @@ export function ExchangeViewer({
             ready ? "" : "opacity-50"
           }`}
         >
+          <div className="asset-group">
           <p className={`${ASSET_LABEL_CLASS} !text-white/80`}>
             Explore in 3D
           </p>
@@ -198,19 +201,22 @@ export function ExchangeViewer({
               </button>
             ))}
           </div>
+          </div>
         </div>
         )}
 
+        <div className="pointer-events-none absolute inset-0 px-6 md:px-12 lg:px-16">
+        <div className="asset-group relative h-full">
         {!ready && !error && (
           <p
             role="status"
-            className="pointer-events-none absolute bottom-6 right-6 text-xs uppercase tracking-[0.18em] text-white/60"
+            className="pointer-events-none absolute bottom-6 right-0 text-xs uppercase tracking-[0.18em] text-white/60"
           >
             Loading the facility…
           </p>
         )}
         {error && (
-          <div className="absolute bottom-4 right-4 flex items-center gap-3 rounded bg-black/60 px-3 py-2 text-xs uppercase tracking-[0.14em] text-white/75 backdrop-blur-sm">
+          <div className="pointer-events-auto absolute bottom-4 right-0 flex items-center gap-3 rounded bg-black/60 px-3 py-2 text-xs uppercase tracking-[0.14em] text-white/75 backdrop-blur-sm">
             <span role="status">3D view unavailable</span>
             <button
               type="button"
@@ -229,7 +235,7 @@ export function ExchangeViewer({
             without covering the model, so it drops to a plain block under
             the canvas instead (still inside this same component). */}
         {ready && zoneText?.text && (
-          <div className="hidden lg:block absolute right-6 top-1/2 max-w-xs -translate-y-1/2 rounded-md bg-black/50 p-4 backdrop-blur-sm">
+          <div className="pointer-events-auto hidden lg:block absolute -right-4 top-1/2 max-w-xs -translate-y-1/2 rounded-md bg-black/50 p-4 backdrop-blur-sm">
             <h3 className="font-display text-xl mb-1">{zoneText.label}</h3>
             <p className={`mb-2 !mt-0 !text-left ${ASSET_CAPTION_CLASS} !text-white/55`}>
               {zoneText.subtitle}
@@ -242,7 +248,7 @@ export function ExchangeViewer({
             itself rather than living in its own section below — bottom-left
             so it never fights the zone nav's scrim at the top. */}
         {view === "overall" && (
-          <div className="hidden lg:block absolute left-6 bottom-6 max-w-sm rounded-md bg-black/50 p-4 backdrop-blur-sm">
+          <div className="pointer-events-auto hidden lg:block absolute -left-4 bottom-2 max-w-sm rounded-md bg-black/50 p-4 backdrop-blur-sm">
             <p className={`${ASSET_BLURB_CLASS} text-white`}>
               {description}
             </p>
@@ -252,7 +258,7 @@ export function ExchangeViewer({
         {/* Floating zoom / reset puck — small, translucent, recedes until
             hovered so it never competes with the model itself. */}
         {ready && (
-          <div className="absolute bottom-4 right-4">
+          <div className="pointer-events-auto absolute bottom-4 right-0">
             <ModelZoomControls
               onZoomIn={() => controls.current?.zoomIn()}
               onZoomOut={() => controls.current?.zoomOut()}
@@ -260,22 +266,26 @@ export function ExchangeViewer({
             />
           </div>
         )}
+        </div>
+        </div>
       </div>
 
       {/* Zone copy for anything below lg, below the canvas but still inside
           this component. */}
       {ready && zoneText?.text && (
         <div className="lg:hidden mt-4 px-6 md:px-12 lg:px-16">
+          <div className="asset-group">
           <h3 className="font-display text-xl mb-1">{zoneText.label}</h3>
           <p className={`mb-2 !mt-0 !text-left ${ASSET_CAPTION_CLASS}`}>
             {zoneText.subtitle}
           </p>
           <p className={ASSET_BLURB_CLASS}>{zoneText.text}</p>
+          </div>
         </div>
       )}
       {view === "overall" && (
         <div className="lg:hidden mt-4 px-6 md:px-12 lg:px-16">
-          <p className={ASSET_BLURB_CLASS}>
+          <p className={`asset-group ${ASSET_BLURB_CLASS}`}>
             {description}
           </p>
         </div>

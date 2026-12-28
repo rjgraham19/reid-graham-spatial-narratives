@@ -1488,36 +1488,42 @@ function ProjectPageInner() {
       {isTab && (
         <section className="px-6 md:px-12 lg:px-16 pt-2 md:pt-4 pb-4 md:pb-6">
           {/* A straight half-and-half split: the closeup animation fills the
-              left, the longer Bosch/marketing passage beside it. That passage
+              left half (just under half the page), the longer Bosch/
+              marketing passage holds the right half on its own — the text
+              column is a fixed half, not sized off the video. That passage
               used to be the back half of the top-of-page description; it's
               its own field now (extendedDescription) so it can sit here,
               beside the imagery it actually explains, without also being
               duplicated in the short intro above. */}
-          {/* The animation is a tall portrait (1358×2066). Its left edge sits
-              on the shared asset margin — it's the edge you see against the
-              black (Reid, Dec 27) — and it stands about 70% of the viewport
-              high (46svh wide × 1.52). The passage fills the rest of the row
-              and sits on its bottom edge. No hover zoom: scaling a video
-              inside its clipped frame made the edges shimmer. */}
-          <div className={`${ASSET_GROUP_CLASS} md:grid md:grid-cols-[min(46svh,42%)_1fr] md:gap-10 lg:gap-16 md:items-end`}>
+          {/* The animation is a tall portrait (1358×2066); at a full half
+              column it ran a whole screen tall. Its width is capped so it
+              stands about 55% of the viewport high (36svh wide × 1.52), and
+              the passage beside it sits on its bottom edge — it describes
+              the marketing materials the animation ends on. The two share the
+              row half-and-half, meeting at the centre: the video pushed to the right
+              of its half and the passage kept to 3–4 lines in the other, so wide screens
+              don't leave it pinned to the left with empty space beside. */}
+          <div className={`${ASSET_GROUP_CLASS} md:grid md:grid-cols-2 md:gap-10 lg:gap-16 md:items-end`}>
             <figure className="group">
               <button
                 type="button"
                 onClick={() => setLightbox(1)}
-                className="mx-auto block w-full max-w-[min(100%,46svh)] overflow-hidden bg-secondary md:max-w-none"
+                className="mx-auto md:mr-0 block w-full max-w-[min(100%,36svh)] overflow-hidden bg-secondary"
                 aria-label="Enlarge TaB closeup animation"
               >
                 <InViewVideo
                   src="/tab-closeup-animation.mp4"
                   playOnce
-                  className="block w-full h-auto"
+                  /* No hover zoom: scaling a video in its clipped frame made
+                     the edges shake. */
+                  className="w-full h-auto object-cover"
                 />
               </button>
             </figure>
 
             <div className="mt-6 md:mt-0">
               <RevealBlock>
-                <p className="body-statement font-display font-light text-xl md:text-3xl leading-snug tracking-tight text-balance">
+                <p className="body-statement md:max-w-[42rem] font-display font-light text-xl md:text-3xl leading-snug tracking-tight text-balance">
                   {italicizeTitles(project.extendedDescription)}
                 </p>
               </RevealBlock>

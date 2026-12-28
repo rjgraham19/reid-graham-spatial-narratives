@@ -105,17 +105,23 @@ export function createExchangeScene(host: HTMLDivElement) {
     // under it. Project every visible piece (the faint ground plane aside)
     // onto the view, then aim at the middle of that and fit it with an
     // even margin all round.
-    if (!isolated) {
+    // On desktop the copy and controls sit over the canvas, on the shared asset
+    // margins, so the model is fitted to the space they leave (Reid, Dec 27):
+    // right of the description for the whole facility, left of the zone text
+    // and under the buttons for a single zone.
+    const { width: hostW, height: hostH } = host.getBoundingClientRect();
+    const overlaid = hostW >= 1024;
+    if (!isolated || overlaid) {
       const zAxis = direction.clone();
       const xAxis = new THREE.Vector3(0, 1, 0).cross(zAxis).normalize();
       const yAxis = zAxis.clone().cross(xAxis);
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       const corner = new THREE.Vector3();
       for (const item of meshes) {
-        if (item.zone === "ground") continue;
+        if (item.zone === "ground" || (isolated && item.zone !== view)) continue;
         // Measured at rest — a piece may still be pulled out from a
         // single-zone view that this selection is about to undo.
-        const b = new THREE.Box3().setFromObject(item.mesh).translate(item.base.clone().sub(item.mesh.position));
+        const b = new THREE.Box3().setFromObject(item.mesh).translate(item.base.clone().add(offset).sub(item.mesh.position));
         for (let i = 0; i < 8; i++) {
           corner.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(target);
           const px = corner.dot(xAxis), py = corner.dot(yAxis);
@@ -129,6 +135,16 @@ export function createExchangeScene(host: HTMLDivElement) {
         const a = width && height ? width / height : 16 / 9;
         const halfW = (x1 - x0) / 2, halfH = (y1 - y0) / 2;
         nextSpan = Math.max(halfW / Math.max(a, 1), halfH * Math.min(a, 1)) * 1.1;
+        if (overlaid) {
+          const content = hostW - 128, margin = (hostW - Math.min(1400, content * 0.9)) / 2;
+          const free = isolated
+            ? { l: margin, r: hostW - margin - 350, t: 150, b: hostH - 40 }
+            : { l: margin + 310, r: hostW - margin, t: 40, b: hostH - 40 };
+          const perPx = Math.max((2 * halfW) / (free.r - free.l), (2 * halfH) / (free.b - free.t));
+          nextSpan = (perPx * hostH) / 2;
+          target.addScaledVector(xAxis, (hostW / 2 - (free.l + free.r) / 2) * perPx);
+          target.addScaledVector(yAxis, ((free.t + free.b) / 2 - hostH / 2) * perPx);
+        }
       }
     }
     const nextCamera = target.clone().add(direction.clone().multiplyScalar(85));
