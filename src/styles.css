@@ -1262,7 +1262,14 @@ img[data-scroll-fade="in"] {
   overflow: hidden;
   touch-action: none;
   cursor: pointer;
-  /* The project page, turned down but still itself, in its own colour. */
+}
+/* The project page, turned down but still itself, in its own colour. */
+.closeup::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  animation: fade-in 380ms ease-out backwards;
   background:
     radial-gradient(ellipse 75% 75% at 50% 50%,
       color-mix(in oklab, var(--glow) 26%, transparent) 0%,
@@ -1280,10 +1287,23 @@ html:has(.is-panel-frame) .closeup { padding-top: 0; }
   background: #000;
   box-shadow: 0 24px 70px rgb(0 0 0 / 0.55);
   cursor: default;
-  animation: closeup-in 260ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation: fade-in 300ms ease-out backwards;
 }
-@keyframes closeup-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.975); }
+/* The travelling picture (lib/closeup-flight.ts). The frame it is headed for
+   waits empty until it lands. */
+.closeup .closeup__flyer {
+  position: absolute;
+  z-index: 2;
+  aspect-ratio: auto;
+  transform-origin: 0 0;
+  will-change: transform, clip-path;
+  pointer-events: none;
+}
+.closeup[data-flying] .closeup__frame[data-active] > * { opacity: 0; }
+.closeup[data-closing]::before,
+.closeup[data-closing] .closeup__card {
+  opacity: 0;
+  transition: opacity 240ms ease-out;
 }
 .closeup__head {
   display: flex;
@@ -1386,7 +1406,9 @@ html:has(.is-panel-frame) .closeup { padding-top: 0; }
   cursor: pointer;
   transition: opacity 200ms;
 }
-.closeup__thumb :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
+.closeup__thumb :is(img, video) { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.closeup__thumb:has(img + img) { display: flex; flex-direction: column; }
+.closeup__thumb img[data-whole] { object-fit: contain; background: #fff; }
 .closeup__thumb:hover { opacity: 0.75; }
 .closeup__thumb[aria-current] { opacity: 1; }
 .closeup__thumb[aria-current]::after {
@@ -1413,7 +1435,7 @@ html:has(.is-panel-frame) .closeup { padding-top: 0; }
   .closeup__title { font-size: 0.8125rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .closeup__card { animation: none; }
+  .closeup__card, .closeup::before { animation: none; }
   .closeup__zoom, .closeup__back, .closeup__arrow, .closeup__thumb { transition: none; }
 }
 /* Two "back" links on one screen is one too many: the header's Back to

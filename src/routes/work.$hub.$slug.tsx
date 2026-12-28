@@ -26,6 +26,7 @@ import { PeopleDrawingStrip } from "@/components/people-drawing-strip";
 import { PeopleProductionPair } from "@/components/people-production-pair";
 import { ProjectCredits } from "@/components/project-credits";
 import { ProjectIndexFooter } from "@/components/project-index-footer";
+import { responsiveMedia } from "@/lib/responsive-media";
 import { stripThumb } from "@/lib/strip-thumbs";
 import { displayCopy } from "@/lib/display-copies";
 import { mediaDims } from "@/lib/media-dims";
@@ -278,11 +279,6 @@ const INTRO_TRIAL_SLUGS = new Set(INTRO_PROJECTS.map(([, slug]) => slug));
    gallery image, see design-media-additions.json). */
 const EXCHANGE_HERO_SRC = "/design-media/the-exchange-facility/EXCHANGE_WAVESCAPE_EDITEDRENDER.png";
 
-/* Gallery images shown but not clickable into the lightbox. Staging
-   Aesthetics' closing image is a composite of several sub-images; it stays
-   non-clickable until it's split into separate assets. */
-const NOT_ISOLATABLE_MEDIA = new Set(["media-mt3ipvcu-itx0k"]);
-
 /* Gallery images swapped for tighter crops (2026-10) whose spacing on the
    page was tuned around the old file's empty bands. These margins give
    back exactly the trimmed space — as a share of the image's width, so it
@@ -304,7 +300,7 @@ const PAIR_ASPECT: Record<string, string> = {
 };
 
 /* Known up front so a close-up is the right shape before its clip loads. */
-const CLOSEUP_VIDEO_ASPECT: Record<string, number> = {
+const CLOSEUP_ASPECT: Record<string, number> = {
   "/staging-model.mp4": 1920 / 1080,
   "/tab-closeup-animation.mp4": 1358 / 2066,
 };
@@ -338,6 +334,7 @@ const EXCHANGE_MODEL_PHOTOS = [
 /* Lightbox slot for the three-photo view. Not a real file — the lightbox
    recognises it and lays out EXCHANGE_MODEL_PHOTOS itself. */
 const EXCHANGE_MODELS_LIGHTBOX = "exchange-physical-models";
+const FIELDHOUSE_SECTION = "/design-media/field-house/FIELDHOUSE_CROPPEDSECTION.jpg";
 /* Field House's two physical-model photos: shown with the same row as
    Exchange's, right after the Isometric Diagram (so before the section
    drawing), and each opens on its own in the lightbox. */
@@ -370,7 +367,7 @@ function ExchangeModelRow({ onOpen, fieldhouse = false }: { onOpen: (index: numb
           ~74% / ~79% of the frame width, so 1.22 still leaves a little white
           around both (measured insets: media-insets.ts). The lightbox shows
           the full, uncropped photo. */}
-      <div className={`flex min-w-0 md:flex-1 ${fieldhouse ? "flex-col md:flex-row" : "gap-2 sm:gap-3 md:gap-4"}`}>
+      <div data-closeup-origin={fieldhouse ? undefined : EXCHANGE_MODELS_LIGHTBOX} className={`flex min-w-0 md:flex-1 ${fieldhouse ? "flex-col md:flex-row" : "gap-2 sm:gap-3 md:gap-4"}`}>
         {photos.map((photo, i) => (
           <div
             key={photo.src}
@@ -686,12 +683,29 @@ function ProjectPageInner() {
   const isPortraitHero = project.heroPortrait === true;
 
   /* The close-ups run in page order with the hero last. Each entry is an
-     index into lightboxMedia, which is what every setLightbox call uses. */
-  const closeupOrder = lightboxMedia.map((_, i) => i);
-  if (!isLollapalooza) closeupOrder.sort((a, b) => Number(lightboxMedia[a].src === heroSrc) - Number(lightboxMedia[b].src === heroSrc));
+     index into lightboxMedia, which is what every setLightbox call uses.
+     Per project (Reid, Dec 27):
+     - Lollapalooza: event photos only; the drafting sheets stay locked.
+     - Exchange: the hero follows its two sister renders, then the models
+       and drawings. media[0] is an off-page duplicate of the section.
+     - True West: the two stacked renders are one entry (see below). */
+  const at = (src: string) => lightboxMedia.findIndex((m) => m.src === src);
+  let closeupOrder = lightboxMedia.map((_, i) => i);
+  if (isLollapalooza) {
+    closeupOrder = closeupOrder.filter((i) => !(lightboxMedia[i] as MediaItem).id?.startsWith("drafting-"));
+  } else if (isExchange) {
+    const extras = [heroSrc, EXCHANGE_MODELS_LIGHTBOX].map(at);
+    closeupOrder = closeupOrder.filter((i) => i !== 0 && !extras.includes(i));
+    closeupOrder.splice(2, 0, ...extras);
+  } else {
+    closeupOrder = closeupOrder.filter((i) => lightboxMedia[i].src !== heroSrc && !(isTrueWest && i === 3));
+    closeupOrder.push(at(heroSrc));
+  }
   const closeupItems: CloseupItem[] = closeupOrder.map((i) => {
     const m = lightboxMedia[i];
-    const item: CloseupItem = { src: m.src, type: m.type, label: m.caption?.trim() || project.title, aspect: CLOSEUP_VIDEO_ASPECT[m.src] };
+    const item: CloseupItem = { src: displayCopy(m.src), type: m.type, label: m.caption?.trim() || project.title, aspect: CLOSEUP_ASPECT[m.src] };
+    const model = FIELDHOUSE_MODEL_PHOTOS.find((x) => x.src === m.src);
+    if (model) item.aspect = model.width / model.height;
     /* Exchange: the three model photos together, at one shared height with
        the same gaps as on the page. */
     if (m.src === EXCHANGE_MODELS_LIGHTBOX)
@@ -713,6 +727,36 @@ function ProjectPageInner() {
                 style={{ flexGrow: photo.width / photo.height }}
               />
             ))}
+          </div>
+        ),
+      };
+    /* True West: the two renders, one above the other as on the page. */
+    if (isTrueWest && i === 2) {
+      const pair = [project.media[2].src, project.media[3].src];
+      const tall = pair.reduce((sum, src) => sum + mediaDims(src).height! / mediaDims(src).width!, 0);
+      return {
+        ...item,
+        aspect: 1 / tall,
+        thumb: pair,
+        render: () => (
+          <div className="flex h-full w-full select-none flex-col">
+            {pair.map((src) => (
+              <img key={src} src={src} {...mediaDims(src)} {...responsiveMedia(src, "(min-width: 768px) 600px, 100vw")} alt={item.label} draggable={false} className="block h-auto w-full" />
+            ))}
+          </div>
+        ),
+      };
+    }
+    /* Field House: the long section drawing gets white above and below, here
+       only, so it sits like the other sheets. */
+    if (isFieldHouse && m.src === FIELDHOUSE_SECTION)
+      return {
+        ...item,
+        aspect: 1.8,
+        thumbWhole: true,
+        render: () => (
+          <div className="flex h-full w-full select-none items-center bg-white">
+            <img src={m.src} {...mediaDims(m.src)} {...responsiveMedia(m.src, "(min-width: 768px) 860px, 200vw")} alt={item.label} draggable={false} className="block h-auto w-full" />
           </div>
         ),
       };
@@ -1851,7 +1895,7 @@ function ProjectPageInner() {
                 </button>
               </figure>
 
-              <div className="flex flex-col">
+              <div className="flex flex-col" data-closeup-origin={project.media[2].src}>
                 <figure className="group animate-slide-from-right">
                   <button
                     type="button"
@@ -1872,7 +1916,7 @@ function ProjectPageInner() {
                 <figure className="group animate-slide-from-right" style={{ animationDelay: "0.15s" }}>
                   <button
                     type="button"
-                    onClick={() => setLightbox(3)}
+                    onClick={() => setLightbox(2)}
                     className="block w-full overflow-hidden bg-secondary"
                     aria-label={project.media[3].caption?.trim() || "Rendered model study"}
                   >
@@ -1908,6 +1952,7 @@ function ProjectPageInner() {
             <button
               type="button"
               onClick={() => setLightbox(4)}
+              data-closeup-origin={project.media[4].src}
               className={`${ASSET_GROUP_CLASS} block text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4`}
               aria-label="Enlarge Suburbia and Wild West groundplan comparison"
             >
@@ -2026,7 +2071,7 @@ function ProjectPageInner() {
       {/* People Are Things — model study, production photos + blurb, then the drawing row. */}
       {isPeopleAreThings && <PeopleModelFrame />}
       {isPeopleAreThings && <PeopleProductionPair blurb={project.extendedDescription} />}
-      {isPeopleAreThings && <PeopleDrawingStrip accent={project.accentColor} hero={{ src: heroSrc, label: project.title }} />}
+      {isPeopleAreThings && <PeopleDrawingStrip />}
       {/* Skipped where every media item already appears in a bespoke layout
           above, which would otherwise repeat the whole set — and, for the
           default (non-bespoke) branch, where there's simply nothing left in
@@ -2371,7 +2416,6 @@ function ProjectPageInner() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
             {galleryMedia.map(({ item: m, index: i }, pos) => {
               const mediaId = designId.projectMedia(project.slug, m.id!);
-              const isolatable = !NOT_ISOLATABLE_MEDIA.has(m.id ?? "");
               const isHalf = m.layout === "half" || (m.id ?? "") in PAIR_SHARE;
               const role = m.addedByDesignMode ? (isHalf ? "half-width image" : "full-width image") : "gallery image";
               const mediaEl =
@@ -2409,9 +2453,7 @@ function ProjectPageInner() {
                     src={m.src} {...mediaDims(m.src)}
                     alt={m.decorative ? "" : (m.alt?.trim() || m.caption?.trim() || project.title)}
                     loading="lazy"
-                    className={`block w-full h-auto object-cover ${PAIR_ASPECT[m.id ?? ""] ?? ""} ${
-                      isolatable ? "group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic" : ""
-                    }`}
+                    className={`block w-full h-auto object-cover ${PAIR_ASPECT[m.id ?? ""] ?? ""} group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic`}
                   />
                 );
               return (
@@ -2441,8 +2483,6 @@ function ProjectPageInner() {
                     <a href={m.link} className="block w-full overflow-hidden bg-secondary">
                       {mediaEl}
                     </a>
-                  ) : !isolatable ? (
-                    <div className="block w-full overflow-hidden bg-secondary">{mediaEl}</div>
                   ) : (
                     <button
                       type="button"

@@ -25,6 +25,7 @@ export function LightboxVideo({
   zoom = 1,
   animateZoom = true,
   onSize,
+  startAt = 0,
 }: {
   src: string;
   /** Pinch / wheel zoom factor from the lightbox, applied to the video only. */
@@ -33,6 +34,8 @@ export function LightboxVideo({
   animateZoom?: boolean;
   /** Reports the clip's own pixel size once known. */
   onSize?: (width: number, height: number) => void;
+  /** Seconds in: carries on from where the clip on the page was. */
+  startAt?: number;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -45,29 +48,23 @@ export function LightboxVideo({
      worked. Wrong here means an incorrect pause icon over audio that never
      actually started, not audio playing silently. */
   const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(true);
   const [progress, setProgress] = useState(0); // 0..1
   const [controlsShown, setControlsShown] = useState(true);
 
-  /* Opening the lightbox is itself the user gesture that permits unmuted
-     autoplay — most browsers grant it here since this mounts synchronously
-     inside that same click. A browser that still refuses an unmuted
-     autoplay typically only rejects it *with sound*; retrying muted is what
-     actually gets the clip moving instead of leaving it frozen on its first
-     frame. The `volumechange` listener below is what then corrects the
-     mute button to match — this effect only ever attempts the state, it
-     never assumes it stuck. */
+  /* Always starts silent (Reid, Dec 27: nobody should be surprised by
+     sound). Only the speaker button turns it on. */
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    v.play().catch(() => {
-      v.muted = true;
-      void v.play().catch(() => {});
-    });
+    v.muted = true;
+    if (startAt) v.currentTime = startAt;
+    void v.play().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
 
-  // Mirrors the element's real muted/volume state — covers the muted-retry
-  // above, a browser forcing mute on its own, and the toggle button itself.
+  // Mirrors the element's real muted/volume state — covers a browser
+  // forcing mute on its own and the toggle button itself.
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;

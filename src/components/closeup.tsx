@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useReducedMotion } from "motion/react";
 import { BackChevron } from "@/components/glass-button";
 import { Chevron } from "@/components/carousel-nav";
 import { LightboxVideo } from "@/components/lightbox-video";
 import { useModalFocus } from "@/hooks/use-modal-focus";
+import { CLOSE_MS, findOrigin, fly } from "@/lib/closeup-flight";
 import { mediaDims } from "@/lib/media-dims";
 import { responsiveMedia } from "@/lib/responsive-media";
 
@@ -14,13 +15,15 @@ import { responsiveMedia } from "@/lib/responsive-media";
  *  - a modest black card over the page, which stays recognisable around it.
  *    Black, untinted: the drawings and cut-outs were made for it;
  *  - the card's header says whose picture this is, and holds the way back;
+ *  - the picture grows out of its place on the page and settles back into it
+ *    (lib/closeup-flight.ts);
  *  - one picture at a time. The rest are small thumbnails underneath: there
  *    if wanted, never competing with the page's own composition;
  *  - the card is one size throughout, so nothing you press ever moves;
  *  - "Back to Project" or anywhere outside the card closes it. The card
  *    itself never does;
  *  - swipe on a phone or trackpad, or drag with a mouse.
- * A project's hero photo doesn't open from the page; it comes last here.
+ * A project's hero photo doesn't open from the page; it usually comes last.
  * Sizes and colours: `.closeup` in styles.css.
  */
 export type CloseupItem = {
@@ -31,8 +34,10 @@ export type CloseupItem = {
   aspect?: number;
   /** Anything that isn't a single picture (e.g. three photos side by side). */
   render?: () => ReactNode;
-  /** Picture for the thumbnail when `src` isn't one. */
-  thumb?: string;
+  /** Picture for the thumbnail when `src` isn't one; several are stacked. */
+  thumb?: string | string[];
+  /** Thumbnail shows the whole picture on white instead of filling. */
+  thumbWhole?: boolean;
 };
 
 const MAX_ZOOM = 5;
@@ -43,7 +48,7 @@ export function Closeup({
   items,
   index,
   onIndex,
-  onClose,
+  onClose: closed,
   accent,
   zoomable = true,
 }: {
@@ -115,6 +120,42 @@ export function Closeup({
     },
     [api, count, go, reducedMotion],
   );
+
+  /* Out of the page on opening, back into it on closing. A picture that
+     isn't on screen (after moving through the set) just fades away. */
+  const [flying, setFlying] = useState(true);
+  const [closing, setClosing] = useState(false);
+  const leaving = useRef(false);
+  const land = useRef<(() => void) | null>(null);
+  const [startAt, setStartAt] = useState(0);
+  const activeFrame = () => root.current?.querySelector<HTMLElement>("[data-closeup-frame][data-active]");
+  useLayoutEffect(() => {
+    const frame = activeFrame();
+    const origin = reducedMotion ? null : findOrigin(items[startIndex].src);
+    if (!root.current || !frame || !origin) return setFlying(false);
+    setFlying(true);
+    if (origin instanceof HTMLVideoElement) setStartAt(origin.currentTime);
+    land.current = fly(root.current, frame, origin, true, () => setFlying(false));
+    return () => land.current?.();
+    // Once, as it opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (index !== startIndex) land.current?.();
+  }, [index, startIndex]);
+  const onClose = useCallback(() => {
+    if (leaving.current) return;
+    leaving.current = true;
+    land.current?.();
+    if (reducedMotion) return closed();
+    const frame = activeFrame();
+    const origin = findOrigin(items[index].src);
+    setClosing(true);
+    if (root.current && frame && origin) {
+      setFlying(true);
+      land.current = fly(root.current, frame, origin, false, closed);
+    } else window.setTimeout(closed, CLOSE_MS - 60);
+  }, [closed, index, items, reducedMotion]);
 
   /* A short, slow drag counts too. Left alone, the strip only moves on once
      it is dragged past halfway, which on a wide picture is a long way. */
@@ -308,7 +349,9 @@ export function Closeup({
       role="dialog"
       aria-modal="true"
       aria-label={`${item.label}, close-up`}
-      className="closeup intro-font animate-fade-in-fast"
+      className="closeup intro-font"
+      data-flying={flying ? "" : undefined}
+      data-closing={closing ? "" : undefined}
       style={
         {
           ...(accent ? { "--accent-color": accent } : {}),
@@ -339,7 +382,7 @@ export function Closeup({
                     style={{ "--aspect": aspectOf(it) ?? 1.5 } as CSSProperties}
                   >
                     {!near.has(i) && !active ? null : it.type === "video" ? (
-                      active && <LightboxVideo src={it.src} zoom={zoom.scale} onSize={(w, h) => learn(it.src, w, h)} />
+                      active && <LightboxVideo src={it.src} startAt={i === startIndex ? startAt : 0} zoom={zoom.scale} onSize={(w, h) => learn(it.src, w, h)} />
                     ) : it.render ? (
                       <div className="closeup__zoom" style={active ? zoomStyle : undefined}>
                         {it.render()}
@@ -380,7 +423,9 @@ export function Closeup({
                   {it.type === "video" ? (
                     <video src={`${it.src}#t=0.1`} muted playsInline preload="metadata" tabIndex={-1} />
                   ) : (
-                    <img src={it.thumb ?? it.src} {...responsiveMedia(it.thumb ?? it.src, "90px")} alt="" draggable={false} decoding="async" />
+                    [it.thumb ?? it.src].flat().map((src) => (
+                      <img key={src} src={src} {...responsiveMedia(src, "90px")} alt="" draggable={false} decoding="async" data-whole={it.thumbWhole ? "" : undefined} />
+                    ))
                   )}
                 </button>
               ))}

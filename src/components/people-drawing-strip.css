@@ -85,8 +85,6 @@
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: zoom-in;
-  touch-action: manipulation;
 }
 .pat-phone-sheet img {
   display: block;
@@ -109,7 +107,6 @@
   }
 }
 
-/* ── enlarging ───────────────────────────────────────────────────────── */
 .pat-sheet[aria-pressed="true"] {
-  cursor: zoom-in;
+  cursor: default;
 }

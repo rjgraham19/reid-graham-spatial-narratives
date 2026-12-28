@@ -1,6 +1,6 @@
 /**
  * Lighter copies used where an image is shown inline at a fraction of its
- * real size; the original still opens in the lightbox.
+ * real size, and in the close-up (so the two match exactly).
  *
  * - YCTIWY wall elevations: 9297 × 6020 px — about 214 MB of memory once
  *   decoded — shown inline at roughly 540px wide. The display copy is
