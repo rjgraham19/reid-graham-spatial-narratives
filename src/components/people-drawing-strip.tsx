@@ -1,10 +1,7 @@
-import { NavChevron } from "@/components/nav-chevron";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
 import { ASSET_GROUP_CLASS, ASSET_LABEL_CLASS } from "@/components/asset-frame";
-import { LightboxBar } from "@/components/lightbox-bar";
-import { useModalFocus } from "@/hooks/use-modal-focus";
+import { Closeup, type CloseupItem } from "@/components/closeup";
 import "./people-drawing-strip.css";
 
 /**
@@ -26,7 +23,7 @@ import "./people-drawing-strip.css";
  * Enlarging — clicking the featured sheet (or tapping any sheet on a
  * phone) opens it in a full-screen view styled like the site's lightbox.
  * Deliberately limited (Reid: the sheets carry people's names): no zoom,
- * no pinch, and the sheet is capped at ENLARGED_MAX — a closer look, not a
+ * no pinch, and the close-up's own size cap — a closer look, not a
  * full-resolution one.
  *
  * Arrow keys / Home / End move the selection. The files are full
@@ -43,8 +40,7 @@ const GAP = 6; // px between sheets
 const GROW = 1.35;
 const SHRINK = 0.85;
 const RATIOS = DRAWINGS.map((d) => d.w / d.h);
-/** Largest the enlarged sheet may be drawn, px. */
-const ENLARGED_MAX = { w: 1100, h: 900 };
+const CLOSEUP_ITEMS = DRAWINGS.map((d) => ({ src: d.src, label: d.label, aspect: d.w / d.h }));
 /** Phone layout: drawing indexes per row (1/3 + 2/3, then 3/3 + ground plan). */
 const PHONE_ROWS = [
   [1, 2],
@@ -57,49 +53,14 @@ const ROW_HEIGHT_FACTOR = Math.max(
   ...RATIOS.map((_, s) => GROW / RATIOS.reduce((sum, r, j) => sum + r * (j === s ? GROW : SHRINK), 0)),
 );
 
-/** Horizontal swipe → -1 / +1, a tap → 0, anything else → null. */
-function gesture(start: { x: number; y: number } | null, e: PointerEvent) {
-  if (!start) return null;
-  const dx = e.clientX - start.x;
-  const dy = e.clientY - start.y;
-  if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return 0;
-  if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) return dx < 0 ? 1 : -1;
-  return null;
-}
-
-export function PeopleDrawingStrip() {
+export function PeopleDrawingStrip({ accent, hero }: { accent?: string; hero?: CloseupItem }) {
   const [active, setActive] = useState(0);
   /** md+ row only: nothing is featured until a sheet is clicked. */
   const [selected, setSelected] = useState<number | null>(null);
-  const [open, setOpen] = useState(false);
+  /** The close-up on screen: the four drawings, then the hero. */
+  const [view, setView] = useState<number | null>(null);
   const rowButtons = useRef<(HTMLButtonElement | null)[]>([]);
-  const viewSwipe = useRef<{ x: number; y: number } | null>(null);
-  const swiped = useRef(false); // a swipe in the enlarged view must not also close it
-
-  // Which way the enlarged view slides when stepping, as in the site lightbox.
-  const [direction, setDirection] = useState(1);
-  const stepBy = useCallback((d: number) => {
-    setDirection(d);
-    setActive((a) => (a + d + N) % N);
-  }, []);
-  const close = useCallback(() => setOpen(false), []);
-
-  useModalFocus(open, '[data-pat-enlarged][role="dialog"]');
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") close();
-      if (e.key === "ArrowRight") stepBy(1);
-      if (e.key === "ArrowLeft") stepBy(-1);
-    };
-    const overflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.documentElement.style.overflow = overflow;
-    };
-  }, [open, close, stepBy]);
+  const close = useCallback(() => setView(null), []);
 
   const weights = RATIOS.map((_, i) => (selected === null ? 1 : i === selected ? GROW : SHRINK));
   const columns = RATIOS.map((r, i) => `${r * weights[i]}fr`).join(" ");
@@ -121,9 +82,6 @@ export function PeopleDrawingStrip() {
     onPick(next);
     list[next]?.focus();
   };
-
-  const d = DRAWINGS[active];
-  const enlargedWidth = `min(100%, ${ENLARGED_MAX.w}px, ${ENLARGED_MAX.h * (d.w / d.h)}px, calc((100dvh - 120px) * ${d.w / d.h}))`;
 
   return (
     <section className="px-6 md:px-12 lg:px-16 pt-8 md:pt-14 pb-8 md:pb-10" aria-label="Technical drawings">
@@ -148,7 +106,7 @@ export function PeopleDrawingStrip() {
               style={{ "--pat-mt": offsets[i] } as CSSProperties}
               aria-label={i === selected ? `${sheet.label} — enlarge` : sheet.label}
               aria-pressed={i === selected}
-              onClick={() => (i === selected ? setOpen(true) : select(i))}
+              onClick={() => (i === selected ? setView(i) : select(i))}
             >
               <img src={sheet.src} alt="" width={sheet.w} height={sheet.h} loading="lazy" decoding="async" draggable={false} />
             </button>
@@ -173,7 +131,7 @@ export function PeopleDrawingStrip() {
                   aria-label={`${DRAWINGS[i].label} — enlarge`}
                   onClick={() => {
                     setActive(i);
-                    setOpen(true);
+                    setView(i);
                   }}
                 >
                   <img src={DRAWINGS[i].src} alt="" width={DRAWINGS[i].w} height={DRAWINGS[i].h} loading="lazy" decoding="async" draggable={false} />
@@ -185,78 +143,12 @@ export function PeopleDrawingStrip() {
 
       </div>
 
-      {open &&
+      {view != null &&
         createPortal(
-          /* Same look as the site lightbox (opaque black, back button,
-             counter, side arrows), minus its zoom. Portalled to <body>
-             because the drawings' container query wrapper would otherwise
-             trap a fixed overlay inside it; `.intro-font` keeps the site
-             type outside the page root. */
-          <div
-            data-pat-enlarged
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${d.label}, enlarged`}
-            className="intro-font pat-enlarged fixed inset-0 z-[200] flex flex-col bg-black cursor-zoom-out animate-fade-in-fast"
-            onClick={() => {
-              if (swiped.current) swiped.current = false;
-              else close();
-            }}
-            onPointerDown={(e) => (viewSwipe.current = { x: e.clientX, y: e.clientY })}
-            onPointerUp={(e) => {
-              const g = gesture(viewSwipe.current, e);
-              viewSwipe.current = null;
-              if (g) {
-                swiped.current = true;
-                stepBy(g);
-              }
-            }}
-            onPointerCancel={() => (viewSwipe.current = null)}
-            onContextMenu={(e) => e.preventDefault()}
-          >
-            <LightboxBar index={active} count={N} onBack={close} />
-            <div className="group/lb relative flex flex-1 items-center justify-center overflow-hidden px-6 pb-6 md:px-16">
-              {/* Same cross-fade + slide as the site lightbox. */}
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.img
-                  key={d.src}
-                  src={d.src}
-                  alt={d.label}
-                  width={d.w}
-                  height={d.h}
-                  draggable={false}
-                  initial={{ opacity: 0, x: direction * 32 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -direction * 32 }}
-                  transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-                  className="block h-auto select-none"
-                  style={{ width: enlargedWidth }}
-                />
-              </AnimatePresence>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  stepBy(-1);
-                }}
-                aria-label="Previous drawing"
-                className="nav-arrow absolute left-4 top-1/2 h-12 w-12 -translate-y-1/2 opacity-0 focus:opacity-100 group-hover/lb:opacity-100 md:left-8 md:h-14 md:w-14 [@media(hover:none)]:opacity-100"
-              >
-                <NavChevron dir="prev" />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  stepBy(1);
-                }}
-                aria-label="Next drawing"
-                className="nav-arrow absolute right-4 top-1/2 h-12 w-12 -translate-y-1/2 opacity-0 focus:opacity-100 group-hover/lb:opacity-100 md:right-8 md:h-14 md:w-14 [@media(hover:none)]:opacity-100"
-              >
-                <NavChevron dir="next" />
-              </button>
-            </div>
-          </div>,
+          /* The site's close-up, minus its zoom. Portalled to <body> because
+             the drawings' container query wrapper would otherwise trap a fixed
+             overlay inside it. */
+          <Closeup items={hero ? [...CLOSEUP_ITEMS, hero] : CLOSEUP_ITEMS} index={view} onIndex={setView} onClose={close} accent={accent} zoomable={false} />,
           document.body,
         )}
     </section>

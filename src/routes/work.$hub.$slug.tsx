@@ -4,15 +4,13 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useFitText } from "@/hooks/use-fit-text";
 import { textEms, longestWordEms } from "@/lib/title-metrics";
-import { AnimatePresence, motion } from "motion/react";
 import { SiteNav } from "@/components/site-nav";
 import { RecordPlayerViewer } from "@/components/record-player-viewer";
 import { AnimatedHeading, RevealBlock, RevealPaceProvider } from "@/components/animated-text";
 import { useScrollImageFade } from "@/hooks/use-scroll-image-fade";
 import { BackChevron, glassButton, trackSheen } from "@/components/glass-button";
-import { LightboxBar } from "@/components/lightbox-bar";
+import { Closeup, type CloseupItem } from "@/components/closeup";
 import { formatTag } from "@/components/discipline-filter-pills";
-import { LightboxVideo } from "@/components/lightbox-video";
 import { SwipeGallery } from "@/components/swipe-gallery";
 import { ImageAutoSlider } from "@/components/ui/image-auto-slider";
 import { FramerCarousel } from "@/components/ui/framer-carousel";
@@ -79,15 +77,6 @@ function splitAt(text: string, marker: string): [string, string] {
   return [text.slice(0, i).trim(), text.slice(i).trim()];
 }
 
-/**
- * Show the caption under an enlarged image in the lightbox.
- *
- * Off for now — the per-image caption copy still needs a pass and the site is
- * going public before there's time for it. The caption markup below is left
- * intact (and Design Mode still targets it), so flipping this back to `true`
- * brings the captions back with no other change.
- */
-const SHOW_LIGHTBOX_CAPTIONS = false as boolean;
 
 /**
  * The photo carousel at the foot of the Lollapalooza page.
@@ -312,6 +301,12 @@ const CROP_SPACING: Record<string, string> = {
 const PAIR_ASPECT: Record<string, string> = {
   "media-mt3ils39-2501u": "aspect-[1.36] object-cover",
   "media-mt3imc31-91zcc": "aspect-[1.36] object-cover",
+};
+
+/* Known up front so a close-up is the right shape before its clip loads. */
+const CLOSEUP_VIDEO_ASPECT: Record<string, number> = {
+  "/staging-model.mp4": 1920 / 1080,
+  "/tab-closeup-animation.mp4": 1358 / 2066,
 };
 
 /* True West's photo and renders, and the lines written over and under them,
@@ -667,91 +662,9 @@ function ProjectPageInner() {
       ? FIELDHOUSE_MODEL_PHOTOS.map((p, i) => ({ type: "image" as const, src: p.src, caption: `Physical model, view ${i + 1}`, hidden: true }))
       : []),
   ];
-  const heroLightboxIndex = lightboxMedia.findIndex((m) => m.src === heroSrc);
 
   const [lightbox, setLightbox] = useState<number | null>(null);
   const close = useCallback(() => setLightbox(null), []);
-
-  /* Keyboard focus: remember what opened the lightbox (the image button)
-     and hand focus back to it on close, so Escape → Escape walks out one
-     layer at a time — image, then the project panel. */
-  const lightboxOpener = useRef<HTMLElement | null>(null);
-  const lightboxOpen = lightbox != null;
-  useModalFocus(lightboxOpen, '[role="dialog"][aria-modal="true"]');
-  useEffect(() => {
-    if (lightboxOpen) {
-      lightboxOpener.current = document.activeElement as HTMLElement | null;
-      return;
-    }
-    const opener = lightboxOpener.current;
-    lightboxOpener.current = null;
-    if (opener?.isConnected) opener.focus({ preventScroll: true });
-  }, [lightboxOpen]);
-  const step = useCallback(
-    (delta: number) => {
-      setLightbox((cur) => {
-        if (cur == null) return cur;
-        const n = lightboxMedia.length;
-        return (cur + delta + n) % n;
-      });
-    },
-    [lightboxMedia.length],
-  );
-
-  /* Which way the cross-fade slides — derived from whichever index the
-     lightbox last held, not just from the arrows. A straight thumbnail
-     click to a different photo while one is already open slides the same
-     sensible direction (toward wherever that photo sits in the sequence)
-     without every one of the many setLightbox(N) call sites needing to
-     know or report a direction themselves. */
-  const prevLightboxRef = useRef<number | null>(null);
-  const [lightboxDirection, setLightboxDirection] = useState(1);
-  useEffect(() => {
-    const prev = prevLightboxRef.current;
-    if (lightbox != null && prev != null && prev !== lightbox) {
-      setLightboxDirection(lightbox > prev ? 1 : -1);
-    }
-    prevLightboxRef.current = lightbox;
-  }, [lightbox]);
-
-  const [zoom, setZoom] = useState(1);
-  useEffect(() => setZoom(1), [lightbox]);
-
-  useEffect(() => {
-    if (lightbox == null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-      if (e.key === "ArrowRight") step(1);
-      if (e.key === "ArrowLeft") step(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightbox, close, step]);
-
-  const pinchStart = useRef<{ dist: number; zoom: number } | null>(null);
-  const onWheelZoom = useCallback((e: React.WheelEvent) => {
-    e.preventDefault();
-    setZoom((z) => Math.min(5, Math.max(1, z * (e.deltaY < 0 ? 1.1 : 1 / 1.1))));
-  }, []);
-  const onTouchStart = useCallback((e: React.TouchEvent) => {
-    if (e.touches.length === 2) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      pinchStart.current = { dist: Math.hypot(dx, dy), zoom };
-    }
-  }, [zoom]);
-  const onTouchMove = useCallback((e: React.TouchEvent) => {
-    if (e.touches.length === 2 && pinchStart.current) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      const dist = Math.hypot(dx, dy);
-      const ratio = dist / pinchStart.current.dist;
-      setZoom(Math.min(5, Math.max(1, pinchStart.current.zoom * ratio)));
-    }
-  }, []);
-  const onTouchEnd = useCallback(() => {
-    pinchStart.current = null;
-  }, []);
 
   const isStaging = project.slug === "staging-aesthetics";
   const isTab = project.slug === "tab-renaissance";
@@ -769,6 +682,41 @@ function ProjectPageInner() {
   const isRagsToRiches = project.slug === "rags-to-riches";
   const isPeopleAreThings = project.slug === "people-are-things";
   const isPortraitHero = project.heroPortrait === true;
+
+  /* The close-ups run in page order with the hero last. Each entry is an
+     index into lightboxMedia, which is what every setLightbox call uses. */
+  const closeupOrder = lightboxMedia.map((_, i) => i);
+  if (!isLollapalooza) closeupOrder.sort((a, b) => Number(lightboxMedia[a].src === heroSrc) - Number(lightboxMedia[b].src === heroSrc));
+  const closeupItems: CloseupItem[] = closeupOrder.map((i) => {
+    const m = lightboxMedia[i];
+    const item: CloseupItem = { src: m.src, type: m.type, label: m.caption?.trim() || project.title, aspect: CLOSEUP_VIDEO_ASPECT[m.src] };
+    /* Exchange: the three model photos together, at one shared height with
+       the same gaps as on the page. */
+    if (m.src === EXCHANGE_MODELS_LIGHTBOX)
+      return {
+        ...item,
+        aspect: EXCHANGE_MODELS_ASPECT * 1.03,
+        render: () => (
+          <div className="flex h-full select-none items-end gap-3 md:gap-4">
+            {EXCHANGE_MODEL_PHOTOS.map((photo, i) => (
+              <SubjectImage
+                key={photo.src}
+                src={photo.src}
+                width={photo.width}
+                height={photo.height}
+                alt={`Exchange Facility physical model, view ${i + 1}`}
+                draggable={false}
+                className="block h-auto min-w-0 basis-0"
+                style={{ flexGrow: photo.width / photo.height }}
+              />
+            ))}
+          </div>
+        ),
+      };
+    if (isTrueWest && m.src === project.media[4].src)
+      return { ...item, aspect: 2048 / 1032, render: () => <TrueWestGroundplan animate={false} /> };
+    return item;
+  });
 
   /* Shared between the two placements below — same link, same label, just
      rendered in two different spots depending on viewport. */
@@ -1357,15 +1305,11 @@ function ProjectPageInner() {
           }`}
           style={{ "--phone-hero-top": `${PHONE_HERO_TOP[project.slug] ?? 44}px` } as CSSProperties}
         >
-          {isLollapalooza ? <LollaRenderCarousel /> : <button
-            type="button"
-            onClick={() => {
-              // Phones: the header photo doesn't enlarge — taps near the
-              // name kept opening it instead of going home (Reid, Dec 18).
-              if (window.matchMedia("(max-width: 767.98px)").matches) return;
-              setLightbox(heroLightboxIndex);
-            }}
-            className={`block w-full h-auto overflow-hidden group max-md:pointer-events-none max-md:cursor-default ${
+          {isLollapalooza ? <LollaRenderCarousel /> : <div
+            /* Not clickable, so nobody opens a close-up before reading about
+               the project; it's the last picture in the close-ups instead
+               (Reid, Dec 27). */
+            className={`block w-full h-auto overflow-hidden ${
               /* The current render is framed tighter around the house than
                  the render it replaced (less sky above, less street below),
                  so at the same width it reads as more zoomed in even though
@@ -1384,7 +1328,6 @@ function ProjectPageInner() {
                  column is already this size or smaller on its own. */
               isTownhouse && !introSplit ? "lg:max-w-[720px]" : ""
             }`}
-            aria-label={`Enlarge ${project.title}`}
           >
             <SubjectImage
               data-design-id={designId.projectMedia(project.slug, project.media[0]?.id ?? "0")}
@@ -1394,7 +1337,7 @@ function ProjectPageInner() {
               src={heroSrc}
               alt={project.title}
               style={introTrial ? { aspectRatio: String(HERO_ASPECT[project.slug] ?? 1.5) } : undefined}
-              className={`w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-1000 ease-cinematic ${
+              className={`w-full h-auto object-cover ${
                 /* Field House's render is mostly sky (the building sits in
                    the bottom third of the frame) — center object-position,
                    the default, cropped a window that landed entirely in the
@@ -1417,7 +1360,7 @@ function ProjectPageInner() {
                 isPortraitHero ? "" : "max-h-[75svh] md:max-h-[70svh]"
               } ${isYctiwy ? "animate-image-drift-up" : mood.enter}`}
             />
-          </button>}
+          </div>}
         </figure>
         )}
 
@@ -2080,7 +2023,7 @@ function ProjectPageInner() {
       {/* People Are Things — model study, production photos + blurb, then the drawing row. */}
       {isPeopleAreThings && <PeopleModelFrame />}
       {isPeopleAreThings && <PeopleProductionPair blurb={project.extendedDescription} />}
-      {isPeopleAreThings && <PeopleDrawingStrip />}
+      {isPeopleAreThings && <PeopleDrawingStrip accent={project.accentColor} hero={{ src: heroSrc, label: project.title }} />}
       {/* Skipped where every media item already appears in a bespoke layout
           above, which would otherwise repeat the whole set — and, for the
           default (non-bespoke) branch, where there's simply nothing left in
@@ -2672,159 +2615,16 @@ function ProjectPageInner() {
           panel simply switching which project it's showing. */}
       <ProjectIndexFooter panel={panel} />
 
-      {/* Lightbox — deliberately outside the light region so it stays dark.
-          `--accent-color` drives the Prev/Next arrows' hover tint (see
-          `.nav-arrow`) — this project's own accent, same as the panel view's
-          gradient, so stepping through photos here and shuffling projects in
-          the panel read as the same control everywhere it appears. */}
+      {/* The image close-up — deliberately outside the light region so it
+          stays dark. See components/closeup.tsx. */}
       {lightbox != null && (
-        <div
-          /* Fully opaque. At bg-black/60 the page behind — a project's
-             description, its other images — bled through the blur and read as
-             ghost text and shapes over the enlarged photo. An image opened
-             full-screen should show nothing but that image.
-             z-[200]: above the site nav (z-[110]), which otherwise covered
-             the counter and back button (fixed Dec 18 2026; matches the
-             Sphere Zone and People Are Things viewers). */
-          className="fixed inset-0 z-[200] bg-black flex flex-col cursor-zoom-out animate-fade-in-fast"
-          style={project.accentColor ? ({ "--accent-color": project.accentColor } as React.CSSProperties) : undefined}
-          onClick={close}
-          role="dialog"
-          aria-modal="true"
-        >
-          <LightboxBar index={lightbox} count={lightboxMedia.length} onBack={close} />
-
-          <div
-            className="flex-1 relative flex items-center justify-center px-6 md:px-16 pb-6 group/lb overflow-hidden"
-            onWheel={onWheelZoom}
-            onTouchStart={onTouchStart}
-            onTouchMove={onTouchMove}
-            onTouchEnd={onTouchEnd}
-          >
-            {/* Cross-fade + slide between photos on arrow/thumbnail
-                navigation, instead of the old hard cut straight from one
-                image to the next. mode="wait" lets the outgoing image
-                finish its exit before the incoming one starts, so they
-                never double up mid-transition; the direction (which side
-                each slides from/to) comes from lightboxDirection above. */}
-            <AnimatePresence mode="wait">
-              {lightboxMedia[lightbox].type === "video" ? (
-                /* Enlarged video: gains a minimal, auto-hiding play/pause +
-                   scrub bar here — the one place a project video is a player
-                   rather than a moving image. Clicking it toggles play/pause,
-                   so closing is via Back to Project or the dark margin. */
-                <motion.div
-                  key={lightbox}
-                  initial={{ opacity: 0, x: lightboxDirection * 32 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -lightboxDirection * 32 }}
-                  transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-                  className="contents"
-                >
-                  <LightboxVideo
-                    src={lightboxMedia[lightbox].src}
-                    zoom={zoom}
-                    animateZoom={!pinchStart.current}
-                  />
-                </motion.div>
-              ) : lightboxMedia[lightbox].src === EXCHANGE_MODELS_LIGHTBOX ? (
-                /* Exchange: the three model photos together, at one shared
-                   height with the same gaps as on the page. */
-                <motion.div
-                  key={lightbox}
-                  initial={{ opacity: 0, x: lightboxDirection * 32 }}
-                  animate={{ opacity: 1, x: 0, scale: zoom }}
-                  exit={{ opacity: 0, x: -lightboxDirection * 32 }}
-                  transition={{ duration: 0.28 }}
-                  onClick={close}
-                  className="flex cursor-zoom-out select-none gap-3 md:gap-4"
-                  style={{ width: `min(100%, calc((100dvh - 160px) * ${EXCHANGE_MODELS_ASPECT} + 2rem))` }}
-                >
-                  {EXCHANGE_MODEL_PHOTOS.map((photo, i) => (
-                    <SubjectImage
-                      key={photo.src}
-                      src={photo.src}
-                      width={photo.width}
-                      height={photo.height}
-                      alt={`Exchange Facility physical model, view ${i + 1}`}
-                      draggable={false}
-                      className="block h-auto min-w-0 basis-0"
-                      style={{ flexGrow: photo.width / photo.height }}
-                    />
-                  ))}
-                </motion.div>
-              ) : isTrueWest && lightboxMedia[lightbox].src === project.media[4].src ? (
-                <motion.div
-                  key={lightbox}
-                  initial={{ opacity: 0, x: lightboxDirection * 32 }}
-                  animate={{ opacity: 1, x: 0, scale: zoom }}
-                  exit={{ opacity: 0, x: -lightboxDirection * 32 }}
-                  transition={{ duration: 0.28 }}
-                  onClick={close}
-                  className="cursor-zoom-out"
-                  style={{ width: "min(100%, calc((100dvh - 160px) * 2048 / 1032))" }}
-                >
-                  <TrueWestGroundplan animate={false} />
-                </motion.div>
-              ) : (
-                <motion.img
-                  key={lightbox}
-                  src={lightboxMedia[lightbox].src}
-                  alt={lightboxMedia[lightbox].caption?.trim() || project.title}
-                  onClick={close}
-                  initial={{ opacity: 0, x: lightboxDirection * 32 }}
-                  animate={{ opacity: 1, x: 0, scale: zoom }}
-                  exit={{ opacity: 0, x: -lightboxDirection * 32 }}
-                  transition={{
-                    opacity: { duration: 0.28, ease: [0.32, 0.72, 0, 1] },
-                    x: { duration: 0.28, ease: [0.32, 0.72, 0, 1] },
-                    scale: { duration: pinchStart.current ? 0 : 0.12, ease: "easeOut" },
-                  }}
-                  className="max-h-full max-w-full object-contain cursor-zoom-out select-none"
-                  draggable={false}
-                />
-              )}
-            </AnimatePresence>
-
-            {/* Chevron arrows over image */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                step(-1);
-              }}
-              aria-label="Previous"
-              className="nav-arrow absolute left-4 md:left-8 top-1/2 -translate-y-1/2 h-12 w-12 md:h-14 md:w-14 opacity-0 group-hover/lb:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
-            >
-              <NavChevron dir="prev" />
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                step(1);
-              }}
-              aria-label="Next"
-              className="nav-arrow absolute right-4 md:right-8 top-1/2 -translate-y-1/2 h-12 w-12 md:h-14 md:w-14 opacity-0 group-hover/lb:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
-            >
-              <NavChevron dir="next" />
-            </button>
-          </div>
-
-          {SHOW_LIGHTBOX_CAPTIONS && lightboxMedia[lightbox].caption && (
-            <p
-              className="text-xs md:text-sm text-foreground/80 text-center px-6 pb-6"
-              onClick={(e) => e.stopPropagation()}
-              data-design-id={designId.projectMediaCaption(
-                project.slug,
-                lightboxMedia[lightbox].id ?? String(lightbox),
-              )}
-              data-design-kind="text"
-            >
-              {italicizeTitles(lightboxMedia[lightbox].caption)}
-            </p>
-          )}
-        </div>
+        <Closeup
+          items={closeupItems}
+          index={closeupOrder.indexOf(lightbox)}
+          onIndex={(i) => setLightbox(closeupOrder[i])}
+          onClose={close}
+          accent={project.accentColor}
+        />
       )}
 
     </div>

@@ -113,7 +113,3 @@
 .pat-sheet[aria-pressed="true"] {
   cursor: zoom-in;
 }
-/* The enlarged view allows no zoom: pinch and double-tap zoom are blocked. */
-.pat-enlarged {
-  touch-action: none;
-}

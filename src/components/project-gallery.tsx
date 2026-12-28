@@ -3,6 +3,7 @@ import { mediaDims } from '@/lib/media-dims';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useReducedMotion } from "motion/react";
+import { CarouselNav } from "@/components/carousel-nav";
 import { ASSET_HINT_CLASS, ASSET_LABEL_CLASS, MIN_THUMBS, RAIL_LAYOUT_CLASS, railLayoutVars } from "@/components/asset-frame";
 
 /**
@@ -50,14 +51,6 @@ export type GallerySlide = {
    the full-width one the stage uses — which also kept every slide's big
    file from downloading up front just to fill its thumbnail. */
 export const GALLERY_THUMB_SIZES = "200px";
-
-function Chevron({ direction }: { direction: "left" | "right" }) {
-  return (
-    <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-      <path d={direction === "left" ? "M10 3.5 5.5 8l4.5 4.5" : "M6 3.5 10.5 8 6 12.5"} />
-    </svg>
-  );
-}
 
 /** The slide's image — honouring `trim` — filling whatever box it's put in. */
 function SlideImage({ slide, fit, className = "", designId = true, lazy = false, sizes }: {
@@ -175,18 +168,6 @@ export function ProjectGallery({
   const go = (index: number) => api?.scrollTo(Math.max(0, Math.min(slides.length - 1, index)), !!reducedMotion);
   const hasHints = slides.some((slide) => slide.hint);
 
-  const arrow = (direction: "left" | "right") => (
-    <button
-      type="button"
-      onClick={() => go(active + (direction === "left" ? -1 : 1))}
-      disabled={direction === "left" ? active === 0 : active === slides.length - 1}
-      aria-label={`${direction === "left" ? "Previous" : "Next"} ${itemNoun}`}
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground/70 transition-[color,opacity] duration-200 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-[var(--gallery-accent)] disabled:cursor-default disabled:opacity-25 disabled:hover:text-foreground/70 motion-reduce:transition-none"
-    >
-      <Chevron direction={direction} />
-    </button>
-  );
-
   return (
     <div
       role="region"
@@ -274,28 +255,7 @@ export function ProjectGallery({
       </div>
 
       <div className="[grid-area:nav]">
-        {/* One quiet row: ‹ dots ›. Exactly one dot is ever the wide pill, so
-            the row's total width — and the chevrons' positions — never change. */}
-        <div className="mt-1 flex items-center justify-center">
-          {arrow("left")}
-          {slides.map((slide, i) => (
-            <button
-              key={slide.id}
-              type="button"
-              onClick={() => go(i)}
-              aria-label={`Go to ${slide.caption}`}
-              aria-current={active === i ? "true" : undefined}
-              className="group flex h-11 min-w-7 items-center justify-center px-1 focus-visible:outline-none"
-            >
-              <span
-                className={`h-1.5 rounded-full transition-all duration-300 group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-[3px] group-focus-visible:outline-[var(--gallery-accent)] motion-reduce:transition-none ${
-                  active === i ? "w-6 bg-[var(--gallery-accent)]" : "w-1.5 bg-foreground/35 group-hover:bg-foreground/60"
-                }`}
-              />
-            </button>
-          ))}
-          {arrow("right")}
-        </div>
+        <CarouselNav labels={slides.map((slide) => slide.caption)} active={active} onGo={go} itemNoun={itemNoun} className="mt-1" />
 
         {/* Reserved even when empty so the page never shifts between slides. */}
         {hasHints && (

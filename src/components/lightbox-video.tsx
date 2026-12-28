@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * falling back to white for a project with no accent.
  *
  * Clicking the video toggles play/pause rather than closing the lightbox —
- * the caller closes via its own ✕ control or a click on the dark margin
+ * the caller closes via Back to project or a click on the margin
  * around this element, which still works because the root here stops click
  * propagation.
  */
@@ -24,12 +24,15 @@ export function LightboxVideo({
   src,
   zoom = 1,
   animateZoom = true,
+  onSize,
 }: {
   src: string;
   /** Pinch / wheel zoom factor from the lightbox, applied to the video only. */
   zoom?: number;
   /** False mid-pinch, so the scale tracks the fingers with no easing lag. */
   animateZoom?: boolean;
+  /** Reports the clip's own pixel size once known. */
+  onSize?: (width: number, height: number) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -193,6 +196,7 @@ export function LightboxVideo({
         src={src}
         loop
         playsInline
+        onLoadedMetadata={(e) => onSize?.(e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
         onClick={togglePlay}
         style={{
           transform: `scale(${zoom})`,

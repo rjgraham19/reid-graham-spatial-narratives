@@ -1238,14 +1238,122 @@ img[data-scroll-fade="in"] {
   --sheen-strength: 46%;
 }
 
-/* An image close-up's Back to Project button lights in the project's accent on
-   hover, the same as the hub-tag pill. `--accent-color` is set on the lightbox
-   root from the project's `accentColor`; a project with none falls back to the
-   site accent. */
-.lightbox-back.glass-button--sheen {
-  --sheen-color: var(--accent-color, var(--color-accent));
+/* The image close-up (components/closeup.tsx). The header stays above it
+   (z-110); in the project window the header is outside the frame. */
+.closeup {
+  --glow: var(--accent-color, var(--color-accent));
+  --room-top: 7rem;
+  --room-bottom: 5.5rem;
+  --max-w: min(100vw - 10rem, 1080px);
+  --max-h: min(70svh, 100svh - var(--room-top) - var(--room-bottom));
+  /* One height for every picture and project, so the arrows and dots are
+     always in the same place. */
+  --stage-h: var(--max-h);
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 3.5rem;
+  overflow: hidden;
+  touch-action: none;
+  cursor: pointer;
+  background:
+    color-mix(in oklab, color-mix(in oklab, var(--glow) 12%, black) 80%, transparent);
+  /* Dimmed as well as blurred, so a white page behind stays a hint rather
+     than turning the whole view grey. */
+  -webkit-backdrop-filter: blur(14px) brightness(65%);
+  backdrop-filter: blur(14px) brightness(65%);
+}
+html:has(.is-panel-frame) .closeup {
+  --room-top: 4.5rem;
+  --room-bottom: 4.5rem;
+  --max-h: min(76svh, 100svh - var(--room-top) - var(--room-bottom));
+  padding-top: 1.5rem;
+}
+.closeup__stage {
+  position: relative;
+  width: var(--max-w);
+  height: var(--stage-h);
+}
+/* The glow sits behind the picture, and moves with it. */
+.closeup__stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: calc(var(--w) / var(--aspect) / 2);
+  width: 130vw;
+  height: 125svh;
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side,
+    color-mix(in oklab, var(--glow) 40%, transparent) 0%,
+    color-mix(in oklab, var(--glow) 22%, transparent) 45%,
+    transparent 100%);
+  transition: bottom 280ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.closeup__stage::before,
+.closeup__slide,
+.closeup__back {
+  --w: min(var(--max-w), var(--stage-h) * var(--aspect));
+}
+.closeup__slide {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--w) / 2);
+  width: var(--w);
+  aspect-ratio: var(--aspect);
+}
+.closeup__frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: default;
+  user-select: none;
+  transform: translateX(var(--drag, 0px));
+  transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.closeup[data-many] .closeup__frame { cursor: grab; }
+.closeup[data-dragging],
+.closeup[data-dragging] .closeup__frame { cursor: grabbing; transition: none; }
+.closeup__zoom { transition: transform 120ms ease-out; }
+.closeup__back {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% - var(--w) / 2);
+  bottom: calc(var(--w) / var(--aspect));
+  padding-bottom: 0.75rem;
+  transition: left 280ms cubic-bezier(0.32, 0.72, 0, 1), bottom 280ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* Lights in the project's accent, the same as the hub-tag pill. */
+.closeup__back .glass-button--sheen {
+  --sheen-color: var(--glow);
   --sheen-strength: 44%;
 }
+.closeup__nav {
+  max-width: 100%;
+  padding: 0.5rem 0.5rem 0;
+  cursor: default;
+}
+@media (max-width: 767px) {
+  .closeup {
+    --room-top: 7.5rem;
+    --room-bottom: 5.5rem;
+    --max-w: calc(100vw - 3rem);
+    /* Phones: no taller than the set's tallest picture. */
+    --stage-h: min(var(--max-h), var(--max-w) / var(--tallest));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .closeup__stage::before, .closeup__back, .closeup__zoom { transition: none; }
+}
+/* Two "back" links on one screen is one too many: the header's Back to
+   Projects steps aside while a close-up is open. */
+html:has([data-closeup]) .site-nav-leading > div { visibility: hidden; }
 
 /* Registered so they can ease (see the transition on ::after below). */
 @property --mx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }

@@ -1,4 +1,3 @@
-import { NavChevron } from "@/components/nav-chevron";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { SiteNav } from "@/components/site-nav";
 import { ProjectCredits } from "@/components/project-credits";
@@ -10,7 +9,7 @@ import { textEms, longestWordEms } from "@/lib/title-metrics";
 import type { Project } from "@/lib/projects";
 import { Link } from "@tanstack/react-router";
 import { glassButton, trackSheen } from "@/components/glass-button";
-import { LightboxBar } from "@/components/lightbox-bar";
+import { Closeup } from "@/components/closeup";
 import { ImageAutoSlider } from "@/components/ui/image-auto-slider";
 import { formatTag } from "@/components/discipline-filter-pills";
 import { sphereZoneViewerDoc } from "./viewer-doc";
@@ -96,88 +95,11 @@ const STRIP = [
 /* The pop-up steps through all of them in page order: the band, then the pair. */
 const PHOTOS = [...STRIP, ...PAIR];
 
-/* The photo pop-up — the same look as the project pages' own: fully black,
-   Back to Project button, 01 / 08 counter, accent arrows. Esc closes; the arrow
-   keys step through. */
-function PhotoLightbox({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (dir: 1 | -1) => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight") onStep(1);
-      else if (e.key === "ArrowLeft") onStep(-1);
-    };
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-    };
-  }, [onClose, onStep]);
-  /* Finger swipe left/right steps through the photos, like the Renderings
-     carousel (Reid, Dec 8: on phones only the arrows worked). A swipe never
-     fires a click, so it can't close the viewer by accident. */
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const photo = PHOTOS[index];
-  return (
-    <div
-      className="fixed inset-0 z-[200] bg-black flex flex-col cursor-zoom-out animate-fade-in-fast touch-none"
-      onClick={onClose}
-      onTouchStart={(e) => {
-        const t = e.touches[0];
-        touchStart.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
-      }}
-      onTouchEnd={(e) => {
-        const start = touchStart.current;
-        touchStart.current = null;
-        if (!start) return;
-        const t = e.changedTouches[0];
-        const dx = t.clientX - start.x;
-        const dy = t.clientY - start.y;
-        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-          e.preventDefault();
-          onStep(dx < 0 ? 1 : -1);
-        }
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Photo viewer"
-    >
-      <LightboxBar index={index} count={PHOTOS.length} onBack={onClose} />
-      <div className="flex-1 relative flex items-center justify-center px-6 md:px-16 pb-6 group/lb overflow-hidden">
-        <img
-          key={photo.src}
-          src={photo.src}
-          alt={photo.alt}
-          className="max-h-full max-w-full object-contain select-none animate-fade-in-fast"
-          draggable={false}
-        />
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onStep(-1);
-          }}
-          aria-label="Previous"
-          className="nav-arrow absolute left-4 md:left-8 top-1/2 -translate-y-1/2 h-12 w-12 md:h-14 md:w-14 opacity-0 group-hover/lb:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
-        >
-          <NavChevron dir="prev" />
-        </button>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onStep(1);
-          }}
-          aria-label="Next"
-          className="nav-arrow absolute right-4 md:right-8 top-1/2 -translate-y-1/2 h-12 w-12 md:h-14 md:w-14 opacity-0 group-hover/lb:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
-        >
-          <NavChevron dir="next" />
-        </button>
-      </div>
-    </div>
-  );
-}
+const CLOSEUP_ITEMS = [
+  ...PHOTOS.map((p) => ({ src: p.src, label: p.alt, aspect: p.aspect })),
+  // The hero doesn't open from the page; it's the last picture here.
+  { src: `${MEDIA}hero-purple-crop.jpg`, label: "The T-Mobile Stage at the Sphere during the Las Vegas Grand Prix", aspect: 2048 / 1155 },
+];
 
 /* The modeled THE SPHERE ZONE lettering, saved as an image (rendered from
    the viewer's own sphere-zone-title.json at 2x and trimmed to the letters).
@@ -224,10 +146,6 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
   useEffect(() => setMounted(true), []);
   const [photo, setPhoto] = useState<number | null>(null);
   const closePhoto = useCallback(() => setPhoto(null), []);
-  const stepPhoto = useCallback(
-    (dir: 1 | -1) => setPhoto((i) => (i == null ? i : (i + dir + PHOTOS.length) % PHOTOS.length)),
-    [],
-  );
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -485,7 +403,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
       {/* Every other project at the foot of the page, as on every project
           page (Reid, Dec 8). In the panel the links open the project there. */}
       <ProjectIndexFooter panel={panel} />
-      {photo != null && <PhotoLightbox index={photo} onClose={closePhoto} onStep={stepPhoto} />}
+      {photo != null && <Closeup items={CLOSEUP_ITEMS} index={photo} onIndex={setPhoto} onClose={closePhoto} />}
     </div>
   );
 }

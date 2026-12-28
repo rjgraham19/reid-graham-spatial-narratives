@@ -83,13 +83,23 @@ export const RAIL_LAYOUT_CLASS =
 
 /** A single stage (3D viewers) on the shared asset margins. */
 const STAGE_FRAME_CLASS =
-  "mx-auto [--stage-ratio:var(--stage-base)] lg:[--stage-ratio:var(--stage-wide)] " +
+  "mx-auto " +
   "w-[min(100%,max(18rem,calc(100svh*var(--stage-ratio))))] md:w-[min(90%,1400px,max(18rem,calc(100svh*var(--stage-ratio))))]";
+
+/** Townhouse only: a smaller centred stage, inside the shared margins. The
+ *  drawing and renders under it were composed around this size (Reid, Dec 27:
+ *  the full-width stage threw their spacing off). */
+const COMPACT_STAGE_CLASS =
+  "mx-auto grid grid-cols-1 [--rail-gap:0px] [--stage-max:calc(60svh*var(--stage-ratio))] [grid-template-areas:'label'_'stage'_'nav'] " +
+  "w-[min(100%,max(18rem,var(--stage-max)))] " +
+  "sm:[--rail-gap:8px] sm:grid-cols-[calc((var(--rail)+var(--rail-gap))/2)_minmax(0,1fr)_calc((var(--rail)+var(--rail-gap))/2)] sm:[grid-template-areas:'._label_.'_'._stage_.'_'._nav_.'] " +
+  "sm:w-[min(100%,max(18rem,var(--gallery-max)))] " +
+  "md:[--stage-max:min(1400px,calc(70svh*var(--stage-ratio)))] md:w-[min(90%,max(18rem,var(--gallery-max)))]";
 
 export function AssetFrame({
   label,
   aspect,
-  wideAspect = aspect,
+  compact = false,
   accent = "var(--accent-color, var(--color-accent))",
   ariaLabel,
   controls,
@@ -100,8 +110,8 @@ export function AssetFrame({
   label: string;
   /** Width ÷ height of the stage. */
   aspect: number;
-  /** The same from 1024px up, where a squarer stage would be too tall. */
-  wideAspect?: number;
+  /** The smaller centred stage (see COMPACT_STAGE_CLASS). */
+  compact?: boolean;
   accent?: string;
   ariaLabel?: string;
   /** Row under the stage. If it only appears later, set `reserveControls`
@@ -118,19 +128,22 @@ export function AssetFrame({
     <div
       role="region"
       aria-label={ariaLabel ?? label}
-      className={STAGE_FRAME_CLASS}
+      className={compact ? COMPACT_STAGE_CLASS : STAGE_FRAME_CLASS}
       style={{
         "--asset-accent": accent,
-        "--stage-base": aspect,
-        "--stage-wide": wideAspect,
+        ...(compact
+          ? railLayoutVars({ stageAspect: aspect, thumbK: MIN_THUMBS / aspect, thumbCount: MIN_THUMBS })
+          : ({ "--stage-ratio": aspect } as CSSProperties)),
       } as CSSProperties}
     >
-      <p className={ASSET_LABEL_CLASS}>{label}</p>
-      {children}
+      <div className="[grid-area:label]">
+        <p className={ASSET_LABEL_CLASS}>{label}</p>
+      </div>
+      <div className="[grid-area:stage]">{children}</div>
       {/* With `reserveControls`, the row's height is held even while there
           are no controls yet, so the hint can sit right under the stage
           and the page still doesn't move when the controls arrive. */}
-      <div className={reserveControls ? "min-h-16" : undefined}>
+      <div className={`[grid-area:nav] ${reserveControls ? "min-h-16" : ""}`}>
         {controls && <div className="mt-1 flex flex-wrap items-center justify-center">{controls}</div>}
         {hint !== undefined && <p className={`${controls ? "-mt-1" : "mt-2"} ${ASSET_HINT_CLASS}`}>{hint}</p>}
       </div>
