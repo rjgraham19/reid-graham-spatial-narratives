@@ -1235,7 +1235,7 @@ img[data-scroll-fade="in"] {
    defaults regardless of source order. */
 .hub-tag-pill.glass-button--sheen {
   --sheen-color: var(--accent-color, var(--color-accent));
-  --sheen-strength: 42%;
+  --sheen-strength: 46%;
 }
 
 /* The image lightbox's close (✕) lights its sheen in that project's accent on
@@ -1278,14 +1278,14 @@ img[data-scroll-fade="in"] {
   pointer-events: none;
   border-radius: inherit;
   background: radial-gradient(
-    96px 72px at var(--mx, 50%) var(--my, 120%),
+    120px 120px at var(--mx, 50%) var(--my, 120%),
     color-mix(in srgb, var(--sheen-color) var(--sheen-strength), transparent),
-    transparent 74%
+    transparent 62%
   );
   opacity: 0;
-  /* The glow has a little weight: it stays a small spot where the pointer is,
-     but eases after it rather than drawing under it (Reid, Dec 27). */
-  transition: opacity 0.4s var(--ease-cinematic), --mx var(--sheen-ease, 0.6s) cubic-bezier(0.25, 0.6, 0.3, 1), --my var(--sheen-ease, 0.6s) cubic-bezier(0.25, 0.6, 0.3, 1);
+  /* Eases after the pointer rather than drawing under it, and stops dead when
+     the pointer leaves (trackSheen) (Reid, Dec 27). */
+  transition: opacity 0.28s var(--ease-cinematic), --mx var(--sheen-ease, 0.4s) cubic-bezier(0.25, 0.6, 0.3, 1), --my var(--sheen-ease, 0.4s) cubic-bezier(0.25, 0.6, 0.3, 1);
 }
 .glass-button--sheen:hover::after,
 .glass-button--sheen:focus-visible::after,
@@ -2447,7 +2447,7 @@ html[data-panel-open] .site-header-backdrop .site-header-backdrop__local {
   box-shadow: none;
 }
 .glass-button.glass-button--simple:hover {
-  border-color: rgb(255 255 255 / 0.2);
+  border-color: rgb(255 255 255 / 0.12); /* steady: a brighter one reads as thicker */
 }
 .glass-button.glass-button--simple:active,
 .glass-button.glass-button--simple.is-active {

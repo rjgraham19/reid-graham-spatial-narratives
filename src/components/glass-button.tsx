@@ -4,27 +4,41 @@ import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from "react";
  * Pointer tracker for the cursor sheen (`glassButton({ sheen: true })` /
  * `.glass-button--sheen`). Drop it on the element as `onMouseMove={trackSheen}`
  * and it writes the cursor position to `--mx` / `--my` as percentages, which
- * the `::after` highlight eases towards (the easing is in styles.css). On the
- * way in, the glow starts right where the pointer came in and blooms there;
- * after that it follows with a little weight. Pure DOM writes — no state, no
- * re-render — and it no-ops harmlessly on coarse pointers, where the CSS falls
- * back to a static glow.
+ * the `::after` highlight eases towards (the easing is in styles.css). The
+ * glow starts at the side the pointer came in from and moves less than the
+ * pointer does. The moment the pointer leaves, it stops where it is and fades,
+ * so it never seems to follow the pointer on to the next button. Pure DOM
+ * writes — no state, no re-render — and it no-ops harmlessly on coarse
+ * pointers, where the CSS falls back to a static glow.
  */
 export function trackSheen(e: MouseEvent<HTMLElement>) {
   const el = e.currentTarget;
   const r = el.getBoundingClientRect();
-  const entering = !el.dataset.sheen;
-  if (entering) {
-    el.dataset.sheen = "1";
+  const place = (x: string, y: string) => {
+    el.style.setProperty("--mx", x);
+    el.style.setProperty("--my", y);
+  };
+  const jump = (x: string, y: string) => {
     el.style.setProperty("--sheen-ease", "0s");
-    el.addEventListener("pointerleave", () => delete el.dataset.sheen, { once: true });
-  }
-  el.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-  el.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
-  if (entering) {
+    place(x, y);
     void getComputedStyle(el, "::after").getPropertyValue("--mx"); // land there before easing resumes
     el.style.removeProperty("--sheen-ease");
-  }
+  };
+  const calm = (t: number) => `${50 + (t - 0.5) * 75}%`;
+  const x = calm((e.clientX - r.left) / r.width);
+  const y = calm((e.clientY - r.top) / r.height);
+  if (el.dataset.sheen) return place(x, y);
+  el.dataset.sheen = "1";
+  jump(x, y);
+  el.addEventListener(
+    "pointerleave",
+    () => {
+      delete el.dataset.sheen;
+      const now = getComputedStyle(el, "::after");
+      jump(now.getPropertyValue("--mx"), now.getPropertyValue("--my"));
+    },
+    { once: true },
+  );
 }
 
 /**
