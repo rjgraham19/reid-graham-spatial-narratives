@@ -149,9 +149,12 @@ export function ProjectCredits({
 
   const rootRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
+  /** On screen from the start, not scrolled to: comes in quicker. */
+  const [arrival, setArrival] = useState(false);
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
+    if (el.getBoundingClientRect().top < window.innerHeight) setArrival(true);
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -233,6 +236,7 @@ export function ProjectCredits({
       data-align={align}
       data-pace={project.revealPace ?? "quick"}
       data-in={inView || undefined}
+      data-arrival={arrival || undefined}
     >
       <div className="pc-in">
         <div className="pc-s">

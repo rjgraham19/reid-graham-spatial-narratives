@@ -252,7 +252,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
       </div>
 
       <div className="px-6 md:px-12 lg:px-16 pt-12 md:pt-16 lg:pt-24 pb-14 md:pb-20">
-        <RevealBlock className="intro-trial">
+        <div className="intro-trial animate-intro-description motion-reduce:animate-none">
           <div className="mx-auto max-w-6xl text-center">
             <p
               className="text-base md:text-xl lg:text-2xl text-balance [text-box:trim-both_cap_alphabetic] leading-[1.45]"
@@ -261,7 +261,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
               {PROJECT.description}
             </p>
           </div>
-        </RevealBlock>
+        </div>
         <div className="mt-12 md:mt-16 lg:mt-24">
           <ProjectCredits project={PROJECT as unknown as Project} align="center" />
         </div>

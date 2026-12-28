@@ -327,11 +327,13 @@
 /* CSS twin of AnimatedHeading's motion letter reveal, for titles that should
    play from first paint (`playOnLoad`) alongside the hero's own entrance. */
 @keyframes letter-in {
-  from { opacity: 0; filter: blur(4px); transform: translateY(6px); }
-  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @utility animate-letter-in {
-  animation: letter-in 0.4s ease-out both;
+  /* Opacity only, and `backwards` so nothing stays on the letters after:
+     they go back to being ordinary, crisply drawn text. */
+  animation: letter-in 0.4s ease-out backwards;
 }
 /* Intro trial: tags fade in with the title's first letters, the subtitle
    just after the title has mostly resolved. */
@@ -339,7 +341,12 @@
   animation: fade-in 0.8s var(--ease-cinematic) 0.1s both;
 }
 @utility animate-intro-subtitle {
-  animation: fade-in 0.8s var(--ease-cinematic) 0.4s both;
+  animation: fade-in 0.6s var(--ease-cinematic) 0.3s both;
+}
+/* The description under it. CSS, from first paint, so it never waits for the
+   page's code to load the way the scroll reveals do. */
+@utility animate-intro-description {
+  animation: fade-in 0.6s var(--ease-cinematic) 0.4s both;
 }
 @utility animate-twitch {
   animation: twitch 6s ease-in-out infinite;
@@ -1242,13 +1249,12 @@ img[data-scroll-fade="in"] {
    (z-110); in the project window the header is outside the frame. */
 .closeup {
   --glow: var(--accent-color, var(--color-accent));
-  --room-top: 7rem;
-  --room-bottom: 5.5rem;
-  --max-w: min(100vw - 10rem, 1080px);
-  --max-h: min(70svh, 100svh - var(--room-top) - var(--room-bottom));
-  /* One height for every picture and project, so the arrows and dots are
-     always in the same place. */
-  --stage-h: var(--max-h);
+  --room-top: 9.5rem; /* header + Back to Project */
+  --room-bottom: 6.5rem; /* arrows and dots */
+  --max-w: min(100vw - 15rem, 1080px); /* leaves the neighbours' edges showing */
+  /* One height for every picture and project, so nothing you press moves. */
+  --stage-h: min(70svh, 100svh - var(--room-top) - var(--room-bottom));
+  --gap: 2.25rem;
   position: fixed;
   inset: 0;
   z-index: 105;
@@ -1256,11 +1262,15 @@ img[data-scroll-fade="in"] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 3.5rem;
+  padding-top: 3rem;
   overflow: hidden;
   touch-action: none;
   cursor: pointer;
   background:
+    radial-gradient(ellipse 70% 65% at 50% 50%,
+      color-mix(in oklab, var(--glow) 38%, transparent) 0%,
+      color-mix(in oklab, var(--glow) 20%, transparent) 48%,
+      transparent 100%),
     color-mix(in oklab, color-mix(in oklab, var(--glow) 12%, black) 80%, transparent);
   /* Dimmed as well as blurred, so a white page behind stays a hint rather
      than turning the whole view grey. */
@@ -1268,88 +1278,90 @@ img[data-scroll-fade="in"] {
   backdrop-filter: blur(14px) brightness(65%);
 }
 html:has(.is-panel-frame) .closeup {
-  --room-top: 4.5rem;
-  --room-bottom: 4.5rem;
-  --max-h: min(76svh, 100svh - var(--room-top) - var(--room-bottom));
-  padding-top: 1.5rem;
+  --room-top: 5.5rem;
+  --room-bottom: 6rem;
+  --stage-h: min(76svh, 100svh - var(--room-top) - var(--room-bottom));
+  padding-top: 0;
 }
-.closeup__stage {
-  position: relative;
+.closeup__top {
+  display: flex;
   width: var(--max-w);
-  height: var(--stage-h);
-}
-/* The glow sits behind the picture, and moves with it. */
-.closeup__stage::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  bottom: calc(var(--w) / var(--aspect) / 2);
-  width: 130vw;
-  height: 125svh;
-  transform: translate(-50%, 50%);
+  padding-bottom: 0.875rem;
   pointer-events: none;
-  background: radial-gradient(ellipse closest-side,
-    color-mix(in oklab, var(--glow) 40%, transparent) 0%,
-    color-mix(in oklab, var(--glow) 22%, transparent) 45%,
-    transparent 100%);
-  transition: bottom 280ms cubic-bezier(0.32, 0.72, 0, 1);
 }
-.closeup__stage::before,
-.closeup__slide,
-.closeup__back {
-  --w: min(var(--max-w), var(--stage-h) * var(--aspect));
+.closeup__top > * { pointer-events: auto; }
+/* Lights in the project's accent, the same as the hub-tag pill. */
+.closeup__top .glass-button--sheen {
+  --sheen-color: var(--glow);
+  --sheen-strength: 44%;
+}
+.closeup__viewport {
+  width: 100%;
+  overflow: hidden;
+}
+.closeup__strip {
+  display: flex;
+  align-items: center;
+  height: var(--stage-h);
+  /* Its own layer: only the strip repaints while it moves. */
+  backface-visibility: hidden;
 }
 .closeup__slide {
-  position: absolute;
-  bottom: 0;
-  left: calc(50% - var(--w) / 2);
-  width: var(--w);
+  flex: 0 0 auto;
+  width: min(var(--max-w), var(--stage-h) * var(--aspect));
   aspect-ratio: var(--aspect);
+  margin-right: var(--gap); /* a margin, not flex gap: the strip wraps round */
 }
 .closeup__frame {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  cursor: default;
+  opacity: 0.28;
+  cursor: pointer;
   user-select: none;
-  transform: translateX(var(--drag, 0px));
-  transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  transition: opacity 320ms ease;
 }
-.closeup[data-many] .closeup__frame { cursor: grab; }
-.closeup[data-dragging],
-.closeup[data-dragging] .closeup__frame { cursor: grabbing; transition: none; }
+.closeup__frame:not([data-active]):hover { opacity: 0.5; }
+.closeup__frame[data-active] { opacity: 1; cursor: grab; }
+.closeup__viewport:active .closeup__frame { cursor: grabbing; }
 .closeup__zoom { transition: transform 120ms ease-out; }
-.closeup__back {
-  position: absolute;
-  z-index: 1;
-  left: calc(50% - var(--w) / 2);
-  bottom: calc(var(--w) / var(--aspect));
-  padding-bottom: 0.75rem;
-  transition: left 280ms cubic-bezier(0.32, 0.72, 0, 1), bottom 280ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-/* Lights in the project's accent, the same as the hub-tag pill. */
-.closeup__back .glass-button--sheen {
-  --sheen-color: var(--glow);
-  --sheen-strength: 44%;
-}
 .closeup__nav {
   max-width: 100%;
-  padding: 0.5rem 0.5rem 0;
+  padding: 1.125rem 0.75rem 0;
   cursor: default;
 }
+/* The arrows as clear glass circles. */
+.carousel-nav--prominent { gap: 0; }
+.carousel-nav--prominent > :first-child { margin-right: 0.625rem; }
+.carousel-nav--prominent > :last-child { margin-left: 0.625rem; }
+.carousel-arrow {
+  color: #fff;
+  background: rgb(255 255 255 / 0.09);
+  border: 1px solid rgb(255 255 255 / 0.32);
+  transition: background-color 200ms, border-color 200ms, transform 120ms;
+}
+@media (hover: hover) {
+  .carousel-arrow:hover {
+    border-color: rgb(255 255 255 / 0.6);
+    background: color-mix(in oklab, var(--gallery-accent) 55%, transparent);
+  }
+}
+.carousel-arrow:active { transform: scale(0.94); }
+.closeup__nav button:is(:first-child, :last-child):focus-visible { outline: 1px solid rgb(255 255 255 / 0.5) !important; }
 @media (max-width: 767px) {
   .closeup {
-    --room-top: 7.5rem;
-    --room-bottom: 5.5rem;
-    --max-w: calc(100vw - 3rem);
+    --room-top: 8.5rem;
+    --room-bottom: 6.5rem;
+    --max-w: calc(100vw - 4rem);
+    --gap: 0.75rem;
     /* Phones: no taller than the set's tallest picture. */
-    --stage-h: min(var(--max-h), var(--max-w) / var(--tallest));
+    --stage-h: min(70svh, 100svh - var(--room-top) - var(--room-bottom), var(--max-w) / var(--tallest));
+    padding-top: 2rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .closeup__stage::before, .closeup__back, .closeup__zoom { transition: none; }
+  .closeup__frame, .closeup__zoom, .carousel-arrow { transition: none; }
 }
 /* Two "back" links on one screen is one too many: the header's Back to
    Projects steps aside while a close-up is open. */
@@ -2100,6 +2112,15 @@ html:has([data-closeup]) .site-nav-leading > div { visibility: hidden; }
   --rule-lag: 0.18s;
   --credit-lag: 0.4s;
 }
+/* Already on screen when the page opens: quicker, near enough together. */
+.pc[data-arrival] {
+  --tx-dur: 0.4s;
+  --tx-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --rule-dur: 0.6s;
+  --rule-lag: 0s;
+  --credit-lag: 0.08s;
+}
+.pc[data-arrival] .pc-group { --d: 0.06s !important; }
 .pc :is(.pc-cat, .pc-flow) {
   opacity: 0;
   transition: opacity var(--tx-dur) var(--tx-ease);

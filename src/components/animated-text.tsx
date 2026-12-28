@@ -17,7 +17,10 @@ import { useFitText } from "@/hooks/use-fit-text";
 
 /**
  * Per-letter reveal for standout headline moments only (project titles).
- * Kept subtle: small blur/offset, quick stagger.
+ * Kept subtle: a quick staggered fade. No blur filter and no per-letter
+ * movement on load: iPhones draw each filtered letter as its own bitmap and
+ * could leave a few of them soft until the next repaint (Reid, Dec 27: the
+ * T and I in STAGING AESTHETICS, the C and I in FACILITY).
  *
  * Letters are grouped into per-word wrappers rather than emitted as one
  * flat run. Each letter has to be inline-block in order to animate, and
@@ -94,8 +97,8 @@ export function AnimatedHeading({
                 <motion.span
                   key={charIndex}
                   className="inline-block"
-                  initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
-                  whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+                  initial={{ opacity: 0, y: 6 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{
                     duration: 0.4,
@@ -172,7 +175,7 @@ function QuickReveal({ children, className, delay = 0, from = "up" }: RevealBloc
  * landing curve, starting as soon as any part is on screen.
  * Text: every word becomes a plain inline span; after layout, words are
  * grouped into their visual lines and each line rises 10px + fades in over
- * 1s, 0.05s after the line above — so paragraphs unroll a line at a time.
+ * 0.75s, 0.04s after the line above — so paragraphs unroll a line at a time.
  * Words stay display:inline and are offset with position:relative + `top`
  * (inline boxes ignore transforms) so the text wraps exactly like plain text
  * in every engine — inline-block words wrapped differently in Safari's
@@ -232,16 +235,27 @@ function SlowReveal({ children, className, delay = 0, from = "up" }: RevealBlock
   const ref = useRef<HTMLDivElement>(null);
   const [lines, setLines] = useState<number[]>([]);
 
+  /* Already on screen when the page opens: it should simply be there, so it
+     comes in quicker, with barely any line-by-line unrolling. The slow pace is
+     for text you scroll down to. */
+  const [onArrival, setOnArrival] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el && el.getBoundingClientRect().top < window.innerHeight) setOnArrival(true);
+  }, []);
+
   const wordVariants = useMemo<WordVariants>(
     () => ({
       hidden: { opacity: 0.001, top: 10 },
       shown: (line: number) => ({
         opacity: 1,
         top: 0,
-        transition: { duration: 1, ease: SLOW_TEXT_EASE, delay: delay + line * 0.05 },
+        transition: onArrival
+          ? { duration: 0.4, ease: "easeOut", delay: line * 0.02 }
+          : { duration: 0.75, ease: SLOW_TEXT_EASE, delay: delay + line * 0.04 },
       }),
     }),
-    [delay],
+    [delay, onArrival],
   );
 
   const counter = { n: 0 };
@@ -285,9 +299,9 @@ function SlowReveal({ children, className, delay = 0, from = "up" }: RevealBlock
       initial="hidden"
       whileInView="shown"
       viewport={
-        // Text waits until 30% of the block shows (an amount, not a margin, so
+        // Text waits until 20% of the block shows (an amount, not a margin, so
         // a block at the very end of a short page can still reach it).
-        hasText ? { once: true, amount: 0.3 } : { once: true, amount: 0 }
+        hasText ? { once: true, amount: 0.2 } : { once: true, amount: 0 }
       }
       variants={{
         hidden: { opacity: 0, ...side },
@@ -295,7 +309,7 @@ function SlowReveal({ children, className, delay = 0, from = "up" }: RevealBlock
           opacity: 1,
           x: 0,
           transition: hasText
-            ? { duration: 0.5, ease: SLOW_TEXT_EASE, delay }
+            ? { duration: onArrival ? 0.25 : 0.4, ease: SLOW_TEXT_EASE, delay: onArrival ? 0 : delay }
             : { duration: 0.8, ease: SLOW_IMAGE_EASE, delay },
         },
       }}

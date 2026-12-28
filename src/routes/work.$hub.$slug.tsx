@@ -530,7 +530,7 @@ function IntroHeader({ project, panel, align }: { project: Project; panel: boole
 }
 
 /* Everything after the header: the description, then the credits. The
-   credits sit outside the description's RevealBlock — they run their own
+   credits sit outside the description's fade — they run their own
    entrance (rules drawing, text fading up; see ProjectCredits). */
 function IntroBody({
   project,
@@ -546,7 +546,9 @@ function IntroBody({
 }) {
   return (
     <>
-      <RevealBlock className="intro-trial">
+      {/* In the first screen on most windows, so it plays with the title from
+          first paint rather than waiting to be scrolled to. */}
+      <div className="intro-trial animate-intro-description motion-reduce:animate-none">
         <div className={introColumn}>
           <p
             data-design-id={designId.projectDescription(project.slug)}
@@ -558,7 +560,7 @@ function IntroBody({
             {italicizeTitles(description)}
           </p>
         </div>
-      </RevealBlock>
+      </div>
       {credits && (
         <div className={introDescriptionGap}>
           <ProjectCredits project={project} align="center" />
@@ -579,9 +581,9 @@ const trialOption = (active: boolean) =>
 function IntroMockupTabs({ current, panel }: { current: string; panel: boolean }) {
   if (!import.meta.env.DEV) return null;
   return (
-    <div className={`${trialPill} bottom-4`}>
+    <div data-review-strip className={`${trialPill} bottom-4`}>
       {/* Room at the foot of the page, so the strip never covers the list. */}
-      <style>{"body{padding-bottom:64px}"}</style>
+      <style>{"body{padding-bottom:64px} html:has([data-closeup]) [data-review-strip]{display:none}"}</style>
       <span className="px-2 uppercase tracking-[0.15em] text-white/50">Review</span>
       {INTRO_PROJECTS.map(([hub, slug, label]) => (
         <a

@@ -18,6 +18,7 @@ export function CarouselNav({
   onGo,
   itemNoun = "slide",
   loop = false,
+  prominent = false,
   className = "",
 }: {
   /** One name per slide, for screen readers. */
@@ -28,6 +29,8 @@ export function CarouselNav({
   itemNoun?: string;
   /** The arrows wrap round at the ends instead of switching off. */
   loop?: boolean;
+  /** Arrows as clear outlined circles, for views where they must be seen. */
+  prominent?: boolean;
   className?: string;
 }) {
   const count = labels.length;
@@ -39,7 +42,7 @@ export function CarouselNav({
         onClick={() => onGo(loop ? (target + count) % count : target)}
         disabled={!loop && (target < 0 || target >= count)}
         aria-label={`${direction === "left" ? "Previous" : "Next"} ${itemNoun}`}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground/70 transition-[color,opacity] duration-200 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-[var(--gallery-accent)] disabled:cursor-default disabled:opacity-25 disabled:hover:text-foreground/70 motion-reduce:transition-none"
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${prominent ? "carousel-arrow" : "text-foreground/70 hover:text-foreground"} transition-[color,opacity] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-[var(--gallery-accent)] disabled:cursor-default disabled:opacity-25 disabled:hover:text-foreground/70 motion-reduce:transition-none`}
       >
         <Chevron direction={direction} />
       </button>
@@ -49,7 +52,7 @@ export function CarouselNav({
     /* Exactly one dot is ever the wide pill, and its button's width is set
        here rather than following the pill as it stretches: so the row's total
        width, and the chevrons' positions, never change, even mid-animation. Long sets tighten to fit a phone. */
-    <div className={`flex max-w-full items-center justify-center ${className}`}>
+    <div className={`flex max-w-full items-center justify-center ${prominent ? "carousel-nav--prominent" : ""} ${className}`}>
       {arrow("left")}
       {labels.map((label, i) => (
         <button
