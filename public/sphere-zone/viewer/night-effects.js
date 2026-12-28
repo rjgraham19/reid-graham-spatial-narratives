@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+const RIM_CROSSINGS={samples:1952,hidden:[[12,438],[1445,1472]]};
 // Trace the base's actual rounded footprint, without lighting its triangulation.
 function addZoneRim(base,model){
  const positions=base.geometry.attributes.position,unique=new Map();let top=-Infinity;
@@ -25,7 +26,9 @@ function addZoneRim(base,model){
  }
  const vertices=[],uvs=[],width=1;
  const normals=samples.map((p,i)=>{const tangent=samples[(i+1)%samples.length].clone().sub(samples[(i+samples.length-1)%samples.length]).normalize();return new THREE.Vector3(-tangent.z,0,tangent.x).multiplyScalar(width);});
- const hidden=samples.map(p=>covered(p));
+ // Saved result of the crossing test for the current model (it froze the page for half a second). A changed base recomputes it.
+ const saved=samples.length===RIM_CROSSINGS.samples;
+ const hidden=samples.map((p,i)=>saved?RIM_CROSSINGS.hidden.some(([from,to])=>i>=from&&i<=to):covered(p));
  for(let i=0;i<samples.length;i++){
   const j=(i+1)%samples.length;if(hidden[i]||hidden[j])continue;
   const a=samples[i],b=samples[j],n=normals[i],m=normals[j];

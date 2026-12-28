@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import {createZoneTitle} from './zone-title.js?v=5';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 // Site copy: the models are Draco-compressed (264 MB + 34 MB -> 10.9 MB + 1.8 MB) to fit the host's 25 MB file limit; the decoder is the site's own /draco/.
@@ -9,7 +8,7 @@ const gltfLoader=()=>new GLTFLoader().setDRACOLoader(draco);
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {createTrackFlow} from './track-flow.js?v=magenta-head-1';
-import {addNightAccents} from './night-effects.js?v=outward-rim-2';
+import {addNightAccents} from './night-effects.js?v=saved-rim-1';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -19,17 +18,16 @@ const labelArt={};
 // The overview action sits beside the persistent camera controls.
 $('.bottom').insertBefore($('#track'),$('.zoom'));
 const closeupPanel=document.createElement('div');closeupPanel.className='closeup-context';closeupPanel.hidden=true;
-const closeupTitle=document.createElement('h2');closeupPanel.append(closeupTitle,$('#back'));$('.explorer').append(closeupPanel);
+const closeupTitle=document.createElement('h2');closeupPanel.append($('#back'),closeupTitle);$('.explorer').append(closeupPanel);
 function updateCloseupTitle(id){
  closeupPanel.hidden=!['lounge','stage','sphere'].includes(id);
  closeupTitle.textContent=id==='stage'?'T-MOBILE STAGE':id==='lounge'?'VIEWING LOUNGE':'THE SPHERE';
  if(labelArt[id]){const image=new Image();image.src=labelArt[id];image.alt=closeupTitle.textContent;closeupTitle.replaceChildren(image);}
 }
-async function applyModeledLabels(){
- const pageTitle=await createZoneTitle();
- if(parent!==window)parent.postMessage({type:'lvgp-page-title',url:pageTitle},self.origin);
+// Site copy: the lettering is saved as images (labels/, rendered from the same title files with zone-title.js). Rendering it here took five extra WebGL scenes before the model could start.
+function applyModeledLabels(){
  const urls={};
- for(const [id,file] of Object.entries({zone:'t-zone-title',lounge:'VIEWINGLOUNGE',stage:'T-MOBILESTAGE',sphere:'THESPHERE'}))urls[id]=await createZoneTitle(file+'.json');
+ for(const id of ['zone','lounge','stage','sphere'])urls[id]=new URL('labels/'+id+'.webp',import.meta.url).href;
  Object.assign(labelArt,urls);updateCloseupTitle(selected);
  const toggle=$('#context');toggle.setAttribute('aria-label','T-ZONE');toggle.lastChild.textContent='';const toggleImage=new Image();toggleImage.src=urls.zone;toggleImage.alt='';toggleImage.className='toggle-lettering';toggle.append(toggleImage);
  const apply=()=>{
@@ -42,10 +40,11 @@ async function applyModeledLabels(){
  };
  new MutationObserver(apply).observe(document.querySelector('.explorer'),{subtree:true,childList:true});apply();
 }
-applyModeledLabels().catch(error=>console.warn('Using standard labels:',error));
 const embedded=new URLSearchParams(self.LVGP_QUERY??location.search).has('embed');
 document.documentElement.classList.toggle('embedded',embedded);
 let pageVisible=!embedded,embedReady=false,openingStarted=false;
+// The model can't be dragged until its opening move has landed, so a visitor scrolling past never catches it.
+let locked=true;
 function startEmbedded(){if(embedReady&&pageVisible&&!openingStarted){openingStarted=true;go('zone',true);}}
 if(embedded)addEventListener('message',event=>{
  if(event.source!==parent||event.origin!==self.origin||event.data?.type!=='lvgp-visibility')return;
@@ -66,6 +65,7 @@ let circuitGeometry=null;
 // Optional local material study; the established pink treatment remains the default.
 const outlineZone=new URLSearchParams(self.LVGP_QUERY??location.search).get('zoneStyle')==='outline';
 const zoneFillOpacity=outlineZone?1:.85;
+applyModeledLabels();
 buttons.forEach(b=>b.disabled=true);
 // Fit the circuit at the zone's established angle, with a small viewport margin.
 function circuitOffset(aspect){
@@ -81,11 +81,12 @@ function circuitOffset(aspect){
 }
 function go(id,opening=false){
  updateCloseupTitle(id);
+ document.documentElement.classList.toggle('overview',id==='zone'||id==='track');
  selected=id;const v=views[id];$('#back').hidden=id==='zone';$('#track').hidden=false;$('#track').setAttribute('aria-pressed',String(id==='track'));
  $('#view-title').textContent=v.title;$('#view-description').textContent=v.description;
  if(!reduced.matches) $('.caption').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});
  const aspect=$('#stage').clientWidth/$('#stage').clientHeight;
- const offset=id==='track'?circuitOffset(aspect):v.offset.clone().multiplyScalar(id==='zone'?Math.max(embedded?.75:1,(embedded&&innerWidth<700?1.25:1.05)/aspect):(innerWidth<700?(id==='lounge'?2.25:1.5):1)*(embedded&&innerWidth>=700&&(id==='stage'||id==='sphere')?.75:1));
+ const offset=id==='track'?circuitOffset(aspect):v.offset.clone().multiplyScalar(id==='zone'?Math.max(embedded?.74:1,(embedded?(innerWidth<700?1.25:1.35):1.05)/aspect):(innerWidth<700?(id==='lounge'?2.25:1.5):1)*(embedded&&innerWidth>=700&&(id==='stage'||id==='sphere')?.75:1));
  motion={start:performance.now(),from:camera.position.clone(),targetFrom:controls.target.clone(),to:v.target.clone().add(offset),target:v.target.clone(),duration:reduced.matches?0:opening?2400:id==='lounge'?3850:2200};
  if(id==='lounge'&&!reduced.matches){
   motion.kind='lounge';motion.front=offset;motion.rear=point(.62,-.65,.16).multiplyScalar(innerWidth<700?1.4:1);motion.sightline=point(-3.15,-14.4,.13);
@@ -117,16 +118,20 @@ function shadeLargeGroundIslands(mesh){
  geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));mesh.material.vertexColors=true;
 }
 
+// Everything the opening view needs downloads together, not one file after another.
+const getJson=async file=>(await fetch(file)).json();
+const baseModel=gltfLoader().loadAsync('lvgp.glb?v=draco-1'),headerFile=getJson('stage-header.json'),trackFile=getJson('track-path.json');
+for(const file of [baseModel,headerFile,trackFile])file.catch(()=>{}); // reported where each is awaited
 try{
- renderer=new THREE.WebGLRenderer({canvas:$('canvas'),antialias:true});renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio,1.5),2));renderer.setClearColor(0);renderer.toneMapping=THREE.NoToneMapping;renderer.toneMappingExposure=.68;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+ renderer=new THREE.WebGLRenderer({canvas:$('canvas'),antialias:true});renderer.debug.checkShaderErrors=false;renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio,1.5),2));renderer.setClearColor(0);renderer.toneMapping=THREE.NoToneMapping;renderer.toneMappingExposure=.68;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(40,1,.003,500);camera.position.copy(views.track.target).add(circuitOffset($('#stage').clientWidth/$('#stage').clientHeight));
- controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(views.track.target);controls.enableDamping=true;controls.dampingFactor=.08;controls.enableZoom=false;controls.enablePan=false;controls.minDistance=.25;controls.maxDistance=200;controls.maxPolarAngle=Math.PI*.5;controls.addEventListener('start',()=>{motion=null;$('#status').textContent='Free orbit';});renderer.domElement.style.touchAction='pan-y';
+ controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(views.track.target);controls.enableDamping=true;controls.dampingFactor=.08;controls.enableZoom=false;controls.enablePan=false;controls.enabled=false;controls.minDistance=.25;controls.maxDistance=200;controls.maxPolarAngle=Math.PI*.5;controls.addEventListener('start',()=>{motion=null;$('#status').textContent='Free orbit';});renderer.domElement.style.touchAction='pan-y';
  scene.add(new THREE.AmbientLight(0xffffff,Math.PI*.28));
  if(embedded){controls.touches.ONE=null;controls.touches.TWO=THREE.TOUCH.DOLLY_ROTATE;}
  const key=new THREE.DirectionalLight(0xffffff,Math.PI*.6);key.position.set(-8,18,-8);scene.add(key);scene.add(key.target);key.castShadow=true;key.shadow.mapSize.set(4096,4096);key.shadow.bias=-.0001;key.shadow.normalBias=0;key.shadow.radius=1;
  const fill=new THREE.DirectionalLight(0xe5edff,Math.PI*.14);fill.position.set(8,6,20);scene.add(fill);
  const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.04).texture;scene.environmentIntensity=.3;room.dispose();pmrem.dispose();
- const gltf=await gltfLoader().loadAsync('lvgp.glb?v=draco-1');scene.add(gltf.scene);gltf.scene.updateMatrixWorld(true);circuitGeometry=gltf.scene.getObjectByName('TRACK');
+ const gltf=await baseModel;scene.add(gltf.scene);gltf.scene.updateMatrixWorld(true);circuitGeometry=gltf.scene.getObjectByName('TRACK');
  gltf.scene.traverse(obj=>{
   if(!obj.isMesh)return;
   obj.material.roughness=.72;obj.receiveShadow=true;obj.castShadow=!obj.name.startsWith("SPHERE")&&!obj.name.startsWith("TZONE")&&!obj.name.startsWith("GROUND")&&!obj.name.startsWith("TINTEDGLASS");
@@ -165,38 +170,8 @@ try{
   else if(['GROUND','TENTS','WALKWAY'].some(n=>obj.name===n||obj.name.startsWith(n+'_'))){obj.material=obj.material.clone();obj.userData.originalColor=obj.material.color.clone();if(outlineZone){obj.material.color.set(0x1c1b20);obj.material.transparent=false;obj.material.opacity=1;obj.material.depthWrite=true;obj.material.shadowSide=THREE.BackSide;obj.castShadow=true;obj.receiveShadow=true;if(obj.name==='GROUND')shadeLargeGroundIslands(obj);}contextMeshes.push(obj);}
  });
 
- // Replace only the lounge; keep each source layer separately addressable.
- const detailedLounge=await gltfLoader().loadAsync('lounge-detailed.glb?v=draco-1');
- detailedLounge.scene.traverse(obj=>{
-  if(!obj.isMesh)return;
-  const layer=obj.userData.rhinoLayer||obj.name.replace('LOUNGE::','');
-  obj.userData.rhinoLayer=layer;obj.castShadow=true;obj.receiveShadow=true;
-  if(layer==='4.Railings::GlassRailings'){
-   obj.material=new THREE.MeshPhysicalMaterial({color:0xe3cedb,metalness:0,roughness:.10,ior:1.5,clearcoat:1,clearcoatRoughness:.08,transparent:true,opacity:.22,depthWrite:false,side:THREE.FrontSide,envMapIntensity:.65});obj.castShadow=false;obj.renderOrder=2;
-  }else if(layer==='5. Wall Glass::Glass'||layer==='7. Doors::DoorGlass'){
-   obj.material=new THREE.MeshPhysicalMaterial({color:0xcd007f,metalness:0,roughness:.16,clearcoat:.55,clearcoatRoughness:.16,transparent:true,opacity:.38,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,envMapIntensity:.10,emissive:0x8c0053,emissiveIntensity:.04});obj.castShadow=false;obj.renderOrder=2;
-  }else{
-   obj.material=new THREE.MeshLambertMaterial({color:0xcd007f,side:THREE.DoubleSide,toneMapped:false});obj.material.shadowSide=THREE.BackSide;
-  }
- });
- const oldLounge=[];
- gltf.scene.traverse(obj=>{if(obj.isMesh&&['MAGENTABUILDS','CLUB_ACCENTS','HELMET_','TINTEDGLASS','RAILING_GLASS'].some(prefix=>obj.name.startsWith(prefix)))oldLounge.push(obj);});
- oldLounge.forEach(obj=>{obj.removeFromParent();obj.geometry.dispose();obj.material.dispose();});
- scene.add(detailedLounge.scene);
- // Stair infills share a Rhino layer with their frames; restore separate materials.
- const stairParts=await (await fetch('stair-railings.json')).json();
- const oldStairs=[];
- detailedLounge.scene.traverse(obj=>{if(obj.isMesh&&obj.userData.rhinoLayer==='10. Front Stairs::StairRailings')oldStairs.push(obj);});
- oldStairs.forEach(obj=>{obj.removeFromParent();obj.geometry.dispose();obj.material.dispose();});
- const railingGlass=new THREE.MeshPhysicalMaterial({color:0xe3cedb,roughness:.10,ior:1.5,clearcoat:1,clearcoatRoughness:.08,transparent:true,opacity:.22,depthWrite:false,side:THREE.FrontSide,envMapIntensity:.65});
- const railingFrame=new THREE.MeshLambertMaterial({color:0xcd007f,side:THREE.DoubleSide,toneMapped:false});
- stairParts.forEach(part=>{
-  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(part.positions,3));geometry.setIndex(part.indices);geometry.computeVertexNormals();
-  const mesh=new THREE.Mesh(geometry,part.glass?railingGlass:railingFrame);mesh.name='STAIR_'+(part.glass?'GLASS_':'FRAME_')+part.id;
-  mesh.castShadow=!part.glass;mesh.receiveShadow=true;mesh.renderOrder=part.glass?2:0;scene.add(mesh);
- });
  // Supplemental lettering from the updated model, without replacing the approved scene.
- const headerData=await (await fetch('stage-header.json')).json();
+ const headerData=await headerFile;
  let headerGeometry=new THREE.BufferGeometry();
  headerGeometry.setAttribute('position',new THREE.Float32BufferAttribute(headerData.positions,3));
  headerGeometry.setIndex(headerData.indices);
@@ -216,7 +191,7 @@ try{
  const stageHeader=new THREE.Mesh(headerGeometry,headerMaterial);
  stageHeader.position.set(.925*.003,0,.38*.003); // Clear the existing fascia surface to prevent coplanar flicker.
  stageHeader.name='Concert stage white header';stageHeader.receiveShadow=true;scene.add(stageHeader);
- const flow=createTrackFlow(await (await fetch('track-path.json')).json());scene.add(flow.mesh);
+ const flow=createTrackFlow(await trackFile);scene.add(flow.mesh);
  gltf.scene.traverse(obj=>{if(obj.isMesh&&(obj.name==='TRACK'||/^TRACK_\d+$/.test(obj.name)))flow.attachRoad(obj);if(obj.isMesh&&obj.name.startsWith('YELLOWTRACKMARKS'))flow.attachArrows(obj);});
  const night=addNightAccents(gltf.scene,scene);
  // Preserve the original physical-material exposure without grading brand pinks.
@@ -231,6 +206,52 @@ try{
  const target=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType});target.samples=4;
  const composer=new EffectComposer(renderer,target);composer.addPass(new RenderPass(scene,camera));
  composer.addPass(new UnrealBloomPass(new THREE.Vector2(1,1),.4,.6,1.05));composer.addPass(new OutputPass());
+ // The detailed lounge is most of the download but only a few pixels wide in the opening view. The simpler lounge in
+ // the base model stands in until it has arrived; then the two swap in one frame, never during a camera move.
+ async function loadDetailedLounge(){
+ const [detailedLounge,stairParts]=await Promise.all([gltfLoader().loadAsync('lounge-detailed.glb?v=draco-1'),getJson('stair-railings.json')]);
+ const detail=new THREE.Group();detail.name='Detailed lounge';
+ detailedLounge.scene.traverse(obj=>{
+  if(!obj.isMesh)return;
+  const layer=obj.userData.rhinoLayer||obj.name.replace('LOUNGE::','');
+  obj.userData.rhinoLayer=layer;obj.castShadow=true;obj.receiveShadow=true;
+  if(layer==='4.Railings::GlassRailings'){
+   obj.material=new THREE.MeshPhysicalMaterial({color:0xe3cedb,metalness:0,roughness:.10,ior:1.5,clearcoat:1,clearcoatRoughness:.08,transparent:true,opacity:.22,depthWrite:false,side:THREE.FrontSide,envMapIntensity:.65});obj.castShadow=false;obj.renderOrder=2;
+  }else if(layer==='5. Wall Glass::Glass'||layer==='7. Doors::DoorGlass'){
+   obj.material=new THREE.MeshPhysicalMaterial({color:0xcd007f,metalness:0,roughness:.16,clearcoat:.55,clearcoatRoughness:.16,transparent:true,opacity:.38,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,envMapIntensity:.10,emissive:0x8c0053,emissiveIntensity:.04});obj.castShadow=false;obj.renderOrder=2;
+  }else{
+   obj.material=new THREE.MeshLambertMaterial({color:0xcd007f,side:THREE.DoubleSide,toneMapped:false});obj.material.shadowSide=THREE.BackSide;
+  }
+ });
+ const oldLounge=[];
+ gltf.scene.traverse(obj=>{if(obj.isMesh&&['MAGENTABUILDS','CLUB_ACCENTS','HELMET_','TINTEDGLASS','RAILING_GLASS'].some(prefix=>obj.name.startsWith(prefix)))oldLounge.push(obj);});
+ detail.add(detailedLounge.scene);
+ // Stair infills share a Rhino layer with their frames; restore separate materials.
+ const oldStairs=[];
+ detailedLounge.scene.traverse(obj=>{if(obj.isMesh&&obj.userData.rhinoLayer==='10. Front Stairs::StairRailings')oldStairs.push(obj);});
+ oldStairs.forEach(obj=>{obj.removeFromParent();obj.geometry.dispose();obj.material.dispose();});
+ const railingGlass=new THREE.MeshPhysicalMaterial({color:0xe3cedb,roughness:.10,ior:1.5,clearcoat:1,clearcoatRoughness:.08,transparent:true,opacity:.22,depthWrite:false,side:THREE.FrontSide,envMapIntensity:.65});
+ const railingFrame=new THREE.MeshLambertMaterial({color:0xcd007f,side:THREE.DoubleSide,toneMapped:false});
+ stairParts.forEach(part=>{
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(part.positions,3));geometry.setIndex(part.indices);geometry.computeVertexNormals();
+  const mesh=new THREE.Mesh(geometry,part.glass?railingGlass:railingFrame);mesh.name='STAIR_'+(part.glass?'GLASS_':'FRAME_')+part.id;
+  mesh.castShadow=!part.glass;mesh.receiveShadow=true;mesh.renderOrder=part.glass?2:0;detail.add(mesh);
+ });
+ // Hand the geometry to the graphics card a piece per frame, off to the side, so the page never stalls on it.
+ renderer.setRenderTarget(target);await renderer.compileAsync(detail,camera,scene);renderer.setRenderTarget(null);
+ const nextFrame=()=>new Promise(resolve=>setTimeout(resolve,16));
+ const meshes=[];detail.updateMatrixWorld(true);detail.traverse(obj=>{if(obj.isMesh)meshes.push(obj);});
+ const bench=new THREE.Scene(),speck=new THREE.WebGLRenderTarget(1,1),plain=new THREE.MeshBasicMaterial();
+ for(const mesh of meshes){
+  const proxy=new THREE.Mesh(mesh.geometry,plain);proxy.frustumCulled=false;bench.add(proxy);
+  const shadows=renderer.shadowMap.needsUpdate;renderer.setRenderTarget(speck);renderer.render(bench,camera);renderer.setRenderTarget(null);renderer.shadowMap.needsUpdate=shadows;
+  bench.remove(proxy);await nextFrame();
+ }
+ speck.dispose();plain.dispose();
+ while(motion)await nextFrame();
+ oldLounge.forEach(obj=>{obj.removeFromParent();obj.geometry.dispose();obj.material.dispose();});
+ scene.add(detail);renderer.shadowMap.needsUpdate=true;if(!pageVisible)rehearse();
+ }
  reduced.addEventListener('change',()=>{flowEnabled=!reduced.matches;});
  const resize=()=>{const r=$('#stage').getBoundingClientRect();renderer.setSize(r.width,r.height,false);composer.setSize(r.width,r.height);const previousAspect=camera.aspect;camera.aspect=r.width/r.height;camera.updateProjectionMatrix();if(!$('#track').disabled&&Math.abs(previousAspect-camera.aspect)>.08)go(selected);};new ResizeObserver(resize).observe($('#stage'));resize();
 
@@ -254,8 +275,8 @@ try{
  };
  $('#in').onclick=()=>zoom(.8);$('#out').onclick=()=>zoom(1.25);$('#reset').onclick=()=>go(selected);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#error').hidden=false;buttons.forEach(b=>b.disabled=true);$('#error button').disabled=false;});
- buttons.forEach(b=>b.disabled=false);$('#loading').hidden=true;
  const muted=new THREE.Color(outlineZone?0x1c1b20:0x28272d);
+ const shadowEye=new THREE.Vector3(),shadowTarget=new THREE.Vector3();
  const tick=now=>{
   requestAnimationFrame(tick);
   const delta=lastFrame?Math.min((now-lastFrame)/1000,.05):0;lastFrame=now;
@@ -276,6 +297,7 @@ try{
    }else{const e=ease(t);camera.position.lerpVectors(motion.from,motion.to,e);controls.target.lerpVectors(motion.targetFrom,motion.target,e);}
    if(t===1)motion=null;
   }
+  if(locked&&openingStarted&&!motion){locked=false;controls.enabled=true;document.documentElement.classList.add('unlocked');}
   if(fade){const t=reduced.matches?1:Math.min(1,(now-fade.start)/550);groundMeshes.forEach(o=>{o.material.opacity=THREE.MathUtils.lerp(fade.from,fade.to,t);if(t===1){o.visible=contextVisible;o.material.transparent=!(outlineZone&&contextVisible);o.material.depthWrite=true;}});contextMeshes.forEach((o,i)=>o.material.color.lerpColors(fade.colors[i],contextVisible&&!outlineZone?o.userData.originalColor:muted,t));if(t===1)fade=null;}
   controls.update();camera.near=Math.max(.001,camera.position.distanceTo(controls.target)/150);camera.updateProjectionMatrix();
 
@@ -286,6 +308,8 @@ try{
   key.position.copy(controls.target).add(new THREE.Vector3(span*2*Math.sin(azimuth),span*1.6,span*2*Math.cos(azimuth)));
   fill.position.copy(controls.target).add(new THREE.Vector3(-span*2*Math.sin(azimuth),span,-span*2*Math.cos(azimuth)));fill.target.position.copy(controls.target);fill.target.updateMatrixWorld();
   Object.assign(key.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.01,far:span*8});key.shadow.camera.updateProjectionMatrix();
+  // Shadows only change with the view or the T-Zone fade; redrawing them on every still frame was most of the work.
+  if(fade||shadowEye.distanceToSquared(camera.position)>1e-10||shadowTarget.distanceToSquared(controls.target)>1e-10){renderer.shadowMap.needsUpdate=true;shadowEye.copy(camera.position);shadowTarget.copy(controls.target);}
   composer.render();
   const r=$('#stage').getBoundingClientRect(),wide=selected==='track';
   markers.forEach(m=>{
@@ -301,8 +325,21 @@ try{
    }
    m.button.style.left=((v.x*.5+.5)*r.width)+'px';m.button.style.top=((-v.y*.5+.5)*r.height)+'px';
   });
- };requestAnimationFrame(tick);
- if(embedded){embedReady=true;parent.postMessage({type:'lvgp-ready'},self.origin);startEmbedded();}else go('zone',true);
+ };
+ // Draws the opening move's last view once, unseen, so nothing is prepared for the first time while it plays.
+ function rehearse(){
+  const eye=camera.position.clone(),aim=controls.target;
+  camera.position.copy(views.zone.target).add(views.zone.offset);camera.lookAt(views.zone.target);camera.updateMatrixWorld();
+  night.update(contextVisible,true);renderer.shadowMap.needsUpdate=true;composer.render();
+  camera.position.copy(eye);camera.lookAt(aim);camera.updateMatrixWorld();renderer.shadowMap.needsUpdate=true;
+ }
+ // Shaders and shadows are prepared before the model is announced, not during its opening move.
+ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+ renderer.setRenderTarget(target);await renderer.compileAsync(scene,camera);renderer.setRenderTarget(null);rehearse();
+ buttons.forEach(b=>b.disabled=false);$('#loading').hidden=true;
+ requestAnimationFrame(tick);
+ loadDetailedLounge().catch(error=>console.warn('Keeping the simpler lounge:',error));
+ if(embedded){embedReady=true;parent.postMessage({type:'lvgp-ready'},self.origin);startEmbedded();}else{openingStarted=true;go('zone',true);}
 }catch(error){console.error(error);$('#loading').hidden=true;$('#error').hidden=false;$('#error button').disabled=false;}
 
 

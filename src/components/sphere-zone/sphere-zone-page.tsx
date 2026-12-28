@@ -383,8 +383,10 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
         </div>
       </section>
 
-      {/* The saved viewer, full-bleed, at the preview's heights. */}
-      <section aria-label="Explore The Sphere Zone in 3D" className="pt-10 md:pt-14">
+      {/* The saved viewer. Edge to edge on phones; from tablet up it keeps the
+          page's side margins and is never wider than 2.25 times its height
+          (Reid, Dec 27: too much empty black either side of the model). */}
+      <section aria-label="Explore The Sphere Zone in 3D" className="pt-10 md:px-6 md:pt-14 lg:px-16">
         <iframe
           ref={frameRef}
           srcDoc={mounted ? viewerDoc() : undefined}
@@ -396,7 +398,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
              frames the model to the frame's height and pulls back on narrow
              frames, so a shorter frame trims the empty bands above and below
              — and on phones makes the model itself larger. */
-          className="block w-full border-0 bg-black h-[46svh] min-h-[320px] max-h-[420px] md:min-h-0 md:max-h-none md:h-[clamp(360px,46svh,520px)]"
+          className="mx-auto block w-full border-0 bg-black h-[46svh] md:max-w-[calc(2.25*clamp(360px,46svh,520px))] min-h-[320px] max-h-[420px] md:min-h-0 md:max-h-none md:h-[clamp(360px,46svh,520px)]"
         />
       </section>
 
