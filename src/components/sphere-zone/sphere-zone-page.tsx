@@ -9,6 +9,7 @@ import { textEms, longestWordEms } from "@/lib/title-metrics";
 import type { Project } from "@/lib/projects";
 import { Link } from "@tanstack/react-router";
 import { glassButton, trackSheen } from "@/components/glass-button";
+import { CLOSEUPS_ENABLED, CloseupTrigger } from "@/components/closeup-trigger";
 import { Closeup } from "@/components/closeup";
 import { ImageAutoSlider } from "@/components/ui/image-auto-slider";
 import { formatTag } from "@/components/discipline-filter-pills";
@@ -281,7 +282,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
             imageAlts={STRIP.map((p) => p.alt)}
             imageAspects={STRIP.map((p) => p.aspect)}
             imageClassName="[--ias-h:48vw] sm:[--ias-h:14rem] md:[--ias-h:15rem] lg:[--ias-h:min(40svh,22rem)]"
-            onImageClick={setPhoto}
+            onImageClick={CLOSEUPS_ENABLED ? setPhoto : undefined}
           />
         </div>
       </section>
@@ -307,9 +308,8 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
         <div className="px-6 md:px-12 lg:px-16">
         <div className="asset-group grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
           {PAIR.map((p, i) => (
-            <button
+            <CloseupTrigger
               key={p.src}
-              type="button"
               onClick={() => setPhoto(STRIP.length + i)}
               aria-label={`Open image: ${p.alt}`}
               className="group block overflow-hidden bg-secondary cursor-zoom-in"
@@ -321,7 +321,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
                 style={{ aspectRatio: String(p.aspect) }}
                 className="block w-full h-auto transition-transform duration-700 ease-cinematic group-hover:scale-[1.02]"
               />
-            </button>
+            </CloseupTrigger>
           ))}
         </div>
         </div>
@@ -403,7 +403,7 @@ export default function SphereZonePage({ panel = false }: { panel?: boolean }) {
       {/* Every other project at the foot of the page, as on every project
           page (Reid, Dec 8). In the panel the links open the project there. */}
       <ProjectIndexFooter panel={panel} />
-      {photo != null && <Closeup title={PROJECT.title} items={CLOSEUP_ITEMS} index={photo} onIndex={setPhoto} onClose={closePhoto} />}
+      {CLOSEUPS_ENABLED && photo != null && <Closeup title={PROJECT.title} items={CLOSEUP_ITEMS} index={photo} onIndex={setPhoto} onClose={closePhoto} />}
     </div>
   );
 }

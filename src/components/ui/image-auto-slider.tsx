@@ -169,7 +169,7 @@ const IAS_CSS = `
 .ias-item {
   transition: transform 0.3s ease, filter 0.3s ease;
 }
-.ias-item:hover {
+button.ias-item:hover {
   transform: scale(1.04);
   filter: brightness(1.08);
 }

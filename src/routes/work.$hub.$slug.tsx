@@ -9,6 +9,7 @@ import { RecordPlayerViewer } from "@/components/record-player-viewer";
 import { AnimatedHeading, RevealBlock, RevealPaceProvider } from "@/components/animated-text";
 import { useScrollImageFade } from "@/hooks/use-scroll-image-fade";
 import { BackChevron, glassButton, trackSheen } from "@/components/glass-button";
+import { CLOSEUPS_ENABLED, CloseupTrigger } from "@/components/closeup-trigger";
 import { Closeup, type CloseupItem } from "@/components/closeup";
 import { formatTag } from "@/components/discipline-filter-pills";
 import { SwipeGallery } from "@/components/swipe-gallery";
@@ -374,8 +375,7 @@ function ExchangeModelRow({ onOpen, fieldhouse = false }: { onOpen: (index: numb
             className={`min-w-0 overflow-hidden ${fieldhouse ? "bg-white aspect-[16/9] md:flex-1 md:basis-0" : "bg-secondary basis-0"}`}
             style={fieldhouse ? undefined : { flexGrow: photo.width / photo.height }}
           >
-            <button
-              type="button"
+            <CloseupTrigger
               onClick={() => onOpen(i)}
               className={`block w-full cursor-zoom-in ${fieldhouse ? "h-full" : ""}`}
               aria-label={fieldhouse ? `Enlarge physical model photo ${i + 1}` : "Enlarge the three physical models"}
@@ -389,7 +389,7 @@ function ExchangeModelRow({ onOpen, fieldhouse = false }: { onOpen: (index: numb
                 decoding="async"
                 className={fieldhouse ? "block h-full w-full object-cover scale-[1.22]" : "block h-auto w-full"}
               />
-            </button>
+            </CloseupTrigger>
           </div>
         ))}
       </div>
@@ -1250,7 +1250,7 @@ function ProjectPageInner() {
               imageAlts={lollapaloozaGalleryMedia.map(
                 ({ item }: { item: MediaItem }) => item.caption?.trim() || "Club Magenta event photo",
               )}
-              onImageClick={(i: number) => setLightbox(lollapaloozaGalleryMedia[i].index)}
+              onImageClick={!CLOSEUPS_ENABLED ? undefined : (i: number) => setLightbox(lollapaloozaGalleryMedia[i].index)}
             />
           </div>
         )}
@@ -1500,8 +1500,7 @@ function ProjectPageInner() {
               don't leave it pinned to the left with empty space beside. */}
           <div className={`${ASSET_GROUP_CLASS} md:grid md:grid-cols-2 md:gap-10 lg:gap-16 md:items-end`}>
             <figure className="group">
-              <button
-                type="button"
+              <CloseupTrigger
                 onClick={() => setLightbox(1)}
                 className="mx-auto md:mr-0 block w-full max-w-[min(100%,36svh)] overflow-hidden bg-secondary"
                 aria-label="Enlarge TaB closeup animation"
@@ -1513,7 +1512,7 @@ function ProjectPageInner() {
                      the edges shake. */
                   className="w-full h-auto object-cover"
                 />
-              </button>
+              </CloseupTrigger>
             </figure>
 
             <div className="mt-6 md:mt-0">
@@ -1621,8 +1620,7 @@ function ProjectPageInner() {
       {isTab && (
         <section className="px-6 md:px-12 lg:px-16 pt-4 md:pt-6 pb-8 md:pb-12">
           <figure className={`${ASSET_GROUP_CLASS} group`}>
-            <button
-              type="button"
+            <CloseupTrigger
               onClick={() => setLightbox(2)}
               className="block w-full"
               aria-label={`Enlarge ${project.media[2].caption}`}
@@ -1633,7 +1631,7 @@ function ProjectPageInner() {
                 loading="lazy"
                 className="w-full h-auto"
               />
-            </button>
+            </CloseupTrigger>
           </figure>
         </section>
       )}
@@ -1760,8 +1758,7 @@ function ProjectPageInner() {
             </RevealBlock>
             <RevealBlock delay={0.1}>
               <figure className="group">
-                <button
-                  type="button"
+                <CloseupTrigger
                   onClick={() => setLightbox(1)}
                   className="block w-full overflow-hidden bg-secondary"
                   aria-label={project.media[1].caption?.trim() || project.title}
@@ -1774,7 +1771,7 @@ function ProjectPageInner() {
                     loading="lazy"
                     className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
                   />
-                </button>
+                </CloseupTrigger>
               </figure>
             </RevealBlock>
           </div>
@@ -1790,8 +1787,7 @@ function ProjectPageInner() {
           <div className={`${ASSET_GROUP_CLASS} grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-16 md:items-center`}>
             <RevealBlock>
               <figure className="group">
-                <button
-                  type="button"
+                <CloseupTrigger
                   onClick={() => setLightbox(2)}
                   className="block w-full overflow-hidden bg-secondary"
                   aria-label={project.media[2].caption?.trim() || project.title}
@@ -1804,7 +1800,7 @@ function ProjectPageInner() {
                     loading="lazy"
                     className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
                   />
-                </button>
+                </CloseupTrigger>
               </figure>
             </RevealBlock>
             <RevealBlock delay={0.1}>
@@ -1823,8 +1819,7 @@ function ProjectPageInner() {
         <section className="px-6 md:px-12 lg:px-16 pt-6 md:pt-8 pb-6 md:pb-8">
           <RevealBlock>
             <figure className={`group ${ASSET_GROUP_CLASS}`}>
-              <button
-                type="button"
+              <CloseupTrigger
                 onClick={() => setLightbox(3)}
                 className="block w-full overflow-hidden bg-secondary"
                 aria-label={project.media[3].caption?.trim() || project.title}
@@ -1837,7 +1832,7 @@ function ProjectPageInner() {
                   loading="lazy"
                   className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
                 />
-              </button>
+              </CloseupTrigger>
             </figure>
           </RevealBlock>
         </section>
@@ -1878,8 +1873,7 @@ function ProjectPageInner() {
           <section className="px-6 md:px-12 lg:px-16 pt-3 md:pt-4 pb-6 md:pb-8">
             <div className={`${ASSET_GROUP_CLASS} ${TRUE_WEST_COLUMNS} gap-3`}>
               <figure className="group h-full animate-slide-from-left">
-                <button
-                  type="button"
+                <CloseupTrigger
                   onClick={() => setLightbox(1)}
                   className="block h-full w-full overflow-hidden bg-secondary"
                   aria-label={project.media[1].caption?.trim() || "True West — second act"}
@@ -1892,13 +1886,12 @@ function ProjectPageInner() {
                     loading="lazy"
                     className="h-full w-full object-cover group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
                   />
-                </button>
+                </CloseupTrigger>
               </figure>
 
               <div className="flex flex-col" data-closeup-origin={project.media[2].src}>
                 <figure className="group animate-slide-from-right">
-                  <button
-                    type="button"
+                  <CloseupTrigger
                     onClick={() => setLightbox(2)}
                     className="block w-full overflow-hidden bg-secondary"
                     aria-label={project.media[2].caption?.trim() || "Rendered model study"}
@@ -1911,11 +1904,10 @@ function ProjectPageInner() {
                       loading="lazy"
                       className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
                     />
-                  </button>
+                  </CloseupTrigger>
                 </figure>
                 <figure className="group animate-slide-from-right" style={{ animationDelay: "0.15s" }}>
-                  <button
-                    type="button"
+                  <CloseupTrigger
                     onClick={() => setLightbox(2)}
                     className="block w-full overflow-hidden bg-secondary"
                     aria-label={project.media[3].caption?.trim() || "Rendered model study"}
@@ -1928,7 +1920,7 @@ function ProjectPageInner() {
                       loading="lazy"
                       className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
                     />
-                  </button>
+                  </CloseupTrigger>
                 </figure>
               </div>
             </div>
@@ -1949,15 +1941,14 @@ function ProjectPageInner() {
                 <p className="body-statement font-display text-pretty md:text-balance md:text-center md:col-start-2 md:row-start-2">{italicizeTitles(project.dualityLines[0])}</p>
               </div>
             )}
-            <button
-              type="button"
+            <CloseupTrigger
               onClick={() => setLightbox(4)}
               data-closeup-origin={project.media[4].src}
               className={`${ASSET_GROUP_CLASS} block text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4`}
               aria-label="Enlarge Suburbia and Wild West groundplan comparison"
             >
               <TrueWestGroundplan />
-            </button>
+            </CloseupTrigger>
           </section>
         </>
       )}
@@ -2119,8 +2110,7 @@ function ProjectPageInner() {
                       pull from md up); below it, only a normal gap to the
                       quote — the old 16.5% spacer read as dead black space. */}
                   <figure className="group mt-[18%] md:mt-[calc(18%-207px)]">
-                    <button
-                      type="button"
+                    <CloseupTrigger
                       onClick={() => setLightbox(1)}
                       className="block w-full overflow-hidden"
                       aria-label={project.media[1].caption?.trim() || "Conceptual sketch"}
@@ -2133,7 +2123,7 @@ function ProjectPageInner() {
                         loading="lazy"
                         className="w-full h-auto object-contain group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
                       />
-                    </button>
+                    </CloseupTrigger>
                   </figure>
                 </RevealBlock>
                 {project.pullQuote && (
@@ -2156,8 +2146,7 @@ function ProjectPageInner() {
                   column sits above it, z-10). */}
               <RevealBlock from="right" className="relative z-0 md:mt-24 md:-ml-[16%] lg:mt-32">
                 <figure className="group">
-                  <button
-                    type="button"
+                  <CloseupTrigger
                     onClick={() => setLightbox(2)}
                     className="block w-full overflow-hidden bg-secondary"
                     aria-label={project.media[2].caption?.trim() || "Set closeup"}
@@ -2170,7 +2159,7 @@ function ProjectPageInner() {
                       loading="lazy"
                       className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
                     />
-                  </button>
+                  </CloseupTrigger>
                 </figure>
               </RevealBlock>
             </div>
@@ -2185,8 +2174,7 @@ function ProjectPageInner() {
                 const { width = 2, height = 1 } = mediaDims(project.media[idx].src);
                 return (
                 <figure key={idx} className="group min-w-0 md:basis-0" style={{ flexGrow: width / height }}>
-                  <button
-                    type="button"
+                  <CloseupTrigger
                     onClick={() => setLightbox(idx)}
                     className="block w-full overflow-hidden"
                     aria-label={project.media[idx].caption?.trim() || `Technical drawing ${idx - 2}`}
@@ -2199,7 +2187,7 @@ function ProjectPageInner() {
                       loading="lazy"
                       className="w-full h-auto object-contain animate-image-fade group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
                     />
-                  </button>
+                  </CloseupTrigger>
                   {/* Scenic groundplan (left) / scenic elevation (right) —
                       the site's standard gallery caption treatment. */}
                   {project.media[idx].caption && (
@@ -2229,8 +2217,7 @@ function ProjectPageInner() {
             {/* Left: the set photo. */}
             {!project.media[1]?.hidden && (
             <figure className="group">
-              <button
-                type="button"
+              <CloseupTrigger
                 onClick={() => setLightbox(1)}
                 className="block w-full overflow-hidden bg-secondary"
                 aria-label={project.media[1].caption?.trim() || "Enlarge the set closeup"}
@@ -2244,7 +2231,7 @@ function ProjectPageInner() {
                   loading="lazy"
                   className="w-full h-auto object-cover animate-image-fade group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
                 />
-              </button>
+              </CloseupTrigger>
               {/* Only when there's text — an empty caption still added its
                   margin under the photo and threw off the bottom alignment. */}
               {project.media[1].caption?.trim() && (
@@ -2266,8 +2253,7 @@ function ProjectPageInner() {
               {!project.media[2]?.hidden && (
               <div>
               <figure className="group w-full">
-                <button
-                  type="button"
+                <CloseupTrigger
                   onClick={() => setLightbox(2)}
                   className="block w-full overflow-hidden bg-black"
                   aria-label={project.media[2].caption?.trim() || "Sketch"}
@@ -2280,7 +2266,7 @@ function ProjectPageInner() {
                     loading="lazy"
                     className="w-full h-auto object-contain animate-image-fade group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
                   />
-                </button>
+                </CloseupTrigger>
               </figure>
               </div>
               )}
@@ -2305,8 +2291,7 @@ function ProjectPageInner() {
               width), so the gap is 56px less that — exact at every width. */}
           {!project.media[3]?.hidden && (
           <figure className="group mx-auto md:!mt-[calc(56px-3.17%)] md:w-[85%]">
-            <button
-              type="button"
+            <CloseupTrigger
               onClick={() => setLightbox(3)}
               className="block w-full overflow-hidden bg-black"
               aria-label={project.media[3].caption?.trim() || "Drawing"}
@@ -2319,7 +2304,7 @@ function ProjectPageInner() {
                 loading="lazy"
                 className="w-full h-auto object-contain animate-image-fade group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
               />
-            </button>
+            </CloseupTrigger>
           </figure>
           )}
           </div>
@@ -2338,8 +2323,7 @@ function ProjectPageInner() {
           <div className="grid grid-cols-1 md:grid-cols-[19fr_10fr] gap-6 md:gap-10 md:items-start">
             {!project.media[0]?.hidden && (
               <figure className="group overflow-hidden lg:mt-[150px]">
-                <button
-                  type="button"
+                <CloseupTrigger
                   onClick={() => setLightbox(0)}
                   className="block w-full"
                   aria-label={project.media[0].caption?.trim() || "Axonometric"}
@@ -2362,7 +2346,7 @@ function ProjectPageInner() {
                        keeps tablet at its natural full-width/no-shift layout. */
                     className="w-full h-auto lg:w-[66%] lg:translate-x-[2px] lg:-translate-y-[10px] group-hover:scale-[1.03] transition-transform duration-700 ease-cinematic"
                   />
-                </button>
+                </CloseupTrigger>
               </figure>
             )}
 
@@ -2374,8 +2358,7 @@ function ProjectPageInner() {
                 (idx) =>
                   !project.media[idx]?.hidden && (
                     <figure key={idx} className="group">
-                      <button
-                        type="button"
+                      <CloseupTrigger
                         onClick={() => setLightbox(idx)}
                         className="block w-full aspect-square overflow-hidden bg-secondary"
                         aria-label={project.media[idx].caption?.trim() || `Render ${idx}`}
@@ -2388,7 +2371,7 @@ function ProjectPageInner() {
                           loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
                         />
-                      </button>
+                      </CloseupTrigger>
                       {project.media[idx].caption && (
                         <figcaption
                           data-design-id={designId.projectMediaCaption(project.slug, project.media[idx].id ?? String(idx))}
@@ -2484,14 +2467,13 @@ function ProjectPageInner() {
                       {mediaEl}
                     </a>
                   ) : (
-                    <button
-                      type="button"
+                    <CloseupTrigger
                       onClick={() => setLightbox(i)}
                       className="block w-full overflow-hidden bg-secondary"
                       aria-label={m.caption?.trim() || `Media ${i + 1}`}
                     >
                       {mediaEl}
-                    </button>
+                    </CloseupTrigger>
                   )}
                   {m.caption && (
                     <figcaption
@@ -2566,8 +2548,7 @@ function ProjectPageInner() {
                 return (
                   <div className="flex w-full justify-center py-8">
                     <div className="relative">
-                      <button
-                        type="button"
+                      <CloseupTrigger
                         onClick={() => setLightbox(index)}
                         aria-label={m.caption?.trim() || "Open photo"}
                         className="block overflow-hidden bg-secondary shadow-lg transition-transform duration-300 hover:scale-[1.01]"
@@ -2580,7 +2561,7 @@ function ProjectPageInner() {
                           loading="lazy"
                           className="block max-h-[74vh] w-auto max-w-[min(1000px,84vw)] object-contain"
                         />
-                      </button>
+                      </CloseupTrigger>
                       {ctrl.isActive && (
                         <>
                           <button
@@ -2660,7 +2641,7 @@ function ProjectPageInner() {
 
       {/* The image close-up — deliberately outside the light region so it
           stays dark. See components/closeup.tsx. */}
-      {lightbox != null && (
+      {CLOSEUPS_ENABLED && lightbox != null && (
         <Closeup
           title={project.title}
           items={closeupItems}

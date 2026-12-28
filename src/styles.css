@@ -1245,6 +1245,13 @@ img[data-scroll-fade="in"] {
   --sheen-strength: 46%;
 }
 
+/* Pictures that don't open anything don't lift under the pointer either
+   (components/closeup-trigger.tsx). */
+@media (hover: hover) {
+  .group:hover [data-static-picture] .transition-transform,
+  .group[data-static-picture]:hover .transition-transform { scale: 1 !important; }
+}
+
 /* The image close-up (components/closeup.tsx). The header stays above it
    (z-110); in the project window the header is outside the frame. */
 .closeup {

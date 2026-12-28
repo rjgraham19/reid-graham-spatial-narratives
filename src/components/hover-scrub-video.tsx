@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { CloseupTrigger } from "@/components/closeup-trigger";
 import { InViewVideo } from "@/components/in-view-video";
 
 /**
@@ -93,9 +94,9 @@ export function HoverScrubVideo({
       onPointerEnter={() => setHover(true)}
       onPointerLeave={() => setHover(false)}
     >
-      <button type="button" onClick={onOpen} className="block w-full cursor-zoom-in" aria-label={label}>
+      <CloseupTrigger onClick={onOpen} className="block w-full cursor-zoom-in" aria-label={label}>
         <InViewVideo src={src} className="block w-full h-auto" />
-      </button>
+      </CloseupTrigger>
 
       <button
         type="button"
