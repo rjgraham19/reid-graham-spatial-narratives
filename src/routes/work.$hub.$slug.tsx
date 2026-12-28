@@ -313,6 +313,14 @@ const PAIR_ASPECT: Record<string, string> = {
   "media-mt3imc31-91zcc": "aspect-[1.36] object-cover",
 };
 
+/* Exchange's two closing drawings (1.545:1 and 1.778:1) side by side, whole
+   and at one shared height: each takes its own share of the row, so the
+   outer edges stay on the margins. Stacked on phones. */
+const PAIR_SHARE: Record<string, string> = {
+  "media-mt3ivsec-xchng1": "md:w-[93.02%]",
+  "media-mt3imyu8-nau7g": "md:w-[106.98%] md:-ml-[6.98%]",
+};
+
 /* Exchange's three physical-model photos, cut from one composite
    (ExchangeFacility_PhysicalModel.png) into separate files. They follow
    the Nibi + Steam render pair as one row at a shared height — each photo's
@@ -1480,40 +1488,36 @@ function ProjectPageInner() {
       {isTab && (
         <section className="px-6 md:px-12 lg:px-16 pt-2 md:pt-4 pb-4 md:pb-6">
           {/* A straight half-and-half split: the closeup animation fills the
-              left half (just under half the page), the longer Bosch/
-              marketing passage holds the right half on its own — the text
-              column is a fixed half, not sized off the video. That passage
+              left, the longer Bosch/marketing passage beside it. That passage
               used to be the back half of the top-of-page description; it's
               its own field now (extendedDescription) so it can sit here,
               beside the imagery it actually explains, without also being
               duplicated in the short intro above. */}
-          {/* The animation is a tall portrait (1358×2066); at a full half
-              column it ran a whole screen tall. Its width is capped so it
-              stands about 55% of the viewport high (36svh wide × 1.52), and
-              the passage beside it sits on its bottom edge — it describes
-              the marketing materials the animation ends on. The two share the
-              row half-and-half, meeting at the centre: the video pushed to the right
-              of its half and the passage kept to 3–4 lines in the other, so wide screens
-              don't leave it pinned to the left with empty space beside. */}
-          <div className={`${ASSET_GROUP_CLASS} md:grid md:grid-cols-2 md:gap-10 lg:gap-16 md:items-end`}>
+          {/* The animation is a tall portrait (1358×2066). Its left edge sits
+              on the shared asset margin — it's the edge you see against the
+              black (Reid, Dec 27) — and it stands about 70% of the viewport
+              high (46svh wide × 1.52). The passage fills the rest of the row
+              and sits on its bottom edge. No hover zoom: scaling a video
+              inside its clipped frame made the edges shimmer. */}
+          <div className={`${ASSET_GROUP_CLASS} md:grid md:grid-cols-[min(46svh,42%)_1fr] md:gap-10 lg:gap-16 md:items-end`}>
             <figure className="group">
               <button
                 type="button"
                 onClick={() => setLightbox(1)}
-                className="mx-auto md:mr-0 block w-full max-w-[min(100%,36svh)] overflow-hidden bg-secondary"
+                className="mx-auto block w-full max-w-[min(100%,46svh)] overflow-hidden bg-secondary md:max-w-none"
                 aria-label="Enlarge TaB closeup animation"
               >
                 <InViewVideo
                   src="/tab-closeup-animation.mp4"
                   playOnce
-                  className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-700 ease-cinematic"
+                  className="block w-full h-auto"
                 />
               </button>
             </figure>
 
             <div className="mt-6 md:mt-0">
               <RevealBlock>
-                <p className="body-statement md:max-w-[42rem] font-display font-light text-xl md:text-3xl leading-snug tracking-tight text-balance">
+                <p className="body-statement font-display font-light text-xl md:text-3xl leading-snug tracking-tight text-balance">
                   {italicizeTitles(project.extendedDescription)}
                 </p>
               </RevealBlock>
@@ -2288,13 +2292,15 @@ function ProjectPageInner() {
             </div>
           </div>
 
-          {/* The technical drawing, centred under the pair, with the same
-              56px of visible space above it as there is between the credits
-              and the pair. Its display copy keeps a black margin of 58/1554
-              of its width over the artwork (≈3.17% of the column at 85%
-              width), so the gap is 56px less that — exact at every width. */}
+          {/* The technical drawing, centred under the pair, smaller than the
+              photos and with clear space above it: its dimension lines start
+              right at the top of the artwork, so at 85% width and a 56px gap
+              it looked pressed against the kitchen photo (Reid, Dec 27). Its
+              display copy keeps a black margin of 58/1554 of its width over
+              the artwork (≈2.69% of the column at 72% width), so the visible
+              gap is 104px. */}
           {!project.media[3]?.hidden && (
-          <figure className="group mx-auto md:!mt-[calc(56px-3.17%)] md:w-[85%]">
+          <figure className="group mx-auto md:!mt-[calc(104px-2.69%)] md:w-[72%]">
             <button
               type="button"
               onClick={() => setLightbox(3)}
@@ -2407,7 +2413,7 @@ function ProjectPageInner() {
             {galleryMedia.map(({ item: m, index: i }, pos) => {
               const mediaId = designId.projectMedia(project.slug, m.id!);
               const isolatable = !NOT_ISOLATABLE_MEDIA.has(m.id ?? "");
-              const isHalf = m.layout === "half";
+              const isHalf = m.layout === "half" || (m.id ?? "") in PAIR_SHARE;
               const role = m.addedByDesignMode ? (isHalf ? "half-width image" : "full-width image") : "gallery image";
               const mediaEl =
                 m.type === "video" ? (
@@ -2434,7 +2440,8 @@ function ProjectPageInner() {
                     data-design-kind="image"
                     data-design-role={role}
                     data-design-project={project.slug}
-                    data-design-layout={m.layout ?? "full"}
+                    data-design-layout={isHalf ? "half" : "full"}
+                    data-fill-width={isStaging || undefined}
                     data-design-added={m.addedByDesignMode ? "1" : undefined}
                     data-design-link={m.link}
                     data-design-media-id={m.addedByDesignMode ? m.id : undefined}
@@ -2461,7 +2468,7 @@ function ProjectPageInner() {
                   </div>
                 )}
                 <figure
-                  className={`group ${CROP_SPACING[m.id ?? ""] ?? ""} ${isHalf ? "md:col-span-1" : "md:col-span-2"} ${
+                  className={`group ${CROP_SPACING[m.id ?? ""] ?? ""} ${PAIR_SHARE[m.id ?? ""] ?? ""} ${isHalf ? "md:col-span-1" : "md:col-span-2"} ${
                     isStaging ? `transform ${i % 2 === 0 ? "-rotate-1" : "rotate-1"}` : ""
                   }`}
                 >

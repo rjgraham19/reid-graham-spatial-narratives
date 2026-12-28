@@ -77,15 +77,12 @@ function DayNightComparison({ active }: { active: boolean }) {
           setPosition(clamp(next));
         }}
       >
-        {/* Same circle, blur and border as `.nav-arrow` elsewhere on the
-            site, but a two-headed ⟷ arrow inside rather than ‹ › — the
-            carousel's own previous/next arrows sit just below, and matching
-            glyphs made the handle read as a slide control (design review,
-            Oct 25 2026). Not two vertical bars: in a circle that reads as
-            pause. */}
+        {/* Same circle and the same stemless chevrons as every other arrow
+            on the site, back to back (Reid, Dec 27). Not two vertical bars:
+            in a circle that reads as pause. */}
         <span aria-hidden className="nav-arrow h-10 w-10 text-white shadow-lg group-focus-visible:ring-2 group-focus-visible:ring-[#E20074] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-black">
-          <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M2 8h12M5 5 2 8l3 3M11 5l3 3-3 3" />
+          <svg viewBox="0 0 20 12" width="20" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 1.5 3 6l4 4.5M13 1.5 17 6l-4 4.5" />
           </svg>
         </span>
       </div>

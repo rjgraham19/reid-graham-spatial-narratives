@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { PROJECT_TAGS, type ProjectTag } from "@/lib/projects";
-import { glassButton } from "@/components/glass-button";
+import { glassButton, trackSheen } from "@/components/glass-button";
 
 export function formatTag(t: ProjectTag) {
   return t.replace("/", " / ");
@@ -54,12 +54,7 @@ export function DisciplineFilterPills({ activeTag }: { activeTag?: ProjectTag })
             padding: "clamp(0.3rem, 0.4vw + 0.2rem, 0.5rem) clamp(0.5rem, 0.8vw + 0.3rem, 0.9rem)",
             letterSpacing: "0.06em",
           }}
-          onMouseMove={(e) => {
-            const el = e.currentTarget;
-            const r = el.getBoundingClientRect();
-            el.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-            el.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
-          }}
+          onMouseMove={trackSheen}
         >
           {formatTag(t)}
         </Link>

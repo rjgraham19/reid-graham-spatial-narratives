@@ -17,12 +17,13 @@ function brightnessAt(doc: Document, x: number, y: number, brush: CanvasRenderin
       const h = media.naturalHeight || media.videoHeight;
       if (!w || !h) continue;
       const box = el.getBoundingClientRect();
-      const fit = view.getComputedStyle(el).objectFit;
+      const { objectFit: fit, objectPosition } = view.getComputedStyle(el);
+      const [ox, oy] = objectPosition.split(" ").map((v) => (v.endsWith("%") ? parseFloat(v) / 100 : 0.5));
       const sx = box.width / w, sy = box.height / h;
       const scale = fit === "cover" ? Math.max(sx, sy) : fit === "contain" ? Math.min(sx, sy) : 0;
       const kx = scale || sx, ky = scale || sy;
-      const px = (x - box.left - (box.width - w * kx) / 2) / kx;
-      const py = (y - box.top - (box.height - h * ky) / 2) / ky;
+      const px = (x - box.left - (box.width - w * kx) * ox) / kx;
+      const py = (y - box.top - (box.height - h * ky) * oy) / ky;
       const half = 12; // a 24px patch, about the size of the mark
       brush.clearRect(0, 0, 4, 4);
       try {
@@ -39,7 +40,10 @@ function brightnessAt(doc: Document, x: number, y: number, brush: CanvasRenderin
       }
       continue;
     }
-    const c = view.getComputedStyle(el).backgroundColor.match(/^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?/);
+    // Shapes in an inline SVG (Tab's black-to-white graphic) paint with fill.
+    const css = view.getComputedStyle(el);
+    const shape = el instanceof (view as Window & typeof globalThis).SVGGeometryElement;
+    const c = (shape ? css.fill : css.backgroundColor).match(/^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?/);
     if (c && Number(c[4] ?? 1) > 0.5) return luminance(+c[1], +c[2], +c[3]);
   }
   return null;
@@ -70,7 +74,7 @@ export function useInkUnder(control: RefObject<HTMLElement | null>, frame: RefOb
       }
       if (!mark || !box || !doc) return;
       const b = brightnessAt(doc, mark.left + mark.width / 2 - box.left, mark.top + mark.height / 2 - box.top, brush);
-      if (b !== null) setOnLight((was) => (was ? b > 0.2 : b > 0.27));
+      if (b !== null) setOnLight((was) => (was ? b > 0.24 : b > 0.32));
     };
     read();
     const timer = window.setInterval(read, 160);
