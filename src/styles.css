@@ -1227,8 +1227,8 @@ img[data-scroll-fade="in"] {
    project's own hue while the text is left alone. Colour reads weaker than
    white, so the strength is lifted well above the neutral 18%. Falls back to
    the site accent for a project with no accent of its own. */
-.hub-tag-pill,
-.hub-tag-pill:hover {
+.glass-button.hub-tag-pill,
+.glass-button.hub-tag-pill:hover {
   border: 1px solid rgb(255 255 255 / 0.25);
 }
 /* Compound selector so these win over `.glass-button--sheen`'s own neutral

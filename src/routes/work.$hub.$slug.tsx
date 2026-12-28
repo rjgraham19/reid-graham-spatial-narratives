@@ -470,7 +470,7 @@ function IntroHeader({ project, panel, align }: { project: Project; panel: boole
               search={{ tag: t }}
               target={panel ? "_top" : undefined}
               onMouseMove={trackSheen}
-              className={`pointer-events-auto hub-tag-pill text-[10px] lg:text-[13px] leading-none py-[0.7em] pl-[1.15em] pr-[1.01em] border-white/25 hover:border-white/40 ${glassButton({
+              className={`pointer-events-auto hub-tag-pill text-[10px] lg:text-[13px] leading-none py-[0.7em] pl-[1.15em] pr-[1.01em] border-white/25 ${glassButton({
                 sheen: true,
               })}`}
               style={{ fontWeight: "var(--intro-tags-w, 200)", borderWidth: "1px" }}
