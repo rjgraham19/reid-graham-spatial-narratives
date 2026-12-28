@@ -954,12 +954,9 @@ function ProjectPageInner() {
       )}
       {!panel && (
         <div data-design-protected="Protected navigation">
-          {/* On standard-intro pages the back link rides in the header's left
-              group from tablet up, right after the compact identity. Phones
-              show only the identity there (Reid, Dec 14). */}
+          {/* No back link here: WORK lists every project (Reid, Dec 27). */}
           <SiteNav
             variant={(isLollapalooza && scrubInView) || introTrial ? "top-transparent" : "top"}
-            leading={introTrial ? backLink : undefined}
           />
         </div>
       )}

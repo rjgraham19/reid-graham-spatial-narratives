@@ -119,6 +119,20 @@ function shadeLargeGroundIslands(mesh){
 }
 
 // Everything the opening view needs downloads together, not one file after another.
+// Gets the reflections' own materials ready in the background, so making them doesn't hold up scrolling on the page.
+// Three has no public way to do this; without it the reflections still work, they just take the page's time.
+async function prepareReflections(pmrem,room){
+ const small=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}),tone=renderer.toneMapping;
+ try{
+  pmrem._setSize(256);pmrem._allocateTargets().dispose();
+  const parts=new THREE.Group();for(const m of [pmrem._ggxMaterial,pmrem._blurMaterial])if(m)parts.add(new THREE.Mesh(new THREE.BufferGeometry(),m));
+  renderer.setRenderTarget(small);renderer.toneMapping=THREE.NoToneMapping;
+  const ready=[renderer.compileAsync(room,new THREE.PerspectiveCamera(90,1,.1,100)),renderer.compileAsync(parts,new THREE.OrthographicCamera())];
+  renderer.setRenderTarget(null);renderer.toneMapping=tone;
+  await Promise.all(ready);
+ }catch(error){console.warn('Reflections were not prepared ahead:',error);}
+ finally{renderer.setRenderTarget(null);renderer.toneMapping=tone;small.dispose();}
+}
 const getJson=async file=>(await fetch(file)).json();
 const baseModel=gltfLoader().loadAsync('lvgp.glb?v=draco-1'),headerFile=getJson('stage-header.json'),trackFile=getJson('track-path.json');
 for(const file of [baseModel,headerFile,trackFile])file.catch(()=>{}); // reported where each is awaited
@@ -130,7 +144,7 @@ try{
  if(embedded){controls.touches.ONE=null;controls.touches.TWO=THREE.TOUCH.DOLLY_ROTATE;}
  const key=new THREE.DirectionalLight(0xffffff,Math.PI*.6);key.position.set(-8,18,-8);scene.add(key);scene.add(key.target);key.castShadow=true;key.shadow.mapSize.set(4096,4096);key.shadow.bias=-.0001;key.shadow.normalBias=0;key.shadow.radius=1;
  const fill=new THREE.DirectionalLight(0xe5edff,Math.PI*.14);fill.position.set(8,6,20);scene.add(fill);
- const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.04).texture;scene.environmentIntensity=.3;room.dispose();pmrem.dispose();
+ const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();await prepareReflections(pmrem,room);scene.environment=pmrem.fromScene(room,.04).texture;scene.environmentIntensity=.3;room.dispose();pmrem.dispose();
  const gltf=await baseModel;scene.add(gltf.scene);gltf.scene.updateMatrixWorld(true);circuitGeometry=gltf.scene.getObjectByName('TRACK');
  gltf.scene.traverse(obj=>{
   if(!obj.isMesh)return;

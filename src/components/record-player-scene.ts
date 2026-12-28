@@ -1,7 +1,7 @@
 import * as THREE from "three";
+import { photoReflections, prepareMaterials, roomReflections } from "@/lib/scene-prep";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
 import keys from "./record-player-motion.json";
@@ -28,8 +28,10 @@ export function createRecordPlayerScene(host: HTMLDivElement, onFailure: () => v
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.68;
+  // Asking for errors makes the page wait on every material.
+  renderer.debug.checkShaderErrors = false;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.domElement.style.cssText = "display:block;width:100%;height:100%;pointer-events:none";
   renderer.domElement.setAttribute("aria-hidden", "true");
@@ -52,12 +54,7 @@ export function createRecordPlayerScene(host: HTMLDivElement, onFailure: () => v
   softbox.position.set(-25, -25, 170);
   softbox.lookAt(0, 25, 0);
   scene.add(softbox);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, 0.025);
-  room.dispose();
-  pmrem.dispose();
-  scene.environment = environment.texture;
+  let environment: THREE.WebGLRenderTarget | undefined;
   scene.environmentIntensity = 0.42;
   let studioEnvironment: THREE.WebGLRenderTarget | undefined;
   const decoder = new DRACOLoader().setDecoderPath("/draco/").setWorkerLimit(1);
@@ -67,6 +64,7 @@ export function createRecordPlayerScene(host: HTMLDivElement, onFailure: () => v
   let root: THREE.Object3D | undefined;
   let disc: THREE.Object3D | undefined;
   let disposed = false;
+  let ready = false; // nothing is drawn until the materials are prepared
   let visible = false;
   let progress = 0;
   let width = 0, height = 0;
@@ -75,7 +73,7 @@ export function createRecordPlayerScene(host: HTMLDivElement, onFailure: () => v
 
   const draw = () => {
     frame = 0;
-    if (disposed || !visible || !root || !width || !height || document.hidden) return;
+    if (disposed || !ready || !visible || !root || !width || !height || document.hidden) return;
     renderer.render(scene, camera);
   };
   const requestDraw = () => {
@@ -228,7 +226,7 @@ export function createRecordPlayerScene(host: HTMLDivElement, onFailure: () => v
     // Studio HDR drives reflective surfaces. Keep approved matte caps and artwork
     // on their previous environment so changing the studio cannot wash them out.
     const studioFinish = ["housing", "structure", "metal", "brushed", "sculpture", "grille"].includes(kind);
-    mat.envMap = studioFinish ? studioEnvironment!.texture : environment.texture;
+    mat.envMap = studioFinish ? studioEnvironment!.texture : (environment?.texture ?? null);
     mat.envMapIntensity = studioFinish ? (kind === "housing" ? 0.5 : kind === "structure" ? 0.35 : kind === "sculpture" ? 0.5 : 1.15) : kind === "disc" ? 0.12 : ["speaker-top", "deck", "concrete"].includes(kind) ? 0.3 : 0.42;
     if (studioFinish) mat.envMapRotation.y = -Math.PI * 0.1;
     // Present a broad studio reflection to the control face instead of its
@@ -319,11 +317,14 @@ export function createRecordPlayerScene(host: HTMLDivElement, onFailure: () => v
       const loadStudio = async () => {
         const hdr = await new HDRLoader().loadAsync(ASSETS + "studio_small_03_1k.hdr");
         if (disposed) { hdr.dispose(); return; }
-        const generator = new THREE.PMREMGenerator(renderer);
-        try { studioEnvironment = generator.fromEquirectangular(hdr); }
-        finally { hdr.dispose(); generator.dispose(); }
+        studioEnvironment = await photoReflections(renderer, hdr, () => disposed);
       };
-      const results = await Promise.allSettled([loader.loadAsync(ASSETS + "record-player.glb"), texture("disc"), texture("button"), loadStudio()]);
+      const loadRoom = async () => {
+        environment = await roomReflections(renderer, 0.025, () => disposed);
+        if (disposed) environment?.dispose();
+        else scene.environment = environment?.texture ?? null;
+      };
+      const results = await Promise.allSettled([loader.loadAsync(ASSETS + "record-player.glb"), texture("disc"), texture("button"), loadStudio(), loadRoom()]);
       const model = results[0];
       if (disposed || results.some((r) => r.status === "rejected")) {
         if (model.status === "fulfilled") releaseModel(model.value.scene);
@@ -377,6 +378,9 @@ export function createRecordPlayerScene(host: HTMLDivElement, onFailure: () => v
           boundsPoints.push(new THREE.Vector3().fromBufferAttribute(vertices, i).applyMatrix4(obj.matrixWorld));
         }
       });
+      await prepareMaterials(renderer, scene, camera, () => disposed);
+      if (disposed) return;
+      ready = true;
       resize();
       // Produce the first frame before the still disappears, even if the
       // observer has not delivered its visibility callback yet.
@@ -394,7 +398,7 @@ export function createRecordPlayerScene(host: HTMLDivElement, onFailure: () => v
       if (root) releaseModel(root);
       textures.forEach((texture) => texture.dispose());
       materials.forEach((material) => material.dispose());
-      environment.dispose();
+      environment?.dispose();
       studioEnvironment?.dispose();
       light.shadow.map?.dispose();
       decoder.dispose();

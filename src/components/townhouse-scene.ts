@@ -1,9 +1,9 @@
 import { attachModelTouchControls } from './model-touch-controls';
 import * as THREE from 'three';
+import { edgeGeometries, prepareMaterials, roomReflections } from '@/lib/scene-prep';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export interface TownhouseControls {
   load(): Promise<void>;
@@ -21,16 +21,17 @@ export function createTownhouseScene(host: HTMLDivElement): TownhouseControls {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1;
+  // Asking for errors makes the page wait on every material.
+  renderer.debug.checkShaderErrors = false;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.domElement.tabIndex = 0;
   renderer.domElement.setAttribute('aria-label', 'Rotatable Townhouse model. Drag to orbit. Use the buttons below to zoom or select a view.');
   host.appendChild(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#050507');
   const draco=new DRACOLoader();draco.setDecoderPath('/draco/');draco.setWorkerLimit(2);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment(); const environment = pmrem.fromScene(room); room.dispose();
-  scene.environment = environment.texture; scene.environmentIntensity = .2;
+  let environment: THREE.WebGLRenderTarget | undefined;
+  scene.environmentIntensity = .2;
   // Keep indirect light gentle so the white walls retain visible cast shadows.
   scene.add(new THREE.HemisphereLight(0xffffff, 0x96909f, .3));
   const sun = new THREE.DirectionalLight(0xfffaf5, 3); sun.position.set(12,24,18);
@@ -52,8 +53,9 @@ export function createTownhouseScene(host: HTMLDivElement): TownhouseControls {
   let siteShown = true;
   const towardViewer=new THREE.Vector3();
   const screenLeft=new THREE.Vector3();
+  let ready = false; // nothing is drawn until the materials are prepared
   const render = () => {
-    if(disposed)return;
+    if(disposed||!ready)return;
     // Architectural three-tone lighting, anchored to the view rather than a
     // compass direction: roof brightest, screen-left medium, screen-right dark.
     towardViewer.copy(camera.position).sub(orbit.target).setY(0).normalize();
@@ -91,8 +93,17 @@ export function createTownhouseScene(host: HTMLDivElement): TownhouseControls {
   resize();
   return {
     async load() {
-      const gltf=await new GLTFLoader().setDRACOLoader(draco).loadAsync('/models/townhouse.glb');
+      const [gltf,reflections]=await Promise.all([
+        new GLTFLoader().setDRACOLoader(draco).loadAsync('/models/townhouse.glb'),
+        roomReflections(renderer,0,()=>disposed),
+      ]);
+      if(disposed)reflections?.dispose();
+      else{environment=reflections;scene.environment=reflections?.texture??null;}
       if(disposed){disposeModel(gltf.scene);return;}
+      const glass: THREE.Mesh[]=[];
+      gltf.scene.traverse(obj=>{if(obj instanceof THREE.Mesh&&obj.userData.source_layer==='glassblockclean')glass.push(obj);});
+      const outlines=await edgeGeometries(glass.map(mesh=>({geometry:mesh.geometry,angle:25})));
+      if(disposed){outlines.forEach(o=>o.dispose());disposeModel(gltf.scene);return;}
       model=gltf.scene;scene.add(model);
       const bounds=new THREE.Box3();
       model.traverse(obj=>{
@@ -129,7 +140,7 @@ export function createTownhouseScene(host: HTMLDivElement): TownhouseControls {
         const context=['Ground','Default'].includes(layer);
         if(context)siteMeshes.push(obj);
         if(layer==='glassblockclean'){
-          const joints=new THREE.LineSegments(new THREE.EdgesGeometry(obj.geometry,25),new THREE.LineBasicMaterial({color:0x417b7b,transparent:true,opacity:.38,depthWrite:false}));
+          const joints=new THREE.LineSegments(outlines[glass.indexOf(obj)],new THREE.LineBasicMaterial({color:0x417b7b,transparent:true,opacity:.38,depthWrite:false}));
           joints.name='Glass block joints';obj.add(joints);
         }
         if(layer==='WATER'){
@@ -155,7 +166,19 @@ export function createTownhouseScene(host: HTMLDivElement): TownhouseControls {
           else if(!obj.userData.baked_studio_lighting){material.color.set('#e2dfe8');material.roughness=.78;material.metalness=0;}
         }
       });
-      const size=bounds.getSize(new THREE.Vector3());span=Math.max(size.x,size.y,size.z);bounds.getCenter(homeTarget);resize();view('Front right');
+      const size=bounds.getSize(new THREE.Vector3());span=Math.max(size.x,size.y,size.z);bounds.getCenter(homeTarget);
+      // The pool refracts what's behind it, so that is drawn off screen too.
+      // Three draws the far side of its surface there.
+      const pool: THREE.Material[]=[];
+      model.traverse(obj=>{if(obj instanceof THREE.Mesh)for(const m of [obj.material].flat())if(m.transmission>0&&m.side===THREE.DoubleSide)pool.push(m);});
+      const side=(value: THREE.Side)=>pool.forEach(m=>{m.side=value;m.needsUpdate=true;});
+      side(THREE.BackSide);
+      await prepareMaterials(renderer,scene,camera,()=>disposed,true);
+      side(THREE.DoubleSide);
+      if(disposed)return;
+      await prepareMaterials(renderer,scene,camera,()=>disposed);
+      if(disposed)return;
+      ready=true;resize();view('Front right');
     }, view,
     resetView() {view(currentView);},
     zoom(direction) {
@@ -168,6 +191,6 @@ export function createTownhouseScene(host: HTMLDivElement): TownhouseControls {
       render();return siteShown;
     },
     redraw: render,
-    dispose() {disposed=true;observer.disconnect();detachTouch();orbit.dispose();if(model)disposeModel(model);draco.dispose();ripple.dispose();environment.dispose();pmrem.dispose();renderer.dispose();renderer.domElement.remove();}
+    dispose() {disposed=true;observer.disconnect();detachTouch();orbit.dispose();if(model)disposeModel(model);draco.dispose();ripple.dispose();environment?.dispose();renderer.dispose();renderer.domElement.remove();}
   };
 }

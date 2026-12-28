@@ -1,9 +1,9 @@
 import { attachModelTouchControls } from './model-touch-controls';
 import * as THREE from "three";
+import { photoReflections, prepareMaterials, roomReflections } from "@/lib/scene-prep";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { assignLollaRugs } from "./lolla-rugs";
 
@@ -55,6 +55,8 @@ export function createLollaScene(host: HTMLDivElement): LollaControls {
   // Matte materials opt out below so the pavilion palette stays unchanged.
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.68;
+  // Asking for errors makes the page wait on every material.
+  renderer.debug.checkShaderErrors = false;
   renderer.shadowMap.enabled = true;
   // Preserve small wall recesses instead of blurring them with VSM.
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -106,18 +108,8 @@ export function createLollaScene(host: HTMLDivElement): LollaControls {
   fill.position.set(18, 12, -24);
   scene.add(fill);
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
   let environment: THREE.WebGLRenderTarget | undefined;
   let studioEnvironment: THREE.WebGLRenderTarget | undefined;
-  try {
-    const room = new RoomEnvironment();
-    environment = pmrem.fromScene(room, 0.04);
-    room.dispose();
-  } catch (error) {
-    console.warn("Lolla: falling back without a chrome environment map.", error);
-  } finally {
-    pmrem.dispose();
-  }
 
   const decoder = new DRACOLoader().setDecoderPath("/draco/");
   decoder.setWorkerLimit(2);
@@ -134,8 +126,9 @@ export function createLollaScene(host: HTMLDivElement): LollaControls {
   let revealed = false;
 
   let lightAzimuth = Number.NaN;
+  let ready = false; // nothing is drawn until the materials are prepared
   const render = () => {
-    if (disposed) return;
+    if (disposed || !ready) return;
     const azimuth = Math.atan2(camera.position.x - orbit.target.x, camera.position.z - orbit.target.z);
     if (azimuth !== lightAzimuth) {
       lightAzimuth = azimuth;
@@ -307,11 +300,11 @@ export function createLollaScene(host: HTMLDivElement): LollaControls {
         try {
           const hdr = await new HDRLoader().loadAsync("/models/record-player/studio_small_03_1k.hdr");
           if (disposed) { hdr.dispose(); return; }
-          const generator = new THREE.PMREMGenerator(renderer);
-          try { studioEnvironment = generator.fromEquirectangular(hdr); }
-          finally { hdr.dispose(); generator.dispose(); }
+          studioEnvironment = await photoReflections(renderer, hdr, () => disposed);
         } catch (error) {
           console.warn("Lolla: using room reflections because the studio map could not load.", error);
+          environment = await roomReflections(renderer, 0.04, () => disposed).catch(() => undefined);
+          if (disposed) environment?.dispose();
         }
       };
       // lolla-lite.glb is lolla.glb (kept as the source) simplified from 1.8M
@@ -383,6 +376,9 @@ export function createLollaScene(host: HTMLDivElement): LollaControls {
       roofAction.setLoop(THREE.LoopOnce, 1);
       roofAction.clampWhenFinished = true;
 
+      await prepareMaterials(renderer, scene, camera, () => disposed);
+      if (disposed) return;
+      ready = true;
       renderer.shadowMap.needsUpdate = true;
       render();
     },

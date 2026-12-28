@@ -1445,9 +1445,6 @@ html:has(.is-panel-frame) .closeup { padding-top: 0; }
   .closeup__card, .closeup::before { animation: none; }
   .closeup__zoom, .closeup__back, .closeup__arrow, .closeup__thumb { transition: none; }
 }
-/* Two "back" links on one screen is one too many: the header's Back to
-   Projects steps aside while a close-up is open. */
-html:has([data-closeup]) .site-nav-leading > div { visibility: hidden; }
 
 /* Registered so they can ease (see the transition on ::after below). */
 @property --mx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }

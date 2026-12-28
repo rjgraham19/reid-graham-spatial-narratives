@@ -1,5 +1,6 @@
 import { attachModelTouchControls } from './model-touch-controls';
 import * as THREE from "three";
+import { edgeGeometries, prepareMaterials, turns } from "@/lib/scene-prep";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
@@ -42,8 +43,9 @@ export function createExchangeScene(host: HTMLDivElement) {
     frame = 0,
     span = 25,
     current: ExchangeView = "overall";
+  let ready = false; // nothing is drawn until the materials are prepared
   const render = () => {
-    if (!disposed) renderer.render(scene, camera);
+    if (ready && !disposed) renderer.render(scene, camera);
   };
   // Drawn on demand, coalesced to one draw per frame. A continuous
   // setAnimationLoop used to stand in for this, because a plain on-demand
@@ -211,7 +213,14 @@ export function createExchangeScene(host: HTMLDivElement) {
       root.traverse((o) => {
         if (o instanceof THREE.Mesh) pending.push(o);
       });
-      for (const mesh of pending) {
+      const outlines = await edgeGeometries(pending.map((mesh) => ({ geometry: mesh.geometry, angle: 35 })));
+      if (disposed) {
+        outlines.forEach((o) => o.dispose());
+        disposeRoot();
+        return;
+      }
+      const turn = turns();
+      for (const [i, mesh] of pending.entries()) {
         const zone = mesh.userData.zone || "infrastructure";
         const shell = mesh.userData.shell;
         const existing = mesh.userData.visual_role === "existing";
@@ -250,7 +259,7 @@ export function createExchangeScene(host: HTMLDivElement) {
           );
         };
         const edge = new THREE.LineSegments(
-          new THREE.EdgesGeometry(mesh.geometry, 35),
+          outlines[i],
           new THREE.LineBasicMaterial({
             color: existing
               ? "#edf0f7"
@@ -270,14 +279,17 @@ export function createExchangeScene(host: HTMLDivElement) {
         (boxes[zone] ||= new THREE.Box3()).union(box);
         if (["nibi", "wavescape", "steam"].includes(zone)) boxes.overall.union(box);
         meshes.push({ mesh, base: mesh.position.clone(), zone, opacity, edgeOpacity, edge });
+        await turn();
+        if (disposed) {
+          disposeRoot();
+          return;
+        }
       }
-      // Every mesh gets its own MeshBasicMaterial instance (each with its
-      // own onBeforeCompile closure), so the very first render() has to
-      // lazily compile well over a hundred separate GL programs — with no
-      // click to gate on, that first render can otherwise land mid-compile
-      // and paint nothing. renderer.compile() forces all of that ahead of
-      // time, before the facility is ever asked to actually draw.
-      renderer.compile(scene, camera);
+      // Every mesh has its own material, so they are all prepared before the
+      // first draw, which could otherwise land part-way and paint nothing.
+      await prepareMaterials(renderer, scene, camera, () => disposed);
+      if (disposed) return;
+      ready = true;
       select("overall", true);
       requestRender();
     },
