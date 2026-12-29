@@ -82,6 +82,24 @@ function circuitOffset(aspect){
  else for(const x of [-34.94,-.59])for(const y of [0,4])for(const z of [-3.86,53.71])fit(new THREE.Vector3(x,y,z));
  return direction.multiplyScalar(distance);
 }
+const easeInOut=t=>{t=THREE.MathUtils.clamp(t,0,1);return t*t*(3-2*t);};
+// The camera's way into the lounge. It circles the lounge itself from the first frame, closing in before it finishes turning,
+// and takes the shorter way round that stays clear of the stage and the Sphere (phones stand further back, so theirs differs).
+function loungeSwoop(from,centre,offset){
+ const a=new THREE.Spherical().setFromVector3(from.clone().sub(centre)),b=new THREE.Spherical().setFromVector3(offset);
+ const short=THREE.MathUtils.euclideanModulo(b.theta-a.theta+Math.PI,2*Math.PI)-Math.PI,long=short-Math.sign(short||1)*2*Math.PI;
+ const at=(t,turn,lift,out)=>{
+  const near=easeInOut(t/.75),round=easeInOut((t-.3)/.7);
+  const radius=Math.exp(THREE.MathUtils.lerp(Math.log(a.radius),Math.log(b.radius),near));
+  const phi=Math.max(.25,THREE.MathUtils.lerp(a.phi,b.phi,round)-lift*Math.sin(Math.PI*t)**2);
+  return out.setFromSphericalCoords(radius,phi,a.theta+turn*round).add(centre);
+ };
+ const stage=point(-3.64,-12.09,.2),sphere=point(-6.245,-9.716,1.12),p=new THREE.Vector3();
+ const room=(turn,lift)=>{let least=Infinity;for(let i=1;i<40;i++){at(i/40,turn,lift,p);least=Math.min(least,p.distanceTo(stage)-1.1,p.distanceTo(sphere)-2.75);}return least;};
+ let best=null;
+ for(const lift of [.35,.7,1])for(const turn of [short,long]){const clear=room(turn,lift);if(!best||(best.clear<.2&&clear>best.clear))best={clear,turn,lift};}
+ return (t,out)=>at(t,best.turn,best.lift,out);
+}
 function go(id,opening=false){
  updateCloseupTitle(id);
  document.documentElement.classList.toggle('overview',id==='zone'||id==='track');
@@ -92,10 +110,9 @@ function go(id,opening=false){
  // Default view: as close as the frame's height allows with the Sphere's label (about 90px of fixed-size interface) still inside it.
  // Close-ups back off in narrower frames so the title box stays clear of the model.
  const offset=id==='track'?circuitOffset(aspect):v.offset.clone().multiplyScalar(id==='zone'?(embedded?Math.max(.515/(1-90/Math.max(300,$('#stage').clientHeight)),1.25/aspect):Math.max(1,1.05/aspect)):(innerWidth<=560?(id==='lounge'?2.25:1.5):1)*(embedded&&innerWidth>560?(id==='lounge'?1:.75)*Math.max(id==='lounge'?1.18:1,(id==='sphere'?1.9:2.25)/aspect,id==='stage'?400/$('#stage').clientHeight:0):1));
- motion={start:performance.now(),from:camera.position.clone(),targetFrom:controls.target.clone(),to:v.target.clone().add(offset),target:v.target.clone(),duration:reduced.matches?0:opening?2400:id==='lounge'?2800:2200};
+ motion={start:performance.now(),from:camera.position.clone(),targetFrom:controls.target.clone(),to:v.target.clone().add(offset),target:v.target.clone(),duration:reduced.matches?0:opening?2400:id==='lounge'?3000:2200};
  if(id==='lounge'&&!reduced.matches){
-  motion.kind='lounge';motion.orbitFrom=new THREE.Spherical().setFromVector3(motion.from.clone().sub(motion.targetFrom));motion.orbitTo=new THREE.Spherical().setFromVector3(offset);
-  motion.turn=THREE.MathUtils.euclideanModulo(motion.orbitTo.theta-motion.orbitFrom.theta+Math.PI,2*Math.PI)-Math.PI;
+  motion.kind='lounge';motion.path=loungeSwoop(motion.from,v.target,offset);
  }
  $('#status').textContent='Drag to explore';
 }
@@ -441,10 +458,7 @@ try{
    const elapsed=Math.max(0,now-motion.start),ease=t=>t*t*(3-2*t);
    const t=motion.duration===0||reduced.matches?1:Math.min(1,elapsed/motion.duration);
    if(motion.kind==='lounge'&&!reduced.matches){
-    // One continuous swing to the entrance: close in first, then finish turning, so the path stays clear of the Sphere.
-    const near=ease(Math.min(1,t/.8)),turn=ease(Math.max(0,(t-.1)/.9)),a=motion.orbitFrom,b=motion.orbitTo;
-    controls.target.lerpVectors(motion.targetFrom,motion.target,near);
-    camera.position.setFromSphericalCoords(Math.exp(THREE.MathUtils.lerp(Math.log(a.radius),Math.log(b.radius),near)),THREE.MathUtils.lerp(a.phi,b.phi,turn),a.theta+motion.turn*turn).add(controls.target);
+    controls.target.lerpVectors(motion.targetFrom,motion.target,ease(Math.min(1,t/.45)));motion.path(t,camera.position);
    }else{const e=ease(t);camera.position.lerpVectors(motion.from,motion.to,e);controls.target.lerpVectors(motion.targetFrom,motion.target,e);}
    if(t===1)motion=null;
   }
