@@ -179,15 +179,20 @@ export function addNightAccents(model,scene,zoneMagenta,sphereLevel={value:1}){
      }`}));
    halo.name='Sphere luminous rim';halo.renderOrder=4;accents.push({parent:obj,object:halo});
    // Soft light around the Sphere in the lounge's light purple, measured from its true outline so it never thickens the edge line.
+   // It ends at the ground: from a low angle the full circle would otherwise show beneath the site.
    const aura=new THREE.Mesh(new THREE.SphereGeometry(radius*1.35,96,48),new THREE.ShaderMaterial({
-    uniforms:{uRadius:{value:radius},uLevel:sphereLevel},
+    uniforms:{uRadius:{value:radius},uLevel:sphereLevel,uGround:{value:obj.geometry.boundingBox.min.y-center.y}},
     transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,
     vertexShader:'varying vec3 vRay,vCenter;void main(){vCenter=(modelViewMatrix*vec4(0.,0.,0.,1.)).xyz;vRay=(modelViewMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*vec4(vRay,1.);}',
-    fragmentShader:`uniform float uRadius,uLevel;varying vec3 vRay,vCenter;
+    fragmentShader:`uniform float uRadius,uLevel,uGround;varying vec3 vRay,vCenter;
      void main(){
       float d=length(cross(normalize(vRay),vCenter))/uRadius-1.;
       float fade=pow(1.-smoothstep(0.,.33,d),1.5);
       float light=(.26*exp(-max(d,0.)*46.)+.13*exp(-max(d,0.)*8.))*fade*smoothstep(-.004,.002,d);
+      // Height, from the Sphere's centre, of the point where this line of sight passes closest to it.
+      vec3 ray=normalize(vRay);
+      float height=dot(ray*dot(vCenter,ray)-vCenter,(viewMatrix*vec4(0.,1.,0.,0.)).xyz);
+      light*=smoothstep(uGround,uGround+.3,height);
       gl_FragColor=vec4(vec3(.30,.235,1.)*light*uLevel*uLevel,1.);
      }`}));
    aura.position.copy(center);aura.name='Sphere outer glow';aura.renderOrder=3;accents.push({parent:obj,object:aura});
