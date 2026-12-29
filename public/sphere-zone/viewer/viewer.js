@@ -7,8 +7,8 @@ const gltfLoader=()=>new GLTFLoader().setDRACOLoader(draco);
 // Site copy: the page writes this viewer into its frame (iframe srcdoc), so the address has no query and an opaque origin. Options arrive as self.LVGP_QUERY, and messages use self.origin, which is the page's own origin.
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {createTrackFlow} from './track-flow.js?v=magenta-head-1';
-import {addNightAccents} from './night-effects.js?v=saved-rim-1';
+import {createTrackFlow} from './track-flow.js?v=night-1';
+import {addNightAccents,LOUNGE_AXIS,shellSwoop} from './night-effects.js?v=night-1';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -53,16 +53,19 @@ if(embedded)addEventListener('message',event=>{
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),point=(x,y,z)=>new THREE.Vector3(x,z,-y);
 const views={
  zone:{title:'SPHERE ZONE',description:'Explore the Sphere, stage, and viewing lounge.',target:point(-6.1,-12.3,.5),offset:point(20,-.2,6.5)},
- sphere:{title:'THE SPHERE',description:'The shell and its structural lattice.',target:point(-6.245,-9.716,1.8),offset:point(5,-8,5)},
- stage:{title:'T-MOBILE STAGE',description:'Stage, screens, and structural details.',target:point(-3.895,-11.98,.19),offset:point(1.45,-1.5,.43)},
- lounge:{title:'VIEWING LOUNGE',description:'Entrance terrace · Lounge · Upper deck',target:point(-3.15,-14.4,.08),offset:point(-.60,.63,.09)},
+ sphere:{title:'THE SPHERE',description:'The shell and its structural lattice.',target:point(-6.245,-9.716,1.35),offset:point(5.6,-8.96,5.6)},
+ stage:{title:'T-MOBILE STAGE',description:'Stage, screens, and structural details.',target:point(-3.895,-11.98,.19),offset:point(1.76,-1.19,.43)},
+ lounge:{title:'VIEWING LOUNGE',description:'Entrance terrace · Lounge · Upper deck',target:point(-3.15,-14.4,.105),offset:point(-.647,.27,.0225)},
  track:{title:'FULL CIRCUIT',description:'The T-Zone in its race-day setting.',target:point(-17.76,-24.92,.5),offset:point(20,-.2,6.5)}
 };
 let selected='zone',motion=null,contextVisible=true,fade=null,renderer,controls,scene,camera;
 let flowEnabled=!reduced.matches,flowTime=0,lastFrame=0;
-const contextMeshes=[],groundMeshes=[];
+const contextMeshes=[],groundMeshes=[],bracing=[];
+// The Sphere is the backdrop of the stage close-up: it dims there so the stage reads clearly.
+const sphereLevel={value:1},stageBackdrop=.45;
 let circuitGeometry=null;
 // Optional local material study; the established pink treatment remains the default.
+const zoneMagenta=new THREE.Color(0x960078); // Three.js converts sRGB hex to linear working space.
 const outlineZone=new URLSearchParams(self.LVGP_QUERY??location.search).get('zoneStyle')==='outline';
 const zoneFillOpacity=outlineZone?1:.85;
 applyModeledLabels();
@@ -86,10 +89,13 @@ function go(id,opening=false){
  $('#view-title').textContent=v.title;$('#view-description').textContent=v.description;
  if(!reduced.matches) $('.caption').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});
  const aspect=$('#stage').clientWidth/$('#stage').clientHeight;
- const offset=id==='track'?circuitOffset(aspect):v.offset.clone().multiplyScalar(id==='zone'?Math.max(embedded?.74:1,(embedded?(innerWidth<=560?1.25:1.35):1.05)/aspect):(innerWidth<=560?(id==='lounge'?2.25:1.5):1)*(embedded&&innerWidth>560&&(id==='stage'||id==='sphere')?.75:1));
- motion={start:performance.now(),from:camera.position.clone(),targetFrom:controls.target.clone(),to:v.target.clone().add(offset),target:v.target.clone(),duration:reduced.matches?0:opening?2400:id==='lounge'?3850:2200};
+ // Default view: as close as the frame's height allows with the Sphere's label (about 90px of fixed-size interface) still inside it.
+ // Close-ups back off in narrower frames so the title box stays clear of the model.
+ const offset=id==='track'?circuitOffset(aspect):v.offset.clone().multiplyScalar(id==='zone'?(embedded?Math.max(.515/(1-90/Math.max(300,$('#stage').clientHeight)),1.25/aspect):Math.max(1,1.05/aspect)):(innerWidth<=560?(id==='lounge'?2.25:1.5):1)*(embedded&&innerWidth>560?(id==='lounge'?1:.75)*Math.max(id==='lounge'?1.18:1,(id==='sphere'?1.9:2.25)/aspect,id==='stage'?400/$('#stage').clientHeight:0):1));
+ motion={start:performance.now(),from:camera.position.clone(),targetFrom:controls.target.clone(),to:v.target.clone().add(offset),target:v.target.clone(),duration:reduced.matches?0:opening?2400:id==='lounge'?2800:2200};
  if(id==='lounge'&&!reduced.matches){
-  motion.kind='lounge';motion.front=offset;motion.rear=point(.62,-.65,.16).multiplyScalar(innerWidth<=560?1.4:1);motion.sightline=point(-3.15,-14.4,.13);
+  motion.kind='lounge';motion.orbitFrom=new THREE.Spherical().setFromVector3(motion.from.clone().sub(motion.targetFrom));motion.orbitTo=new THREE.Spherical().setFromVector3(offset);
+  motion.turn=THREE.MathUtils.euclideanModulo(motion.orbitTo.theta-motion.orbitFrom.theta+Math.PI,2*Math.PI)-Math.PI;
  }
  $('#status').textContent='Drag to explore';
 }
@@ -136,6 +142,37 @@ async function prepareReflections(pmrem,room){
 const getJson=async file=>(await fetch(file)).json();
 const baseModel=gltfLoader().loadAsync('lvgp.glb?v=draco-1'),headerFile=getJson('stage-header.json'),trackFile=getJson('track-path.json');
 for(const file of [baseModel,headerFile,trackFile])file.catch(()=>{}); // reported where each is awaited
+// Bake the event lights into a reflection map for lounge panes only.
+// The panels never enter the model scene or illuminate the architecture.
+function loungeReflections(pmrem){
+ const studio=new THREE.Scene(),plane=new THREE.PlaneGeometry();
+ studio.background=new THREE.Color(0x110c25);
+ const blue=new THREE.MeshBasicMaterial({color:new THREE.Color(.95,.80,4.6),toneMapped:false});
+ // The Sphere's blue easing into its violet.
+ plane.setAttribute('color',new THREE.Float32BufferAttribute([
+  .45,.75,4.4, .45,.75,4.4, 1.3,.30,4.8, 1.3,.30,4.8
+ ],3));
+ const violet=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
+ function panel(angle,y,w,h,material){
+  const light=new THREE.Mesh(plane,material);
+  light.position.set(5*Math.sin(angle),y,5*Math.cos(angle));
+  light.rotation.y=angle+Math.PI;
+  light.scale.set(w,h,1);studio.add(light);
+ }
+ for(let i=0;i<6;i++){
+  const angle=i*Math.PI/3;
+  panel(angle,-.65,1.55,.28,blue);
+  panel(angle-.14,.02,.44,1.1,blue);
+  panel(angle+.19,-.18,1.35,.14,violet);
+  panel(angle+.32,-2.15,.6,1.85,blue);
+  panel(angle+.42,0,.32,3.1,violet);
+  panel(angle-.23,.7,1.65,.16,violet);
+ }
+ const map=pmrem.fromScene(studio,.025).texture;
+ plane.dispose();blue.dispose();violet.dispose();
+ return map;
+}
+
 try{
  renderer=new THREE.WebGLRenderer({canvas:$('canvas'),antialias:true});renderer.debug.checkShaderErrors=false;renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio,1.5),2));renderer.setClearColor(0);renderer.toneMapping=THREE.NoToneMapping;renderer.toneMappingExposure=.68;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(40,1,.003,500);camera.position.copy(views.track.target).add(circuitOffset($('#stage').clientWidth/$('#stage').clientHeight));
@@ -144,13 +181,34 @@ try{
  if(embedded){controls.touches.ONE=null;controls.touches.TWO=THREE.TOUCH.DOLLY_ROTATE;}
  const key=new THREE.DirectionalLight(0xffffff,Math.PI*.6);key.position.set(-8,18,-8);scene.add(key);scene.add(key.target);key.castShadow=true;key.shadow.mapSize.set(4096,4096);key.shadow.bias=-.0001;key.shadow.normalBias=0;key.shadow.radius=1;
  const fill=new THREE.DirectionalLight(0xe5edff,Math.PI*.14);fill.position.set(8,6,20);scene.add(fill);
- const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();await prepareReflections(pmrem,room);scene.environment=pmrem.fromScene(room,.04).texture;scene.environmentIntensity=.3;room.dispose();pmrem.dispose();
+ const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();await prepareReflections(pmrem,room);scene.environment=pmrem.fromScene(room,.04).texture;scene.environmentIntensity=.3;room.dispose();
+ const glassEnvironment=loungeReflections(pmrem);pmrem.dispose();
  const gltf=await baseModel;scene.add(gltf.scene);gltf.scene.updateMatrixWorld(true);circuitGeometry=gltf.scene.getObjectByName('TRACK');
  gltf.scene.traverse(obj=>{
   if(!obj.isMesh)return;
   obj.material.roughness=.72;obj.receiveShadow=true;obj.castShadow=!obj.name.startsWith("SPHERE")&&!obj.name.startsWith("TZONE")&&!obj.name.startsWith("GROUND")&&!obj.name.startsWith("TINTEDGLASS");
   if(obj.name.startsWith('SPHERE_SHELL')){
-   obj.material=new THREE.MeshLambertMaterial({color:0x398da7,emissive:0x398da7,emissiveIntensity:.5,transparent:true,opacity:.86,depthWrite:false,side:THREE.FrontSide});obj.renderOrder=3;
+   obj.material=new THREE.MeshLambertMaterial({color:0x3320c0,emissive:0x2624ff,emissiveIntensity:.30,transparent:true,opacity:.86,depthWrite:false,side:THREE.FrontSide});obj.renderOrder=3;
+   obj.geometry.computeBoundingBox();const shellBounds={value:new THREE.Vector2(obj.geometry.boundingBox.min.y,obj.geometry.boundingBox.max.y)};
+   // Anchor the light-purple gradient to the shell as the camera orbits.
+   obj.material.onBeforeCompile=shader=>{
+    shader.uniforms.uCrown={value:new THREE.Color(0x7f90ff)};
+    shader.uniforms.uLevel=sphereLevel;
+    shader.uniforms.uShellMagenta={value:new THREE.Color(0xa00080)}; // the shared magenta, lifted a touch for the shell's shading
+    shader.uniforms.uShellBounds=shellBounds;
+    shader.vertexShader='varying vec3 vShellNormal;varying float vShellHeight;uniform vec2 uShellBounds;\n'+shader.vertexShader.replace('#include <beginnormal_vertex>',
+     '#include <beginnormal_vertex>\n vShellNormal=normal;vShellHeight=(position.y-uShellBounds.x)/(uShellBounds.y-uShellBounds.x);');
+    shader.fragmentShader='varying vec3 vShellNormal;varying float vShellHeight;uniform float uLevel;uniform vec3 uCrown,uShellMagenta;\n'+shellSwoop+shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=uLevel;\n#include <opaque_fragment>').replace('#include <color_fragment>',
+     `#include <color_fragment>
+      vec3 n=normalize(vShellNormal);
+      float lit=smoothstep(-.38,1.,dot(n,vec3(.08,.82,-.55)));
+      diffuseColor.rgb=mix(diffuseColor.rgb,uCrown,lit*.82);
+      // Magenta runs low along the bottom edge and sweeps up the left side; everything else stays blue.
+      float magenta=shellSwoop(n,vShellHeight)*smoothstep(.5,1.,uLevel);
+      // Replace the blue rather than adding red to it, which only ever reaches violet.
+      diffuseColor.rgb=mix(diffuseColor.rgb,uShellMagenta,magenta);
+      totalEmissiveRadiance*=1.-magenta;`);
+   };
   
   }else if(obj.name.startsWith('TINTEDGLASS')){
    obj.material=new THREE.MeshPhysicalMaterial({color:0xcd007f,metalness:0,roughness:.16,clearcoat:.55,clearcoatRoughness:.16,transparent:true,opacity:.38,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,envMapIntensity:.10,emissive:0x8c0053,emissiveIntensity:.04});obj.renderOrder=2;
@@ -161,7 +219,7 @@ try{
 
   }else if(obj.name.startsWith('HELMET_')||obj.name.startsWith('CLUB_ACCENTS')){
    obj.material=new THREE.MeshLambertMaterial({color:0xcd007f,side:THREE.DoubleSide,toneMapped:false});
-  }else if(obj.name.startsWith('SPHERE_BRACING')){obj.material.color.set(0xb4d9e2);obj.material.roughness=.55;}
+  }else if(obj.name.startsWith('SPHERE_BRACING')){obj.material=obj.material.clone();obj.material.color.set(0xb0a6ff);obj.material.roughness=.55;bracing.push({material:obj.material,color:obj.material.color.clone()});}
   if(['TZONE','GROUND','TENTS','WALKWAY'].some(n=>obj.name===n||obj.name.startsWith(n+'_'))){
    const color=obj.name.startsWith('GROUND')?0xaf4079:obj.name.startsWith('TZONE')?0xaf4079:obj.name.startsWith('TENTS')?0xb84080:0xb94b88;
    obj.material=new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide,toneMapped:false,transparent:true,opacity:.85,depthWrite:false});
@@ -169,7 +227,7 @@ try{
    if(obj.name.startsWith('TENTS')){obj.material.transparent=false;obj.material.opacity=1;obj.material.depthWrite=true;obj.castShadow=true;}
   }
   if(obj.name==='TMO_STAGE'||/^TMO_STAGE_\d+$/.test(obj.name)){
-   obj.material=new THREE.MeshLambertMaterial({color:0xcd007f,side:THREE.DoubleSide,toneMapped:false});obj.material.shadowSide=THREE.BackSide;
+   obj.material=new THREE.MeshLambertMaterial({color:zoneMagenta,side:THREE.DoubleSide,toneMapped:false});obj.material.shadowSide=THREE.BackSide;
   }
   if(obj.name==='TZONE'){
    obj.material=obj.material.clone();
@@ -178,12 +236,88 @@ try{
    obj.renderOrder=-30;obj.material.depthWrite=true;obj.material.forceSinglePass=true;
    obj.material.polygonOffset=true;obj.material.polygonOffsetFactor=1;obj.material.polygonOffsetUnits=1;
    obj.material.opacity=zoneFillOpacity;obj.userData.zoneFillOpacity=zoneFillOpacity;
-   if(outlineZone){obj.material.color.set(0x28272d);obj.material.transparent=false;}
+   if(outlineZone){obj.material.color.set(0x09090c);obj.material.transparent=false;}
    groundMeshes.push(obj);
   }
   else if(['GROUND','TENTS','WALKWAY'].some(n=>obj.name===n||obj.name.startsWith(n+'_'))){obj.material=obj.material.clone();obj.userData.originalColor=obj.material.color.clone();if(outlineZone){obj.material.color.set(0x1c1b20);obj.material.transparent=false;obj.material.opacity=1;obj.material.depthWrite=true;obj.material.shadowSide=THREE.BackSide;obj.castShadow=true;obj.receiveShadow=true;if(obj.name==='GROUND')shadeLargeGroundIslands(obj);}contextMeshes.push(obj);}
  });
 
+ // Replace only the lounge; keep each source layer separately addressable.
+ const loungeMagenta=new THREE.Color(0xb40894);
+ // Trial (Reid, Dec 28 mock-up): white structure in dusky lavender; magenta light comes only from the inner square of the roof. Colour goes by part, never by position, so floors stay one colour.
+ const loungeVertex=shader=>{shader.vertexShader='varying vec3 vLounge;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    vec3 loungeWorld=(modelMatrix*vec4(position,1.)).xyz;
+    vLounge=vec3(dot(loungeWorld.xz,vec2(${LOUNGE_AXIS})),loungeWorld.y,dot(loungeWorld.xz,vec2(${-LOUNGE_AXIS[1]},${LOUNGE_AXIS[0]})));`);};
+ // A light built into a surface: a fine bright line at distance d from its edge, then a soft fall-off. Never a separate strip, so it always sits flush.
+ const builtInLight=`vec3 builtInLight(float d,float near,float far){
+   float width=max(.0011,.8*fwidth(d)),core=exp(-pow(d/width,2.))*max(.0011/width,.9);
+   return vec3(2.5,.09,1.3)*core+vec3(.55,.007,.37)*(.65*exp(-max(d,0.)*near)+.35*exp(-max(d,0.)*far));
+  }\n`;
+ // Each finish is a ramp: deep shadow, half light, full light. Shadows are the violet where the Sphere turns from blue to magenta.
+ function loungeFinish({shade,half,light,floor=1,glow=0,dim=1}){
+  const material=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide,toneMapped:false});material.shadowSide=THREE.BackSide;
+  material.onBeforeCompile=shader=>{
+   shader.uniforms.uShade={value:new THREE.Color(shade)};shader.uniforms.uHalf={value:new THREE.Color(half)};shader.uniforms.uLight={value:new THREE.Color(light)};
+   shader.uniforms.uFloor={value:floor};shader.uniforms.uGlow={value:glow};shader.uniforms.uDim={value:dim};
+   loungeVertex(shader);
+   shader.fragmentShader='uniform vec3 uShade,uHalf,uLight;uniform float uFloor,uGlow,uDim;varying vec3 vLounge;\n'+builtInLight+shader.fragmentShader.replace('#include <opaque_fragment>',
+    `float lit=dot(outgoingLight,vec3(.3333))*uDim;
+     vec3 facing=inverseTransformDirection(normalize(normal),viewMatrix);
+     // Floors and ceilings stay dim, as they would at night, so the frame, rails and glass stand out.
+     float level=smoothstep(.75,.95,abs(facing.y));
+     lit*=mix(1.,uFloor,level);
+     // The upper deck falls gradually into shade beneath its roof.
+     float inRoof=min(min(vLounge.x-8.1871,8.5085-vLounge.x),min(vLounge.z-12.0112,12.4117-vLounge.z));
+     lit*=mix(1.,.7,smoothstep(.004,.09,inRoof)*step(.13,vLounge.y)*step(vLounge.y,.2285));
+     outgoingLight=mix(mix(uShade,uHalf,smoothstep(.2,.62,lit)),uLight,smoothstep(.55,.95,lit))*mix(1.,mix(.72,1.,smoothstep(0.,.2,vLounge.y)),uGlow);
+     // The Sphere's blue light on every face turned toward it.
+     outgoingLight+=vec3(.032,.030,.19)*max(dot(facing,vec3(-.54,.18,-.82)),0.)*mix(.04,1.,uGlow);
+     // Underside of the roof: the same violet shade as the rest, lit from its own edge.
+     float underside=level*step(cameraPosition.y,vLounge.y)*step(.2,vLounge.y)*step(0.,inRoof)*uGlow;
+     outgoingLight=mix(outgoingLight,uShade*.8+builtInLight(inRoof-.0016,60.,22.),underside);
+     #include <opaque_fragment>`);
+  };
+  return material;
+ }
+ // Glass that mirrors the Sphere standing in front of the lounge. Window panes are also lit magenta from their top edge.
+ function loungeGlass(material,mirror,windowTop=0){
+  material.onBeforeCompile=shader=>{
+   shader.uniforms.uMirror={value:mirror};shader.uniforms.uTop={value:windowTop};
+   loungeVertex(shader);
+   shader.fragmentShader='uniform float uMirror,uTop;varying vec3 vLounge;\n'+builtInLight+shader.fragmentShader.replace('#include <opaque_fragment>',
+    `vec3 from=vec3(vLounge.x*${LOUNGE_AXIS[0]}-vLounge.z*${LOUNGE_AXIS[1]},vLounge.y,vLounge.x*${LOUNGE_AXIS[1]}+vLounge.z*${LOUNGE_AXIS[0]});
+     vec3 bounce=inverseTransformDirection(reflect(-normalize(vViewPosition),normalize(normal)),viewMatrix);
+     vec3 toSphere=vec3(-6.245,1.08,9.716)-from;
+     float ahead=dot(toSphere,bounce),miss=length(toSphere-bounce*ahead)/2.58;
+     float seen=(1.-smoothstep(.55,1.15,miss))*step(0.,ahead);
+     vec3 mirrored=mix(vec3(.045,.035,.48),vec3(.13,.11,.90),smoothstep(-.12,.3,bounce.y));
+     outgoingLight*=vec3(.30,.28,1.); // cool the white glare
+     outgoingLight+=mirrored*(.18+.82*seen)*uMirror;
+     if(uTop>0.)outgoingLight+=builtInLight(uTop-vLounge.y,85.,38.);
+     #include <opaque_fragment>`);
+  };
+  return material;
+ }
+ // One finish for the whole structure; one magenta for the features, the same as the stage and the T-Zone toggle. Furniture is the same magenta standing in more shade.
+ const structureFinish=loungeFinish({shade:0x2d148c,half:0x5a3bbd,light:0x8a78d2,floor:.7,glow:1});
+ const magentaRamp={shade:0x34106c,half:0x760672,light:0x960078},featureFinish=loungeFinish(magentaRamp),furnitureFinish=loungeFinish({...magentaRamp,dim:.72});
+ const isFurnitureLayer=layer=>/^(FURN|HIGHBOYS|TVS|chargers|Layer 1)/.test(layer);
+ const isMagentaLayer=layer=>/^(CM ARCH|GIANTHELMET|PODIUM|HELMET_WALL|BAR_BACKDROP|LEDSCREEN|UPSTAIRS HERO|DJ ARCH BACKBAR|DOWNSTAIRSBAR|FURN::|FURNITURE::(?!RUGS)|HIGHBOYS|TVS|chargers|Layer 1)/.test(layer);
+ // Neutral low diffuse response keeps the interior visible beneath reflected light.
+ const glassOptions={color:0x303030,envMap:glassEnvironment,envMapIntensity:1,ior:1.5,
+  transparent:true,depthWrite:false,clearcoat:1,clearcoatRoughness:.08};
+ const railingGlass=loungeGlass(new THREE.MeshPhysicalMaterial({...glassOptions,color:0x030a38,envMapIntensity:.35,roughness:.10,opacity:.7}),.55);
+ // Windows are dense enough that the light on the glass reads first, not the rooms behind it.
+ const wallGlass=loungeGlass(new THREE.MeshPhysicalMaterial({...glassOptions,color:0x050a2c,envMapIntensity:.25,roughness:.16,clearcoat:.55,
+  clearcoatRoughness:.16,opacity:.93,side:THREE.DoubleSide,forceSinglePass:true}),.34,.1135);
+ // The simpler lounge that stands in while the detailed one loads wears the same colours.
+ gltf.scene.traverse(obj=>{
+  if(!obj.isMesh)return;
+  if(obj.name.startsWith('MAGENTABUILDS'))obj.material=structureFinish;
+  else if(obj.name.startsWith('HELMET_')||obj.name.startsWith('CLUB_ACCENTS'))obj.material=featureFinish;
+  else if(obj.name.startsWith('TINTEDGLASS'))obj.material=wallGlass;
+  else if(obj.name.startsWith('RAILING_GLASS'))obj.material=railingGlass;
+ });
  // Supplemental lettering from the updated model, without replacing the approved scene.
  const headerData=await headerFile;
  let headerGeometry=new THREE.BufferGeometry();
@@ -205,12 +339,12 @@ try{
  const stageHeader=new THREE.Mesh(headerGeometry,headerMaterial);
  stageHeader.position.set(.925*.003,0,.38*.003); // Clear the existing fascia surface to prevent coplanar flicker.
  stageHeader.name='Concert stage white header';stageHeader.receiveShadow=true;scene.add(stageHeader);
- const flow=createTrackFlow(await trackFile);scene.add(flow.mesh);
+ const flow=createTrackFlow(await trackFile,loungeMagenta);scene.add(flow.mesh);
  gltf.scene.traverse(obj=>{if(obj.isMesh&&(obj.name==='TRACK'||/^TRACK_\d+$/.test(obj.name)))flow.attachRoad(obj);if(obj.isMesh&&obj.name.startsWith('YELLOWTRACKMARKS'))flow.attachArrows(obj);});
- const night=addNightAccents(gltf.scene,scene);
+ const night=addNightAccents(gltf.scene,scene,zoneMagenta,sphereLevel);
  // Preserve the original physical-material exposure without grading brand pinks.
  gltf.scene.traverse(obj=>{
-  if(!obj.isMesh||!obj.material.isMeshStandardMaterial||obj.name.startsWith('TRACK')||obj.name.startsWith('TINTEDGLASS')||obj.name.startsWith('YELLOWTRACKMARKS'))return;
+  if(!obj.isMesh||!obj.material.isMeshStandardMaterial||obj.name.startsWith('TRACK')||obj.name.startsWith('TINTEDGLASS')||obj.name.startsWith('RAILING_GLASS')||obj.name.startsWith('YELLOWTRACKMARKS'))return;
   obj.material.onBeforeCompile=shader=>{
    shader.uniforms.toneMappingExposure={value:.68};
    shader.fragmentShader=THREE.ShaderChunk.tonemapping_pars_fragment+'\n'+shader.fragmentShader;
@@ -230,11 +364,11 @@ try{
   const layer=obj.userData.rhinoLayer||obj.name.replace('LOUNGE::','');
   obj.userData.rhinoLayer=layer;obj.castShadow=true;obj.receiveShadow=true;
   if(layer==='4.Railings::GlassRailings'){
-   obj.material=new THREE.MeshPhysicalMaterial({color:0xe3cedb,metalness:0,roughness:.10,ior:1.5,clearcoat:1,clearcoatRoughness:.08,transparent:true,opacity:.22,depthWrite:false,side:THREE.FrontSide,envMapIntensity:.65});obj.castShadow=false;obj.renderOrder=2;
+   obj.material=railingGlass;obj.castShadow=false;obj.renderOrder=2;
   }else if(layer==='5. Wall Glass::Glass'||layer==='7. Doors::DoorGlass'){
-   obj.material=new THREE.MeshPhysicalMaterial({color:0xcd007f,metalness:0,roughness:.16,clearcoat:.55,clearcoatRoughness:.16,transparent:true,opacity:.38,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,envMapIntensity:.10,emissive:0x8c0053,emissiveIntensity:.04});obj.castShadow=false;obj.renderOrder=2;
+   obj.material=wallGlass;obj.castShadow=false;obj.renderOrder=2;
   }else{
-   obj.material=new THREE.MeshLambertMaterial({color:0xcd007f,side:THREE.DoubleSide,toneMapped:false});obj.material.shadowSide=THREE.BackSide;
+   obj.material=isFurnitureLayer(layer)&&isMagentaLayer(layer)?furnitureFinish:isMagentaLayer(layer)?featureFinish:structureFinish;
   }
  });
  const oldLounge=[];
@@ -243,9 +377,8 @@ try{
  // Stair infills share a Rhino layer with their frames; restore separate materials.
  const oldStairs=[];
  detailedLounge.scene.traverse(obj=>{if(obj.isMesh&&obj.userData.rhinoLayer==='10. Front Stairs::StairRailings')oldStairs.push(obj);});
- oldStairs.forEach(obj=>{obj.removeFromParent();obj.geometry.dispose();obj.material.dispose();});
- const railingGlass=new THREE.MeshPhysicalMaterial({color:0xe3cedb,roughness:.10,ior:1.5,clearcoat:1,clearcoatRoughness:.08,transparent:true,opacity:.22,depthWrite:false,side:THREE.FrontSide,envMapIntensity:.65});
- const railingFrame=new THREE.MeshLambertMaterial({color:0xcd007f,side:THREE.DoubleSide,toneMapped:false});
+ oldStairs.forEach(obj=>{obj.removeFromParent();obj.geometry.dispose();});
+ const railingFrame=structureFinish;
  stairParts.forEach(part=>{
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(part.positions,3));geometry.setIndex(part.indices);geometry.computeVertexNormals();
   const mesh=new THREE.Mesh(geometry,part.glass?railingGlass:railingFrame);mesh.name='STAIR_'+(part.glass?'GLASS_':'FRAME_')+part.id;
@@ -263,7 +396,7 @@ try{
  }
  speck.dispose();plain.dispose();
  while(motion)await nextFrame();
- oldLounge.forEach(obj=>{obj.removeFromParent();obj.geometry.dispose();obj.material.dispose();});
+ oldLounge.forEach(obj=>{obj.removeFromParent();obj.geometry.dispose();}); // its materials are shared with the detailed lounge
  scene.add(detail);renderer.shadowMap.needsUpdate=true;if(!pageVisible)rehearse();
  }
  reduced.addEventListener('change',()=>{flowEnabled=!reduced.matches;});
@@ -287,7 +420,7 @@ try{
   fade={start:performance.now(),from:groundMeshes[0]?.material.opacity??1,to:contextVisible?zoneFillOpacity:0,colors:contextMeshes.map(o=>o.material.color.clone())};
   groundMeshes.forEach(o=>{o.visible=true;o.material.transparent=true;o.material.depthWrite=true;});
  };
- $('#in').onclick=()=>zoom(.8);$('#out').onclick=()=>zoom(1.25);$('#reset').onclick=()=>go(selected);
+ $('#in').onclick=()=>zoom(.8);$('#out').onclick=()=>zoom(1.25);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#error').hidden=false;buttons.forEach(b=>b.disabled=true);$('#error button').disabled=false;});
  const muted=new THREE.Color(outlineZone?0x1c1b20:0x28272d);
  const shadowEye=new THREE.Vector3(),shadowTarget=new THREE.Vector3();
@@ -298,16 +431,20 @@ try{
   if(flowEnabled&&!document.hidden)flowTime+=delta;
   flow.update(flowTime,reduced.matches&&!flowEnabled?0:selected==='lounge'?.35:1);
   night.update(contextVisible,['zone','track'].includes(selected));
+  const levelTarget=selected==='stage'?stageBackdrop:1;
+  if(sphereLevel.value!==levelTarget){
+   const next=THREE.MathUtils.lerp(sphereLevel.value,levelTarget,1-Math.exp(-delta*3));
+   sphereLevel.value=reduced.matches||Math.abs(next-levelTarget)<.004?levelTarget:next;
+   bracing.forEach(b=>b.material.color.copy(b.color).multiplyScalar(sphereLevel.value));
+  }
   if(motion){
    const elapsed=Math.max(0,now-motion.start),ease=t=>t*t*(3-2*t);
    const t=motion.duration===0||reduced.matches?1:Math.min(1,elapsed/motion.duration);
    if(motion.kind==='lounge'&&!reduced.matches){
-    if(elapsed<2050){const progress=Math.min(1,elapsed/1600),e=ease(progress),rearPosition=motion.target.clone().add(motion.rear);camera.position.lerpVectors(motion.from,rearPosition,e);camera.position.y=THREE.MathUtils.lerp(motion.from.y,rearPosition.y,1-Math.pow(1-progress,3));controls.target.lerpVectors(motion.targetFrom,motion.sightline,e);}
-    else{const a=ease(Math.max(0,Math.min(1,(elapsed-2050)/1800)));const rear=motion.rear,front=motion.front;
-     const theta0=Math.atan2(rear.x,rear.z),theta1=Math.atan2(front.x,front.z);let delta=theta1-theta0;if(delta>Math.PI)delta-=2*Math.PI;if(delta< -Math.PI)delta+=2*Math.PI;
-     const theta=theta0+delta*a,r=THREE.MathUtils.lerp(Math.hypot(rear.x,rear.z),Math.hypot(front.x,front.z),a);
-     camera.position.copy(motion.target).add(new THREE.Vector3(Math.sin(theta)*r,THREE.MathUtils.lerp(rear.y,front.y,a),Math.cos(theta)*r));controls.target.lerpVectors(motion.sightline,motion.target,a);
-    }
+    // One continuous swing to the entrance: close in first, then finish turning, so the path stays clear of the Sphere.
+    const near=ease(Math.min(1,t/.8)),turn=ease(Math.max(0,(t-.1)/.9)),a=motion.orbitFrom,b=motion.orbitTo;
+    controls.target.lerpVectors(motion.targetFrom,motion.target,near);
+    camera.position.setFromSphericalCoords(Math.exp(THREE.MathUtils.lerp(Math.log(a.radius),Math.log(b.radius),near)),THREE.MathUtils.lerp(a.phi,b.phi,turn),a.theta+motion.turn*turn).add(controls.target);
    }else{const e=ease(t);camera.position.lerpVectors(motion.from,motion.to,e);controls.target.lerpVectors(motion.targetFrom,motion.target,e);}
    if(t===1)motion=null;
   }
